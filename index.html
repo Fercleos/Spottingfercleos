@@ -221,19 +221,19 @@ function backToDivisions(){
  setPreview('<b>Selecciona una de tus siete divisiones.</b><p class="connection-note">Tus aeronaves aparecerán al entrar en cada categoría.</p>');
  window.scrollTo({top:0,behavior:"smooth"});
 }
-function renderAirlineGroups(records){
+function renderModelGroups(records){
  const groups=new Map();
  records.forEach(function(aircraft){
-  const airline=(aircraft.operator||"Compañía no indicada").trim();
-  if(!groups.has(airline))groups.set(airline,[]);
-  groups.get(airline).push(aircraft);
+  const model=(aircraft.model||"Modelo no indicado").trim()||"Modelo no indicado";
+  if(!groups.has(model))groups.set(model,[]);
+  groups.get(model).push(aircraft);
  });
- return Array.from(groups.entries()).map(function(entry){
-  const airline=entry[0], aircraftList=entry[1];
+ return Array.from(groups.entries()).sort(function(a,b){return a[0].localeCompare(b[0],"es",{sensitivity:"base"});}).map(function(entry){
+  const model=entry[0], aircraftList=entry[1].sort(function(a,b){return String(a.registration||"").localeCompare(String(b.registration||""),"es",{numeric:true,sensitivity:"base"});});
   const rows=aircraftList.map(function(aircraft){
-   return '<div class="aircraft-entry"><button class="aircraft-row" type="button" aria-expanded="false" data-aircraft-id="'+esc(aircraft.id)+'"><span class="aircraft-registration">'+esc(aircraft.registration||"Sin matrícula")+'</span><span class="aircraft-model">'+esc(aircraft.model||"Modelo no indicado")+'</span></button><div class="aircraft-detail" hidden></div></div>';
+   return '<div class="aircraft-entry"><button class="aircraft-row" type="button" aria-expanded="false" data-aircraft-id="'+esc(aircraft.id)+'"><span class="aircraft-registration">'+esc(aircraft.registration||"Sin matrícula")+'</span><span class="aircraft-model">'+esc(model)+'</span></button><div class="aircraft-detail" hidden></div></div>';
   }).join("");
-  return '<section class="airline-group"><div class="airline-name">'+esc(airline)+'</div>'+rows+'</section>';
+  return '<section class="airline-group"><div class="airline-name">'+esc(model)+'</div>'+rows+'</section>';
  }).join("");
 }
 function formatSightingDate(value){
@@ -278,13 +278,13 @@ async function loadAircraft(reset){
    query=query.or("registration.ilike."+pattern+",model.ilike."+pattern+",operator.ilike."+pattern+",serial.ilike."+pattern);
   }
  }
- const result=await query.order("operator",{ascending:true,nullsFirst:false}).order("registration",{ascending:true}).range(currentOffset,currentOffset+PAGE_SIZE-1);
+ const result=await query.order("model",{ascending:true,nullsFirst:false}).order("registration",{ascending:true}).range(currentOffset,currentOffset+PAGE_SIZE-1);
  if(result.error){showError(result.error);return;}
  const records=result.data||[];
  totalRows=result.count||0;
  const shown=Math.min(currentOffset+records.length,totalRows);
  const heading='<div class="results-head"><span><b>'+totalRows.toLocaleString("es-ES")+'</b> aeronaves encontradas</span><span>Mostrando '+shown.toLocaleString("es-ES")+' de '+totalRows.toLocaleString("es-ES")+'</span></div>';
- const cards=renderAirlineGroups(records);
+ const cards=renderModelGroups(records);
  setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>')+(shown<totalRows?'<button class="load-more" id="loadMore">Cargar más aeronaves</button>':""));
  const more=document.getElementById("loadMore");
  if(more)more.addEventListener("click",function(){currentOffset+=PAGE_SIZE;loadAircraft(false);});
