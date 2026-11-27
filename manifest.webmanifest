@@ -1,0 +1,20 @@
+{
+  "name": "Spottingfercleos · Aircraft Database",
+  "short_name": "Spottingfercleos",
+  "description": "Tu archivo personal de aviación y spotting.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08111c",
+  "theme_color": "#111820",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
