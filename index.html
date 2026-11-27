@@ -122,7 +122,7 @@ body{
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
  <section class="stats">
   <div class="stat"><span>Aeronaves registradas</span><strong id="aircraftCount">—</strong><small>Fichas únicas importadas</small></div>
-  <div class="stat"><span>Aeropuertos</span><strong id="sightingCount">—</strong><small>Registros históricos conservados</small></div>
+  <div class="stat"><span>Capturas en año en curso</span><strong id="sightingCount">—</strong><small id="sightingCountNote">Avistamientos registrados en 2026</small></div>
   <div class="stat"><span>Divisiones</span><strong>7</strong><small>Colección exclusivamente aeronáutica</small></div>
  </section>
  <div class="section-head" id="divisionHead"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para consultar sus aeronaves registradas.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
@@ -188,10 +188,15 @@ function showError(error){
 async function loadStats(){
  const aircraftResult=await db.from("aircraft").select("id",{count:"exact",head:true});
  if(aircraftResult.error)throw aircraftResult.error;
- const sightingsResult=await db.from("sightings").select("id",{count:"exact",head:true});
+ const year=new Date().getFullYear();
+ const start=year+"-01-01";
+ const end=(year+1)+"-01-01";
+ const sightingsResult=await db.from("sightings").select("id",{count:"exact",head:true}).gte("observed_on",start).lt("observed_on",end);
  if(sightingsResult.error)throw sightingsResult.error;
  document.getElementById("aircraftCount").textContent=(aircraftResult.count||0).toLocaleString("es-ES");
  document.getElementById("sightingCount").textContent=(sightingsResult.count||0).toLocaleString("es-ES");
+ const note=document.getElementById("sightingCountNote");
+ if(note)note.textContent="Avistamientos registrados en "+year;
 }
 function updateBrowseHeading(){
  document.getElementById("browseTitle").textContent=selected?selected:"Buscar en mi colección";
