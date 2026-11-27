@@ -21,18 +21,18 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 @media(max-width:760px){.shell{display:block;padding-bottom:72px}.side{display:none}main{padding:23px 16px 35px}.top{margin-bottom:20px}.user{font-size:0;padding:9px}.user:after{content:"OF";font-size:12px}.hero{padding:22px 20px}.hero:after{right:-15px;font-size:130px;top:4px}.stats{gap:8px}.stat{padding:13px 12px}.stat strong{font-size:22px}.stat span{font-size:10px}.categories{grid-template-columns:1fr;gap:0}.cat{min-height:104px;padding:9px 0}.cat .cat-photo{flex:0 0 38%;width:38%;min-width:38%;max-width:38%;height:96px;padding:0;margin-right:7px;border-radius:11px}.cat .cat-info{padding:8px 5px 8px 9px}.cat .cat-info b{font-size:12px}.cat .cat-info small{font-size:10px}.searchrow{flex-direction:column}.primary{padding:12px}.mobilebar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:5;bottom:0;left:0;right:0;background:#0b1724ed;border-top:1px solid var(--line);backdrop-filter:blur(15px);padding:8px 5px calc(8px + env(safe-area-inset-bottom))}.mobilebar button{border:0;background:none;color:#91a8bd;font-size:10px;padding:5px}.mobilebar button span{display:block;font-size:18px;margin-bottom:2px}.mobilebar button.active{color:var(--cyan)}.footer{font-size:10px}}
 
 .results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px;color:var(--muted);font-size:12px}
-.results-list{display:grid;gap:8px}
-.aircraft-item{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#102033,#0c1926);padding:13px 15px}
-.aircraft-item h4{margin:0 0 3px;font-size:15px;color:#eef7ff}
-.aircraft-meta{color:#9bb0c4;font-size:12px;overflow-wrap:anywhere}
-.aircraft-category{display:inline-block;color:#a8defa;border:1px solid #31516b;border-radius:20px;padding:2px 8px;font-size:10px;margin-bottom:7px}
-.aircraft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.aircraft-actions button{border:1px solid #34516a;background:#132a3e;color:#bfe7ff;border-radius:8px;padding:6px 10px;font-size:11px}
-.sighting-list{border-top:1px solid var(--line);margin-top:11px;padding-top:9px;color:#b3c6d8;font-size:12px}
-.sighting-line{padding:6px 0;border-bottom:1px solid #1b2b3d}
+
+.results-list{display:grid;gap:14px}
+.airline-group{border-bottom:1px solid var(--line);padding:0 0 10px}
+.airline-name{font-size:14px;font-weight:700;color:#9edcf4;letter-spacing:.04em;text-transform:uppercase;padding:7px 2px 9px}
+.aircraft-row{display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:11px 10px;border-top:1px solid #1b2b3d}
+.aircraft-registration{font-size:14px;font-weight:700;color:#edf6ff;overflow-wrap:anywhere}
+.aircraft-model{font-size:13px;color:#a9bfd2;overflow-wrap:anywhere}
 .empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed #38516a;border-radius:12px}
 .load-more{display:block;margin:14px auto 0;padding:10px 18px;border:1px solid #438fc0;background:#143653;color:#d9f1ff;border-radius:10px}
 .connection-note{font-size:12px;color:#a9bfd2}
+@media(max-width:760px){.aircraft-row{grid-template-columns:minmax(100px,.85fr) minmax(0,1.15fr);gap:8px;padding:10px 5px}.aircraft-registration{font-size:13px}.aircraft-model{font-size:12px}}
+
 @media(max-width:760px){.aircraft-item{padding:12px}.aircraft-item h4{font-size:14px}.results-head{align-items:flex-start}}
 
 body.category-open .hero,body.category-open .stats,body.category-open #divisionHead,body.category-open #categories{display:none!important}
@@ -155,10 +155,20 @@ function backToDivisions(){
  setPreview('<b>Selecciona una de tus siete divisiones.</b><p class="connection-note">Tus aeronaves aparecerán al entrar en cada categoría.</p>');
  window.scrollTo({top:0,behavior:"smooth"});
 }
-function aircraftCard(aircraft){
- const title=[aircraft.registration,aircraft.model].filter(Boolean).join(" · ")||"Aeronave sin matrícula";
- const details=[aircraft.operator,aircraft.serial?"N.º de serie: "+aircraft.serial:null,aircraft.status?"Estado: "+aircraft.status:null].filter(Boolean).join(" · ");
- return '<article class="aircraft-item"><span class="aircraft-category">'+esc(categoryName(aircraft.category))+'</span><h4>'+esc(title)+'</h4><div class="aircraft-meta">'+esc(details||"Sin datos adicionales")+'</div><div class="aircraft-actions"><button type="button" data-sightings="'+esc(aircraft.id)+'">Ver avistamientos</button></div><div class="sighting-list" hidden></div></article>';
+function renderAirlineGroups(records){
+ const groups=new Map();
+ records.forEach(function(aircraft){
+  const airline=(aircraft.operator||"Compañía no indicada").trim();
+  if(!groups.has(airline))groups.set(airline,[]);
+  groups.get(airline).push(aircraft);
+ });
+ return Array.from(groups.entries()).map(function(entry){
+  const airline=entry[0], aircraftList=entry[1];
+  const rows=aircraftList.map(function(aircraft){
+   return '<div class="aircraft-row"><div class="aircraft-registration">'+esc(aircraft.registration||"Sin matrícula")+'</div><div class="aircraft-model">'+esc(aircraft.model||"Modelo no indicado")+'</div></div>';
+  }).join("");
+  return '<section class="airline-group"><div class="airline-name">'+esc(airline)+'</div>'+rows+'</section>';
+ }).join("");
 }
 async function loadAircraft(reset){
  if(reset){currentOffset=0;totalRows=0;}
@@ -173,19 +183,17 @@ async function loadAircraft(reset){
    query=query.or("registration.ilike."+pattern+",model.ilike."+pattern+",operator.ilike."+pattern+",serial.ilike."+pattern);
   }
  }
- const result=await query.order("registration",{ascending:true}).range(currentOffset,currentOffset+PAGE_SIZE-1);
+ const result=await query.order("operator",{ascending:true,nullsFirst:false}).order("registration",{ascending:true}).range(currentOffset,currentOffset+PAGE_SIZE-1);
  if(result.error){showError(result.error);return;}
  const records=result.data||[];
  totalRows=result.count||0;
  const shown=Math.min(currentOffset+records.length,totalRows);
  const heading='<div class="results-head"><span><b>'+totalRows.toLocaleString("es-ES")+'</b> aeronaves encontradas</span><span>Mostrando '+shown.toLocaleString("es-ES")+' de '+totalRows.toLocaleString("es-ES")+'</span></div>';
- const cards=records.map(aircraftCard).join("");
+ const cards=renderAirlineGroups(records);
  setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>')+(shown<totalRows?'<button class="load-more" id="loadMore">Cargar más aeronaves</button>':""));
  const more=document.getElementById("loadMore");
  if(more)more.addEventListener("click",function(){currentOffset+=PAGE_SIZE;loadAircraft(false);});
- preview.querySelectorAll("[data-sightings]").forEach(function(button){
-  button.addEventListener("click",function(){loadSightings(button.dataset.sightings,button);});
- });
+ 
 }
 async function loadSightings(aircraftId,button){
  const card=button.closest(".aircraft-item");
