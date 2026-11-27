@@ -85,13 +85,28 @@ body{
 .footer{border-top-color:#344655}
 .mobilebar{border-top-color:#344655}
 
+.airport-list{display:grid;gap:0}
+.airport-item{border-bottom:1px solid var(--line)}
+.airport-toggle{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 8px;background:transparent;border:0;color:var(--text);text-align:left;cursor:pointer}
+.airport-rank{color:#8da2b5;font-size:13px;font-weight:700}
+.airport-name{font-weight:750;color:#f7f9fc}
+.airport-code{font-size:12px;color:#8fa4b7;margin-top:3px}
+.airport-count{color:#49baff;font-size:15px;font-weight:750;white-space:nowrap}
+.airport-detail{padding:4px 10px 13px 62px;background:rgba(10,20,30,.22)}
+.airport-record{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(52,70,85,.55);font-size:12px}
+.airport-record:last-child{border-bottom:0}
+.airport-record strong{color:#fff}
+.airport-record span:last-child{color:#56c5ff;text-align:right}
+.airport-more{font-size:11px;color:var(--muted);padding-top:8px}
+.airport-toggle:hover,.airport-toggle[aria-expanded="true"]{background:rgba(53,170,255,.07)}
+@media(max-width:760px){.airport-toggle{grid-template-columns:26px minmax(0,1fr) auto;gap:8px;padding:13px 3px}.airport-detail{padding-left:36px}.airport-count{font-size:13px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <aside class="side">
  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 21 5l-7.5 16-2.2-6.8L3 14.5Z"/><path d="m11.3 14.2 4.8-4.1"/></svg></div><div><strong>SPOTTINGFERCLEOS</strong><small>AIRCRAFT DATABASE</small></div></div>
- <div><div class="nav-label">PRINCIPAL</div><nav class="nav"><button class="active" data-page="Inicio"><span class="ico">⌂</span>Inicio</button><button data-page="Aeronaves"><span class="ico">✈</span>Aeronaves</button><button data-page="Avistamientos"><span class="ico">◎</span>Avistamientos</button><button data-page="Estadísticas"><span class="ico">▥</span>Estadísticas</button></nav></div>
+ <div><div class="nav-label">PRINCIPAL</div><nav class="nav"><button class="active" data-page="Inicio"><span class="ico">⌂</span>Inicio</button><button data-page="Aeronaves"><span class="ico">✈</span>Aeronaves</button><button data-page="Aeropuertos"><span class="ico">◎</span>Aeropuertos</button><button data-page="Estadísticas"><span class="ico">▥</span>Estadísticas</button></nav></div>
  <div><div class="nav-label">MI COLECCIÓN</div><nav class="nav" id="sideCats"></nav></div>
  <div class="side-foot"><b>ARCHIVO PERSONAL</b>Más de siete años registrando la pasión por la aviación.</div>
 </aside>
@@ -100,7 +115,7 @@ body{
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
  <section class="stats">
   <div class="stat"><span>Aeronaves registradas</span><strong id="aircraftCount">—</strong><small>Fichas únicas importadas</small></div>
-  <div class="stat"><span>Avistamientos</span><strong id="sightingCount">—</strong><small>Registros históricos conservados</small></div>
+  <div class="stat"><span>Aeropuertos</span><strong id="sightingCount">—</strong><small>Registros históricos conservados</small></div>
   <div class="stat"><span>Divisiones</span><strong>7</strong><small>Colección exclusivamente aeronáutica</small></div>
  </section>
  <div class="section-head" id="divisionHead"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para consultar sus aeronaves registradas.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
@@ -111,7 +126,7 @@ body{
  <div class="footer"><span>SPOTTINGFERCLEOS · AIRCRAFT DATABASE</span><span>VERSIÓN 0.1 · DISEÑO PRELIMINAR</span></div>
 </main>
 </div>
-<nav class="mobilebar"><button class="active" data-page="Inicio"><span>⌂</span>Inicio</button><button data-page="Aeronaves"><span>✈</span>Aeronaves</button><button data-page="Avistamientos"><span>◎</span>Avistamientos</button><button data-page="Estadísticas"><span>▥</span>Estadísticas</button></nav>
+<nav class="mobilebar"><button class="active" data-page="Inicio"><span>⌂</span>Inicio</button><button data-page="Aeronaves"><span>✈</span>Aeronaves</button><button data-page="Aeropuertos"><span>◎</span>Aeropuertos</button><button data-page="Estadísticas"><span>▥</span>Estadísticas</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
@@ -306,15 +321,66 @@ document.querySelectorAll("[data-page]").forEach(function(button){
   document.querySelectorAll('[data-page="'+button.dataset.page+'"]').forEach(function(item){item.classList.add("active");});
   document.getElementById("pageTitle").textContent=button.dataset.page==="Inicio"?"Tu archivo de aviación.":button.dataset.page+" · Spottingfercleos";
   if(button.dataset.page==="Aeronaves"){backToDivisions();}
-  else if(button.dataset.page==="Avistamientos"){setPreview('<b>Historial de avistamientos.</b><p class="connection-note">Abre una aeronave y pulsa «Ver avistamientos» para consultar sus registros asociados.</p>');}
+  else if(button.dataset.page==="Aeropuertos"){loadAirportSummary();}
   else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
   else{backToDivisions();}
  });
 });
+
+const airportNames={LEZL:"Sevilla",LEMG:"Málaga",LEAM:"Almería",LEGR:"Granada",LEBA:"Córdoba",LEMD:"Madrid-Barajas",LECU:"Madrid-Cuatro Vientos",LEBL:"Barcelona",LEBB:"Bilbao",LEVC:"Valencia",LEPA:"Palma de Mallorca",LEMH:"Menorca",LERS:"Reus",LEST:"Santiago",LEVX:"Vigo",LECO:"A Coruña",LEZG:"Zaragoza",LELN:"León",LESA:"Salamanca",LERT:"Rota",LEMO:"Morón",LEBZ:"Badajoz",LETO:"Torrejón",LPPT:"Lisboa",LPPR:"Oporto",LPBJ:"Beja",EGLL:"Londres-Heathrow",EGKK:"Londres-Gatwick",EHAM:"Ámsterdam",LFPG:"París-Charles de Gaulle",LFPO:"París-Orly",EDDF:"Fráncfort",EDDM:"Múnich",LIRF:"Roma-Fiumicino",LOWW:"Viena",LSZH:"Zúrich",KJFK:"Nueva York-JFK"};
+let airportSummaryCache=null;
+function airportDisplayName(code){return airportNames[code]||("Aeropuerto "+code);}
+async function fetchAllSightings(){
+ const all=[];let from=0;const batch=1000;
+ while(true){
+  const result=await db.from("sightings").select("id,aircraft_id,observed_on,airport_icao").not("airport_icao","is",null).order("observed_on",{ascending:false}).range(from,from+batch-1);
+  if(result.error)throw result.error;
+  const rows=result.data||[];all.push(...rows);
+  if(rows.length<batch)break;
+  from+=batch;
+ }
+ return all;
+}
+async function loadAirportSummary(){
+ setPreview('<b>Preparando tus aeropuertos…</b><p class="connection-note">Contando los registros de spotting.</p>');
+ try{
+  const sightings=await fetchAllSightings();
+  const groups=new Map();
+  sightings.forEach(function(row){const code=String(row.airport_icao||"").trim().toUpperCase();if(code){if(!groups.has(code))groups.set(code,[]);groups.get(code).push(row);}});
+  const codes=Array.from(groups.keys());
+  const ids=Array.from(new Set(sightings.map(x=>x.aircraft_id).filter(Boolean)));
+  const aircraftMap={};
+  for(let i=0;i<ids.length;i+=200){
+   const result=await db.from("aircraft").select("id,registration,model").in("id",ids.slice(i,i+200));
+   if(result.error)throw result.error;
+   (result.data||[]).forEach(function(a){aircraftMap[a.id]=a;});
+  }
+  airportSummaryCache={groups:groups,aircraftMap:aircraftMap};
+  codes.sort(function(a,b){return groups.get(b).length-groups.get(a).length||a.localeCompare(b);});
+  const html=codes.map(function(code,index){
+   const count=groups.get(code).length;
+   return '<section class="airport-item"><button class="airport-toggle" type="button" aria-expanded="false" data-airport-code="'+esc(code)+'"><span class="airport-rank">'+String(index+1).padStart(2,"0")+'</span><span><span class="airport-name">'+esc(airportDisplayName(code))+'</span><span class="airport-code">'+esc(code)+'</span></span><span class="airport-count">'+count.toLocaleString("es-ES")+' fotos⌄</span></button><div class="airport-detail" hidden></div></section>';
+  }).join("");
+  setPreview('<div class="results-head"><span><b>'+codes.length+'</b> aeropuertos visitados</span><span>'+sightings.length.toLocaleString("es-ES")+' fotos registradas</span></div><div class="airport-list">'+(html||'<div class="empty-state">Todavía no hay aeropuertos registrados.</div>')+'</div>');
+ }catch(error){showError(error);}
+}
+function toggleAirportDetails(button){
+ const panel=button.nextElementSibling;
+ const open=button.getAttribute("aria-expanded")==="true";
+ if(open){button.setAttribute("aria-expanded","false");panel.hidden=true;return;}
+ button.setAttribute("aria-expanded","true");panel.hidden=false;
+ if(panel.dataset.loaded==="true")return;
+ const rows=(airportSummaryCache?.groups.get(button.dataset.airportCode)||[]).slice(0,50);
+ const map=airportSummaryCache?.aircraftMap||{};
+ panel.innerHTML=rows.map(function(row){const aircraft=map[row.aircraft_id]||{};return '<div class="airport-record"><strong>'+esc(aircraft.registration||"Matrícula no disponible")+'</strong><span>'+esc(formatSightingDate(row.observed_on))+'</span></div>';}).join("")+(rows.length?'<div class="airport-more">Mostrando los últimos '+rows.length+' registros</div>':'<div class="airport-more">No hay detalles disponibles.</div>');
+ panel.dataset.loaded="true";
+}
 async function init(){
  preview.addEventListener("click",function(event){
-  const button=event.target.closest("[data-aircraft-id]");
-  if(button && preview.contains(button))toggleAircraftDetails(button);
+  const aircraftButton=event.target.closest("[data-aircraft-id]");
+  if(aircraftButton && preview.contains(aircraftButton)){toggleAircraftDetails(aircraftButton);return;}
+  const airportButton=event.target.closest("[data-airport-code]");
+  if(airportButton && preview.contains(airportButton))toggleAirportDetails(airportButton);
  });
  renderCats();
  try{await loadStats();await loadAircraft(true);}
