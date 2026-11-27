@@ -100,7 +100,7 @@ body{
 .airport-more{font-size:11px;color:var(--muted);padding-top:8px}
 .airport-toggle:hover,.airport-toggle[aria-expanded="true"]{background:rgba(53,170,255,.07)}
 @media(max-width:760px){.airport-toggle{grid-template-columns:26px minmax(0,1fr) auto;gap:8px;padding:13px 3px}.airport-detail{padding-left:36px}.airport-count{font-size:13px}}
-</style>
+.airport-map-wrap{margin:14px 0 24px;padding:12px;background:rgba(9,18,28,.55);border:1px solid var(--line);border-radius:16px}.map-heading{font-size:14px;font-weight:800;color:#f7f9fc;margin:2px 2px 10px}.airport-map{height:320px;width:100%;border-radius:11px;overflow:hidden;background:#182635}.map-note,.map-fallback{font-size:11px;color:var(--muted);padding:9px 3px 1px}.airport-list-heading{margin-top:22px}</style>
 </head>
 <body>
 <div class="shell">
@@ -328,40 +328,46 @@ document.querySelectorAll("[data-page]").forEach(function(button){
 });
 
 const airportNames={LEZL:"Sevilla",LEMG:"Málaga",LEAM:"Almería",LEGR:"Granada",LEBA:"Córdoba",LEMD:"Madrid-Barajas",LECU:"Madrid-Cuatro Vientos",LEBL:"Barcelona",LEBB:"Bilbao",LEVC:"Valencia",LEPA:"Palma de Mallorca",LEMH:"Menorca",LERS:"Reus",LEST:"Santiago",LEVX:"Vigo",LECO:"A Coruña",LEZG:"Zaragoza",LELN:"León",LESA:"Salamanca",LERT:"Rota",LEMO:"Morón",LEBZ:"Badajoz",LETO:"Torrejón",LPPT:"Lisboa",LPPR:"Oporto",LPBJ:"Beja",EGLL:"Londres-Heathrow",EGKK:"Londres-Gatwick",EHAM:"Ámsterdam",LFPG:"París-Charles de Gaulle",LFPO:"París-Orly",EDDF:"Fráncfort",EDDM:"Múnich",LIRF:"Roma-Fiumicino",LOWW:"Viena",LSZH:"Zúrich",KJFK:"Nueva York-JFK"};
+const airportIata={LEZL:"SVQ",LEMG:"AGP",LEAM:"LEI",LEGR:"GRX",LEBA:"ODB",LEMD:"MAD",LECU:"MCV",LEBL:"BCN",LEBB:"BIO",LEVC:"VLC",LEPA:"PMI",LEMH:"MAH",LERS:"REU",LEST:"SCQ",LEVX:"VGO",LECO:"LCG",LEZG:"ZAZ",LELN:"LEN",LESA:"SLM",LERT:"ROZ",LEMO:"OZP",LEBZ:"BJZ",LETO:"TOJ",LPPT:"LIS",LPPR:"OPO",LPBJ:"BYJ",EGLL:"LHR",EGKK:"LGW",EHAM:"AMS",LFPG:"CDG",LFPO:"ORY",EDDF:"FRA",EDDM:"MUC",LIRF:"FCO",LOWW:"VIE",LSZH:"ZRH",KJFK:"JFK"};
+const airportCoords={LEZL:[37.418,-5.893],LEMG:[36.675,-4.499],LEAM:[36.844,-2.370],LEGR:[37.188,-3.777],LEBA:[37.842,-4.849],LEMD:[40.472,-3.561],LECU:[40.370,-3.785],LEBL:[41.297,2.083],LEBB:[43.301,-2.911],LEVC:[39.489,-0.481],LEPA:[39.551,2.738],LEMH:[39.862,4.218],LERS:[41.147,1.167],LEST:[42.896,-8.415],LEVX:[42.232,-8.627],LECO:[43.302,-8.377],LEZG:[41.666,-1.041],LELN:[42.589,-5.656],LESA:[40.952,-5.502],LERT:[36.645,-6.349],LEMO:[37.175,-5.616],LEBZ:[38.891,-6.821],LETO:[40.496,-3.445],LPPT:[38.774,-9.135],LPPR:[41.248,-8.681],LPBJ:[38.079,-7.932],EGLL:[51.470,-0.454],EGKK:[51.153,-0.182],EHAM:[52.310,4.768],LFPG:[49.010,2.548],LFPO:[48.726,2.365],EDDF:[50.037,8.562],EDDM:[48.354,11.786],LIRF:[41.800,12.239],LOWW:[48.110,16.570],LSZH:[47.458,8.555],KJFK:[40.641,-73.778]};
 let airportSummaryCache=null;
 function airportDisplayName(code){return airportNames[code]||("Aeropuerto "+code);}
+async function ensureAirportMap(){
+ if(window.L)return true;
+ if(!document.getElementById("leaflet-css")){const link=document.createElement("link");link.id="leaflet-css";link.rel="stylesheet";link.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(link);}
+ if(!window.__leafletLoading){window.__leafletLoading=new Promise(function(resolve,reject){const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});}
+ try{await window.__leafletLoading;return !!window.L;}catch(e){return false;}
+}
+async function renderAirportMap(codes,groups){
+ const host=document.getElementById("airportMap");if(!host)return;
+ const mapped=codes.filter(code=>airportCoords[code]);
+ if(!mapped.length){host.innerHTML='<div class="map-fallback">Todavía no hay coordenadas disponibles para mostrar estos aeropuertos.</div>';return;}
+ if(!await ensureAirportMap()){host.innerHTML='<div class="map-fallback">No se ha podido cargar el mapa. Comprueba la conexión e inténtalo de nuevo.</div>';return;}
+ const map=L.map(host,{scrollWheelZoom:false}).setView([39.5,-3.5],5);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
+ const bounds=[];
+ mapped.forEach(function(code){const pos=airportCoords[code];bounds.push(pos);const unique=new Set(groups.get(code).map(row=>row.aircraft_id).filter(Boolean)).size;L.marker(pos).addTo(map).bindPopup('<b>'+esc(airportDisplayName(code))+'</b><br>'+esc(airportIata[code]||"—")+' · '+esc(code)+'<br>'+unique.toLocaleString("es-ES")+' aviones fotografiados');});
+ if(bounds.length>1)map.fitBounds(bounds,{padding:[22,22],maxZoom:7});else map.setView(bounds[0],8);
+ setTimeout(function(){map.invalidateSize();},100);
+}
 async function fetchAllSightings(){
  const all=[];let from=0;const batch=1000;
- while(true){
-  const result=await db.from("sightings").select("id,aircraft_id,observed_on,airport_icao").not("airport_icao","is",null).order("observed_on",{ascending:false}).range(from,from+batch-1);
-  if(result.error)throw result.error;
-  const rows=result.data||[];all.push(...rows);
-  if(rows.length<batch)break;
-  from+=batch;
- }
+ while(true){const result=await db.from("sightings").select("id,aircraft_id,observed_on,airport_icao").not("airport_icao","is",null).order("observed_on",{ascending:false}).range(from,from+batch-1);if(result.error)throw result.error;const rows=result.data||[];all.push(...rows);if(rows.length<batch)break;from+=batch;}
  return all;
 }
 async function loadAirportSummary(){
- setPreview('<b>Preparando tus aeropuertos…</b><p class="connection-note">Contando los registros de spotting.</p>');
+ setPreview('<b>Preparando tus aeropuertos…</b><p class="connection-note">Contando los aviones distintos que has fotografiado.</p>');
  try{
-  const sightings=await fetchAllSightings();
-  const groups=new Map();
+  const sightings=await fetchAllSightings(),groups=new Map();
   sightings.forEach(function(row){const code=String(row.airport_icao||"").trim().toUpperCase();if(code){if(!groups.has(code))groups.set(code,[]);groups.get(code).push(row);}});
-  const codes=Array.from(groups.keys());
-  const ids=Array.from(new Set(sightings.map(x=>x.aircraft_id).filter(Boolean)));
-  const aircraftMap={};
-  for(let i=0;i<ids.length;i+=200){
-   const result=await db.from("aircraft").select("id,registration,model").in("id",ids.slice(i,i+200));
-   if(result.error)throw result.error;
-   (result.data||[]).forEach(function(a){aircraftMap[a.id]=a;});
-  }
+  const codes=Array.from(groups.keys()),ids=Array.from(new Set(sightings.map(x=>x.aircraft_id).filter(Boolean))),aircraftMap={};
+  for(let i=0;i<ids.length;i+=200){const result=await db.from("aircraft").select("id,registration,model").in("id",ids.slice(i,i+200));if(result.error)throw result.error;(result.data||[]).forEach(function(x){aircraftMap[x.id]=x;});}
   airportSummaryCache={groups:groups,aircraftMap:aircraftMap};
-  codes.sort(function(a,b){return groups.get(b).length-groups.get(a).length||a.localeCompare(b);});
-  const html=codes.map(function(code,index){
-   const count=groups.get(code).length;
-   return '<section class="airport-item"><button class="airport-toggle" type="button" aria-expanded="false" data-airport-code="'+esc(code)+'"><span class="airport-rank">'+String(index+1).padStart(2,"0")+'</span><span><span class="airport-name">'+esc(airportDisplayName(code))+'</span><span class="airport-code">'+esc(code)+'</span></span><span class="airport-count">'+count.toLocaleString("es-ES")+' fotos⌄</span></button><div class="airport-detail" hidden></div></section>';
-  }).join("");
-  setPreview('<div class="results-head"><span><b>'+codes.length+'</b> aeropuertos visitados</span><span>'+sightings.length.toLocaleString("es-ES")+' fotos registradas</span></div><div class="airport-list">'+(html||'<div class="empty-state">Todavía no hay aeropuertos registrados.</div>')+'</div>');
+  const counts={};codes.forEach(function(code){counts[code]=new Set(groups.get(code).map(row=>row.aircraft_id).filter(Boolean)).size;});
+  codes.sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+  const html=codes.map(function(code,index){const count=counts[code],iata=airportIata[code]||"—";return '<section class="airport-item"><button class="airport-toggle" type="button" aria-expanded="false" data-airport-code="'+esc(code)+'"><span class="airport-rank">'+String(index+1).padStart(2,"0")+'</span><span><span class="airport-name">'+esc(airportDisplayName(code))+'</span><span class="airport-code">IATA '+esc(iata)+' · ICAO '+esc(code)+'</span></span><span class="airport-count">'+count.toLocaleString("es-ES")+' aviones⌄</span></button><div class="airport-detail" hidden></div></section>';}).join("");
+  setPreview('<div class="results-head"><span><b>'+codes.length+'</b> aeropuertos visitados</span><span>'+ids.length.toLocaleString("es-ES")+' aeronaves con aeropuerto asignado</span></div><div class="airport-map-wrap"><div class="map-heading">Mis aeropuertos en el mapa</div><div id="airportMap" class="airport-map"></div><div class="map-note">Pulsa un marcador para ver el nombre y tu número de aviones fotografiados</div></div><div class="map-heading airport-list-heading">Aeropuertos · de más a menos aviones</div><div class="airport-list">'+(html||'<div class="empty-state">Todavía no hay aeropuertos registrados.</div>')+'</div>');
+  renderAirportMap(codes,groups);
  }catch(error){showError(error);}
 }
 function toggleAirportDetails(button){
