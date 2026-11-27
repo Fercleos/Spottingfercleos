@@ -312,6 +312,10 @@ document.querySelectorAll("[data-page]").forEach(function(button){
  });
 });
 async function init(){
+ preview.addEventListener("click",function(event){
+  const button=event.target.closest("[data-aircraft-id]");
+  if(button && preview.contains(button))toggleAircraftDetails(button);
+ });
  renderCats();
  try{await loadStats();await loadAircraft(true);}
  catch(error){showError(error);}
