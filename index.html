@@ -34,6 +34,13 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 .load-more{display:block;margin:14px auto 0;padding:10px 18px;border:1px solid #438fc0;background:#143653;color:#d9f1ff;border-radius:10px}
 .connection-note{font-size:12px;color:#a9bfd2}
 @media(max-width:760px){.aircraft-item{padding:12px}.aircraft-item h4{font-size:14px}.results-head{align-items:flex-start}}
+
+body.category-open .hero,body.category-open .stats,body.category-open #divisionHead,body.category-open #categories{display:none!important}
+body.category-open main{padding-top:22px}
+body.category-open #browseHead{margin-top:4px;padding:14px 0;border-bottom:1px solid var(--line)}
+body.category-open #browseTitle{font-size:23px}
+#backToDivisions{white-space:nowrap}
+#preview{scroll-margin-top:16px}
 </style>
 </head>
 <body>
@@ -52,9 +59,9 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
   <div class="stat"><span>Avistamientos</span><strong id="sightingCount">—</strong><small>Registros históricos conservados</small></div>
   <div class="stat"><span>Divisiones</span><strong>7</strong><small>Colección exclusivamente aeronáutica</small></div>
  </section>
- <div class="section-head"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para consultar sus aeronaves registradas.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
+ <div class="section-head" id="divisionHead"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para consultar sus aeronaves registradas.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
  <section class="categories" id="categories"></section>
- <div class="section-head"><div><h3 id="browseTitle">Buscar en mi colección</h3><p>Por matrícula, modelo, operador o número de serie.</p></div></div>
+ <div class="section-head" id="browseHead"><div><h3 id="browseTitle">Buscar en mi colección</h3><p id="browseDescription">Por matrícula, modelo, operador o número de serie.</p></div><button class="all-link" id="backToDivisions" hidden>← Volver a divisiones</button></div>
  <div class="searchrow"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn">Buscar aeronave</button></div>
  <section class="preview" id="preview" aria-live="polite"><b>Conectando con Supabase…</b><p>Estamos cargando tus aeronaves y avistamientos.</p></section>
  <div class="footer"><span>SPOTTINGFERCLEOS · AIRCRAFT DATABASE</span><span>VERSIÓN 0.1 · DISEÑO PRELIMINAR</span></div>
@@ -121,16 +128,32 @@ async function loadStats(){
  document.getElementById("sightingCount").textContent=(sightingsResult.count||0).toLocaleString("es-ES");
 }
 function updateBrowseHeading(){
- document.getElementById("browseTitle").textContent=selected?"Buscar en "+selected:"Buscar en mi colección";
+ document.getElementById("browseTitle").textContent=selected?selected:"Buscar en mi colección";
  document.querySelector(".section-head p").textContent=selected?"Aeronaves de esta división, consultadas directamente en Supabase.":"Selecciona una división o busca en toda tu colección.";
 }
 function selectCategory(name){
- selected=selected===name?null:name;
+ selected=name;
  searchTerm="";
  document.getElementById("search").value="";
+ document.body.classList.add("category-open");
+ document.getElementById("pageTitle").textContent=name;
+ document.getElementById("backToDivisions").hidden=false;
  renderCats();
  updateBrowseHeading();
  loadAircraft(true);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function backToDivisions(){
+ selected=null;
+ searchTerm="";
+ document.getElementById("search").value="";
+ document.body.classList.remove("category-open");
+ document.getElementById("pageTitle").textContent="Tu archivo de aviación.";
+ document.getElementById("backToDivisions").hidden=true;
+ renderCats();
+ updateBrowseHeading();
+ setPreview('<b>Selecciona una de tus siete divisiones.</b><p class="connection-note">Tus aeronaves aparecerán al entrar en cada categoría.</p>');
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 function aircraftCard(aircraft){
  const title=[aircraft.registration,aircraft.model].filter(Boolean).join(" · ")||"Aeronave sin matrícula";
@@ -190,13 +213,9 @@ async function runSearch(){
  searchTerm=document.getElementById("search").value.trim();
  loadAircraft(true);
 }
+document.getElementById("backToDivisions").addEventListener("click",backToDivisions);
 document.getElementById("clearCat").addEventListener("click",function(){
- selected=null;
- searchTerm="";
- document.getElementById("search").value="";
- renderCats();
- updateBrowseHeading();
- loadAircraft(true);
+ backToDivisions();
 });
 document.getElementById("searchBtn").addEventListener("click",runSearch);
 document.getElementById("search").addEventListener("keydown",function(event){if(event.key==="Enter")runSearch();});
@@ -205,10 +224,10 @@ document.querySelectorAll("[data-page]").forEach(function(button){
   document.querySelectorAll("[data-page]").forEach(function(item){item.classList.remove("active");});
   document.querySelectorAll('[data-page="'+button.dataset.page+'"]').forEach(function(item){item.classList.add("active");});
   document.getElementById("pageTitle").textContent=button.dataset.page==="Inicio"?"Tu archivo de aviación.":button.dataset.page+" · Spottingfercleos";
-  if(button.dataset.page==="Aeronaves"){selected=null;searchTerm="";renderCats();updateBrowseHeading();loadAircraft(true);}
+  if(button.dataset.page==="Aeronaves"){backToDivisions();}
   else if(button.dataset.page==="Avistamientos"){setPreview('<b>Historial de avistamientos.</b><p class="connection-note">Abre una aeronave y pulsa «Ver avistamientos» para consultar sus registros asociados.</p>');}
   else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
-  else{selected=null;searchTerm="";renderCats();updateBrowseHeading();loadAircraft(true);}
+  else{backToDivisions();}
  });
 });
 async function init(){
