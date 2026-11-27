@@ -76,13 +76,13 @@ const gulfstream='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="curr
 const helicopter='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M46 35h8v34h-8z"/><path fill="currentColor" d="M38 52c0-7 5-12 12-12s12 5 12 12-5 12-12 12-12-5-12-12zm8-4-14 3v4l14 3zm8 0 14 3v4l-14 3z"/><path fill="currentColor" d="M47 28h6v8h-6zM9 25h82v4H9zM48 68h4v12h-4zM32 80h36v4H32z"/></svg>';
 const cargo='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M47 5h6l5 26 30 18v8L56 48l-2 24 13 10v5l-17-5-17 5v-5l13-10-2-24-32 9v-8l31-18z"/><path fill="currentColor" d="M43 32h14v8H43zM43 68h14v8H43z" opacity=".65"/></svg>';
 const cats=[
- {name:"Aviación civil",sourceSheet:"CIVILES",icon:plane747,photo:"https://upload.wikimedia.org/wikipedia/commons/7/70/Lufthansa_Boeing_747-8_D-ABYR_%2822257171924%29.jpg"},
- {name:"Militares de España",sourceSheet:"MILITARES ESPAÑA",icon:"🇪🇸",photo:"https://upload.wikimedia.org/wikipedia/commons/3/3c/Eurofighter_EF2000_Typhoon_%E2%80%98C.16-44_-_14-09%E2%80%99_%2831480326162%29.jpg"},
- {name:"Militares de Estados Unidos",sourceSheet:"MILITARES EEUU",icon:"🇺🇸",photo:"https://substackcdn.com/image/fetch/f_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F670d6cfb-330b-4aa6-9b21-3eaf32778fa5_1280x885.jpeg"},
- {name:"Militares",sourceSheet:"MILITARES",icon:fighter,photo:"https://www.defaiya.com/sites/default/files/articles/images/thumbnail/Dassault-Aviation-Supports-Recovery-Plan-for-French-Aerospace-Industry.jpg"},
- {name:"Jets privados",sourceSheet:"JETS PRIVADOS",icon:gulfstream,photo:"https://md.aviapages.com/media/thmb/2017/01/01/04/q90/g1200x630/crcenter/9975.jpg.webp"},
- {name:"Helicópteros",sourceSheet:"HELICOPTEROS",icon:helicopter,photo:"https://img.flugrevue.de/_/bg%3AFFFFFF/f%3Abest/h%3A1238/rt%3Afill/w%3A2200/plain/2113268.jpg"},
- {name:"Transporte de mercancías",sourceSheet:"TRANSPORTE",icon:cargo,photo:"https://upload.wikimedia.org/wikipedia/commons/4/44/Boeing_747-400F_Atlas_Air_N429MC.jpg"}
+ {name:"Aviación civil",category:"Civil",icon:plane747,photo:"https://upload.wikimedia.org/wikipedia/commons/7/70/Lufthansa_Boeing_747-8_D-ABYR_%2822257171924%29.jpg"},
+ {name:"Militares de España",category:"Militar España",icon:"🇪🇸",photo:"https://upload.wikimedia.org/wikipedia/commons/3/3c/Eurofighter_EF2000_Typhoon_%E2%80%98C.16-44_-_14-09%E2%80%99_%2831480326162%29.jpg"},
+ {name:"Militares de Estados Unidos",category:"Militar EEUU",icon:"🇺🇸",photo:"https://substackcdn.com/image/fetch/f_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F670d6cfb-330b-4aa6-9b21-3eaf32778fa5_1280x885.jpeg"},
+ {name:"Militares",category:"Militar",icon:fighter,photo:"https://www.defaiya.com/sites/default/files/articles/images/thumbnail/Dassault-Aviation-Supports-Recovery-Plan-for-French-Aerospace-Industry.jpg"},
+ {name:"Jets privados",category:"Jet privado",icon:gulfstream,photo:"https://md.aviapages.com/media/thmb/2017/01/01/04/q90/g1200x630/crcenter/9975.jpg.webp"},
+ {name:"Helicópteros",category:"Helicóptero",icon:helicopter,photo:"https://img.flugrevue.de/_/bg%3AFFFFFF/f%3Abest/h%3A1238/rt%3Afill/w%3A2200/plain/2113268.jpg"},
+ {name:"Transporte de mercancías",category:"Transporte",icon:cargo,photo:"https://upload.wikimedia.org/wikipedia/commons/4/44/Boeing_747-400F_Atlas_Air_N429MC.jpg"}
 ];
 const SUPABASE_URL="https://zchewpyktsspaogwxidu.supabase.co";
 const SUPABASE_KEY="sb_publishable_5N4RXSsJp-_CkPJN1rCtDA_uyY1WrIW";
@@ -99,10 +99,10 @@ function esc(value){
  });
 }
 function selectedCategory(){
- return cats.find(function(item){return item.name===selected;})?.sourceSheet||null;
+ return cats.find(function(item){return item.name===selected;})?.category||null;
 }
 function categoryName(value){
- return cats.find(function(item){return item.sourceSheet===value;})?.name||value||"Sin categoría";
+ return cats.find(function(item){return item.category===value;})?.name||value||"Sin categoría";
 }
 function renderCats(){
  categories.innerHTML=cats.map(function(item){
@@ -165,7 +165,7 @@ async function loadAircraft(reset){
  setPreview('<b>'+(selected?esc(selected):"Todas las aeronaves")+'</b><p class="connection-note">Consultando tus registros…</p>');
  let query=db.from("aircraft").select("*",{count:"exact"});
  const category=selectedCategory();
- if(category)query=query.eq("source_sheet",category);
+ if(category)query=query.eq("category",category);
  if(searchTerm){
   const term=searchTerm.replace(/[,%()]/g," ").replace(/\s+/g," ").trim();
   if(term){
