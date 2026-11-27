@@ -19,6 +19,21 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 .mobilebar{display:none}
 @media(max-width:1050px){.cat .cat-photo{height:112px}}
 @media(max-width:760px){.shell{display:block;padding-bottom:72px}.side{display:none}main{padding:23px 16px 35px}.top{margin-bottom:20px}.user{font-size:0;padding:9px}.user:after{content:"OF";font-size:12px}.hero{padding:22px 20px}.hero:after{right:-15px;font-size:130px;top:4px}.stats{gap:8px}.stat{padding:13px 12px}.stat strong{font-size:22px}.stat span{font-size:10px}.categories{grid-template-columns:1fr;gap:0}.cat{min-height:104px;padding:9px 0}.cat .cat-photo{flex:0 0 38%;width:38%;min-width:38%;max-width:38%;height:96px;padding:0;margin-right:7px;border-radius:11px}.cat .cat-info{padding:8px 5px 8px 9px}.cat .cat-info b{font-size:12px}.cat .cat-info small{font-size:10px}.searchrow{flex-direction:column}.primary{padding:12px}.mobilebar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:5;bottom:0;left:0;right:0;background:#0b1724ed;border-top:1px solid var(--line);backdrop-filter:blur(15px);padding:8px 5px calc(8px + env(safe-area-inset-bottom))}.mobilebar button{border:0;background:none;color:#91a8bd;font-size:10px;padding:5px}.mobilebar button span{display:block;font-size:18px;margin-bottom:2px}.mobilebar button.active{color:var(--cyan)}.footer{font-size:10px}}
+
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px;color:var(--muted);font-size:12px}
+.results-list{display:grid;gap:8px}
+.aircraft-item{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#102033,#0c1926);padding:13px 15px}
+.aircraft-item h4{margin:0 0 3px;font-size:15px;color:#eef7ff}
+.aircraft-meta{color:#9bb0c4;font-size:12px;overflow-wrap:anywhere}
+.aircraft-category{display:inline-block;color:#a8defa;border:1px solid #31516b;border-radius:20px;padding:2px 8px;font-size:10px;margin-bottom:7px}
+.aircraft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.aircraft-actions button{border:1px solid #34516a;background:#132a3e;color:#bfe7ff;border-radius:8px;padding:6px 10px;font-size:11px}
+.sighting-list{border-top:1px solid var(--line);margin-top:11px;padding-top:9px;color:#b3c6d8;font-size:12px}
+.sighting-line{padding:6px 0;border-bottom:1px solid #1b2b3d}
+.empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed #38516a;border-radius:12px}
+.load-more{display:block;margin:14px auto 0;padding:10px 18px;border:1px solid #438fc0;background:#143653;color:#d9f1ff;border-radius:10px}
+.connection-note{font-size:12px;color:#a9bfd2}
+@media(max-width:760px){.aircraft-item{padding:12px}.aircraft-item h4{font-size:14px}.results-head{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -33,19 +48,20 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
  <header class="top"><div><div class="eyebrow">CENTRO DE OPERACIONES · SPOTTING</div><h1 id="pageTitle">Tu archivo de aviación.</h1></div><div class="user">● &nbsp; PERFIL PERSONAL</div></header>
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
  <section class="stats">
-  <div class="stat"><span>Aeronaves registradas</span><strong>2.336</strong><small>Fichas únicas importadas</small></div>
-  <div class="stat"><span>Avistamientos</span><strong>2.352</strong><small>Registros históricos conservados</small></div>
+  <div class="stat"><span>Aeronaves registradas</span><strong id="aircraftCount">—</strong><small>Fichas únicas importadas</small></div>
+  <div class="stat"><span>Avistamientos</span><strong id="sightingCount">—</strong><small>Registros históricos conservados</small></div>
   <div class="stat"><span>Divisiones</span><strong>7</strong><small>Colección exclusivamente aeronáutica</small></div>
  </section>
- <div class="section-head"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para explorar tu colección.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
+ <div class="section-head"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para consultar sus aeronaves registradas.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
  <section class="categories" id="categories"></section>
- <div class="section-head"><div><h3 id="browseTitle">Buscar en mi colección</h3><p>Por matrícula, modelo o compañía operadora.</p></div></div>
+ <div class="section-head"><div><h3 id="browseTitle">Buscar en mi colección</h3><p>Por matrícula, modelo, operador o número de serie.</p></div></div>
  <div class="searchrow"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn">Buscar aeronave</button></div>
- <section class="preview" id="preview"><b>Base de datos preparada.</b> La pantalla es una primera maqueta visual. En el siguiente paso conectaremos el buscador y las fichas directamente con Supabase para mostrar tus registros reales.<span class="pill">SIN DATOS SIMULADOS</span></section>
+ <section class="preview" id="preview" aria-live="polite"><b>Conectando con Supabase…</b><p>Estamos cargando tus aeronaves y avistamientos.</p></section>
  <div class="footer"><span>SPOTTINGFERCLEOS · AIRCRAFT DATABASE</span><span>VERSIÓN 0.1 · DISEÑO PRELIMINAR</span></div>
 </main>
 </div>
 <nav class="mobilebar"><button class="active" data-page="Inicio"><span>⌂</span>Inicio</button><button data-page="Aeronaves"><span>✈</span>Aeronaves</button><button data-page="Avistamientos"><span>◎</span>Avistamientos</button><button data-page="Estadísticas"><span>▥</span>Estadísticas</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
 const fighter='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 7h4l5 29 31 25v7L57 59l-4 23 12 9v4l-15-5-15 5v-4l12-9-4-23-31 9v-7l31-25z"/><path fill="currentColor" d="M47 13h6v12h-6z" opacity=".55"/></svg>';
@@ -53,22 +69,153 @@ const gulfstream='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="curr
 const helicopter='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M46 35h8v34h-8z"/><path fill="currentColor" d="M38 52c0-7 5-12 12-12s12 5 12 12-5 12-12 12-12-5-12-12zm8-4-14 3v4l14 3zm8 0 14 3v4l-14 3z"/><path fill="currentColor" d="M47 28h6v8h-6zM9 25h82v4H9zM48 68h4v12h-4zM32 80h36v4H32z"/></svg>';
 const cargo='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M47 5h6l5 26 30 18v8L56 48l-2 24 13 10v5l-17-5-17 5v-5l13-10-2-24-32 9v-8l31-18z"/><path fill="currentColor" d="M43 32h14v8H43zM43 68h14v8H43z" opacity=".65"/></svg>';
 const cats=[
- {name:"Aviación civil",icon:plane747,photo:"https://upload.wikimedia.org/wikipedia/commons/7/70/Lufthansa_Boeing_747-8_D-ABYR_%2822257171924%29.jpg"},
- {name:"Militares de España",icon:"🇪🇸",photo:"https://upload.wikimedia.org/wikipedia/commons/3/3c/Eurofighter_EF2000_Typhoon_%E2%80%98C.16-44_-_14-09%E2%80%99_%2831480326162%29.jpg"},
- {name:"Militares de Estados Unidos",icon:"🇺🇸",photo:"https://substackcdn.com/image/fetch/f_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F670d6cfb-330b-4aa6-9b21-3eaf32778fa5_1280x885.jpeg"},
- {name:"Militares",icon:fighter,photo:"https://www.defaiya.com/sites/default/files/articles/images/thumbnail/Dassault-Aviation-Supports-Recovery-Plan-for-French-Aerospace-Industry.jpg"},
- {name:"Jets privados",icon:gulfstream,photo:"https://md.aviapages.com/media/thmb/2017/01/01/04/q90/g1200x630/crcenter/9975.jpg.webp"},
- {name:"Helicópteros",icon:helicopter,photo:"https://img.flugrevue.de/_/bg%3AFFFFFF/f%3Abest/h%3A1238/rt%3Afill/w%3A2200/plain/2113268.jpg"},
- {name:"Transporte de mercancías",icon:cargo,photo:"https://upload.wikimedia.org/wikipedia/commons/4/44/Boeing_747-400F_Atlas_Air_N429MC.jpg"}
+ {name:"Aviación civil",category:"Civil",icon:plane747,photo:"https://upload.wikimedia.org/wikipedia/commons/7/70/Lufthansa_Boeing_747-8_D-ABYR_%2822257171924%29.jpg"},
+ {name:"Militares de España",category:"Militar España",icon:"🇪🇸",photo:"https://upload.wikimedia.org/wikipedia/commons/3/3c/Eurofighter_EF2000_Typhoon_%E2%80%98C.16-44_-_14-09%E2%80%99_%2831480326162%29.jpg"},
+ {name:"Militares de Estados Unidos",category:"Militar EEUU",icon:"🇺🇸",photo:"https://substackcdn.com/image/fetch/f_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F670d6cfb-330b-4aa6-9b21-3eaf32778fa5_1280x885.jpeg"},
+ {name:"Militares",category:"Militar",icon:fighter,photo:"https://www.defaiya.com/sites/default/files/articles/images/thumbnail/Dassault-Aviation-Supports-Recovery-Plan-for-French-Aerospace-Industry.jpg"},
+ {name:"Jets privados",category:"Jet privado",icon:gulfstream,photo:"https://md.aviapages.com/media/thmb/2017/01/01/04/q90/g1200x630/crcenter/9975.jpg.webp"},
+ {name:"Helicópteros",category:"Helicóptero",icon:helicopter,photo:"https://img.flugrevue.de/_/bg%3AFFFFFF/f%3Abest/h%3A1238/rt%3Afill/w%3A2200/plain/2113268.jpg"},
+ {name:"Transporte de mercancías",category:"Transporte",icon:cargo,photo:"https://upload.wikimedia.org/wikipedia/commons/4/44/Boeing_747-400F_Atlas_Air_N429MC.jpg"}
 ];
-let selected=null;
-const categories=document.getElementById("categories"),sideCats=document.getElementById("sideCats"),preview=document.getElementById("preview");
-function selectCat(name){selected=selected===name?null:name;renderCats();document.getElementById("browseTitle").textContent=selected?"Buscar en "+selected:"Buscar en mi colección";preview.innerHTML=selected?'<b>'+selected+'.</b> Categoría seleccionada. Cuando conectemos Supabase, aquí aparecerán sus aeronaves y el total de registros.':'<b>Base de datos preparada.</b> La pantalla es una primera maqueta visual. En el siguiente paso conectaremos el buscador y las fichas directamente con Supabase para mostrar tus registros reales.<span class="pill">SIN DATOS SIMULADOS</span>'}
-function renderCats(){categories.innerHTML=cats.map(c=>'<button class="cat '+(selected===c.name?'selected':'')+'" data-cat="'+c.name+'"><img class="cat-photo" src="'+c.photo+'" alt="'+c.name+'" loading="lazy"><span class="cat-info"><span><b>'+c.name+'</b></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>').join('');sideCats.innerHTML=cats.map(c=>'<button class="'+(selected===c.name?'active':'')+'" data-cat="'+c.name+'"><span class="ico">'+c.icon+'</span>'+c.name+'</button>').join('');document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>selectCat(b.dataset.cat)))}
-renderCats();
-document.getElementById('clearCat').addEventListener('click',()=>{selected=null;renderCats();document.getElementById('browseTitle').textContent='Buscar en mi colección';preview.innerHTML='<b>Mostrando todas las divisiones.</b> La conexión con tus registros reales se añadirá en el siguiente paso.'});
-document.getElementById('searchBtn').addEventListener('click',()=>{const q=document.getElementById('search').value.trim();preview.innerHTML=q?'<b>Búsqueda preparada: “'+q.replace(/[&<>"]/g,'')+'”.</b> El buscador se conectará a tus 2.336 fichas cuando configuremos el acceso seguro a Supabase.':'<b>Escribe una matrícula, modelo u operador.</b> Por ejemplo: EC-MXY o A320.'});
-document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('searchBtn').click()});
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('[data-page="'+b.dataset.page+'"]').forEach(x=>x.classList.add('active'));document.getElementById('pageTitle').textContent=b.dataset.page==='Inicio'?'Tu archivo de aviación.':b.dataset.page+' · Spottingfercleos';preview.innerHTML='<b>'+b.dataset.page+'.</b> Esta sección forma parte del diseño inicial. La iremos completando y conectando con tu base de datos.'}));
+const SUPABASE_URL="https://zchewpyktsspaogwxidu.supabase.co";
+const SUPABASE_KEY="sb_publishable_5N4RXSsJp-_CkPJN1rCtDA_uyY1WrIW";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let selected=null, searchTerm="", currentOffset=0, totalRows=0;
+const PAGE_SIZE=50;
+const categories=document.getElementById("categories");
+const sideCats=document.getElementById("sideCats");
+const preview=document.getElementById("preview");
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,function(ch){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+ });
+}
+function selectedCategory(){
+ return cats.find(function(item){return item.name===selected;})?.category||null;
+}
+function categoryName(value){
+ return cats.find(function(item){return item.category===value;})?.name||value||"Sin categoría";
+}
+function renderCats(){
+ categories.innerHTML=cats.map(function(item){
+  return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(item.name)+'" loading="lazy"><span class="cat-info"><span><b>'+esc(item.name)+'</b></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
+ }).join("");
+ sideCats.innerHTML=cats.map(function(item){
+  return '<button class="'+(selected===item.name?'active':'')+'" data-cat="'+esc(item.name)+'"><span class="ico">'+item.icon+'</span>'+esc(item.name)+'</button>';
+ }).join("");
+ document.querySelectorAll("[data-cat]").forEach(function(button){
+  button.addEventListener("click",function(){selectCategory(button.dataset.cat);});
+ });
+}
+function setPreview(markup){preview.innerHTML=markup;}
+function showError(error){
+ setPreview('<b>No se ha podido leer Supabase.</b><p class="connection-note">'+esc(error?.message||error||"Error de conexión")+'</p><p class="connection-note">Comprueba que las tablas permiten lectura SELECT para el rol anon mediante sus políticas RLS. No se ha modificado ningún dato.</p>');
+}
+async function loadStats(){
+ const aircraftResult=await db.from("aircraft").select("id",{count:"exact",head:true});
+ if(aircraftResult.error)throw aircraftResult.error;
+ const sightingsResult=await db.from("sightings").select("id",{count:"exact",head:true});
+ if(sightingsResult.error)throw sightingsResult.error;
+ document.getElementById("aircraftCount").textContent=(aircraftResult.count||0).toLocaleString("es-ES");
+ document.getElementById("sightingCount").textContent=(sightingsResult.count||0).toLocaleString("es-ES");
+}
+function updateBrowseHeading(){
+ document.getElementById("browseTitle").textContent=selected?"Buscar en "+selected:"Buscar en mi colección";
+ document.querySelector(".section-head p").textContent=selected?"Aeronaves de esta división, consultadas directamente en Supabase.":"Selecciona una división o busca en toda tu colección.";
+}
+function selectCategory(name){
+ selected=selected===name?null:name;
+ searchTerm="";
+ document.getElementById("search").value="";
+ renderCats();
+ updateBrowseHeading();
+ loadAircraft(true);
+}
+function aircraftCard(aircraft){
+ const title=[aircraft.registration,aircraft.model].filter(Boolean).join(" · ")||"Aeronave sin matrícula";
+ const details=[aircraft.operator,aircraft.serial?"N.º de serie: "+aircraft.serial:null,aircraft.status?"Estado: "+aircraft.status:null].filter(Boolean).join(" · ");
+ return '<article class="aircraft-item"><span class="aircraft-category">'+esc(categoryName(aircraft.category))+'</span><h4>'+esc(title)+'</h4><div class="aircraft-meta">'+esc(details||"Sin datos adicionales")+'</div><div class="aircraft-actions"><button type="button" data-sightings="'+esc(aircraft.id)+'">Ver avistamientos</button></div><div class="sighting-list" hidden></div></article>';
+}
+async function loadAircraft(reset){
+ if(reset){currentOffset=0;totalRows=0;}
+ setPreview('<b>'+(selected?esc(selected):"Todas las aeronaves")+'</b><p class="connection-note">Consultando tus registros…</p>');
+ let query=db.from("aircraft").select("*",{count:"exact"});
+ const category=selectedCategory();
+ if(category)query=query.eq("category",category);
+ if(searchTerm){
+  const term=searchTerm.replace(/[,%()]/g," ").replace(/\s+/g," ").trim();
+  if(term){
+   const pattern="%"+term+"%";
+   query=query.or("registration.ilike."+pattern+",model.ilike."+pattern+",operator.ilike."+pattern+",serial.ilike."+pattern);
+  }
+ }
+ const result=await query.order("registration",{ascending:true}).range(currentOffset,currentOffset+PAGE_SIZE-1);
+ if(result.error){showError(result.error);return;}
+ const records=result.data||[];
+ totalRows=result.count||0;
+ const shown=Math.min(currentOffset+records.length,totalRows);
+ const heading='<div class="results-head"><span><b>'+totalRows.toLocaleString("es-ES")+'</b> aeronaves encontradas</span><span>Mostrando '+shown.toLocaleString("es-ES")+' de '+totalRows.toLocaleString("es-ES")+'</span></div>';
+ const cards=records.map(aircraftCard).join("");
+ setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>')+(shown<totalRows?'<button class="load-more" id="loadMore">Cargar más aeronaves</button>':""));
+ const more=document.getElementById("loadMore");
+ if(more)more.addEventListener("click",function(){currentOffset+=PAGE_SIZE;loadAircraft(false);});
+ preview.querySelectorAll("[data-sightings]").forEach(function(button){
+  button.addEventListener("click",function(){loadSightings(button.dataset.sightings,button);});
+ });
+}
+async function loadSightings(aircraftId,button){
+ const card=button.closest(".aircraft-item");
+ const box=card.querySelector(".sighting-list");
+ if(!box.hidden){box.hidden=true;button.textContent="Ver avistamientos";return;}
+ button.textContent="Cargando…";
+ const result=await db.from("sightings").select("*").eq("aircraft_id",aircraftId).order("observed_on",{ascending:false});
+ if(result.error){
+  box.innerHTML=esc(result.error.message);
+  box.hidden=false;
+  button.textContent="Reintentar avistamientos";
+  return;
+ }
+ const sightings=result.data||[];
+ box.innerHTML=sightings.length?'<b>'+sightings.length+' avistamiento(s)</b>'+sightings.map(function(sighting){
+  const airport=sighting.airport_icao?" · "+esc(sighting.airport_icao):"";
+  const notes=sighting.notes?" · "+esc(sighting.notes):"";
+  const jetphotos=sighting.jetphotos_url&&/^https?:\/\//i.test(sighting.jetphotos_url)?' · <a href="'+esc(sighting.jetphotos_url)+'" target="_blank" rel="noopener">JetPhotos ↗</a>':"";
+  return '<div class="sighting-line">'+esc(sighting.observed_on||"Fecha desconocida")+airport+notes+jetphotos+'</div>';
+ }).join(""):"No hay avistamientos registrados para esta aeronave.";
+ box.hidden=false;
+ button.textContent="Ocultar avistamientos";
+}
+async function runSearch(){
+ searchTerm=document.getElementById("search").value.trim();
+ loadAircraft(true);
+}
+document.getElementById("clearCat").addEventListener("click",function(){
+ selected=null;
+ searchTerm="";
+ document.getElementById("search").value="";
+ renderCats();
+ updateBrowseHeading();
+ loadAircraft(true);
+});
+document.getElementById("searchBtn").addEventListener("click",runSearch);
+document.getElementById("search").addEventListener("keydown",function(event){if(event.key==="Enter")runSearch();});
+document.querySelectorAll("[data-page]").forEach(function(button){
+ button.addEventListener("click",function(){
+  document.querySelectorAll("[data-page]").forEach(function(item){item.classList.remove("active");});
+  document.querySelectorAll('[data-page="'+button.dataset.page+'"]').forEach(function(item){item.classList.add("active");});
+  document.getElementById("pageTitle").textContent=button.dataset.page==="Inicio"?"Tu archivo de aviación.":button.dataset.page+" · Spottingfercleos";
+  if(button.dataset.page==="Aeronaves"){selected=null;searchTerm="";renderCats();updateBrowseHeading();loadAircraft(true);}
+  else if(button.dataset.page==="Avistamientos"){setPreview('<b>Historial de avistamientos.</b><p class="connection-note">Abre una aeronave y pulsa «Ver avistamientos» para consultar sus registros asociados.</p>');}
+  else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
+  else{selected=null;searchTerm="";renderCats();updateBrowseHeading();loadAircraft(true);}
+ });
+});
+async function init(){
+ renderCats();
+ try{await loadStats();await loadAircraft(true);}
+ catch(error){showError(error);}
+}
+init();
 </script>
 </body></html>
