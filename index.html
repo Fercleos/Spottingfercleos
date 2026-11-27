@@ -4,12 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111820">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spottingfercleos">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Spottingfercleos · Aircraft Database</title>
 <style>
 :root{color-scheme:dark;--bg:#08111c;--panel:#101d2b;--panel2:#142437;--line:#22364b;--muted:#91a5ba;--text:#edf5fc;--blue:#59b7f5;--cyan:#83d8ed;--gold:#e7bd72}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#173b58 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
 button,input{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.side{border-right:1px solid var(--line);background:#0b1724;padding:24px 16px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#2c85b9,#174465);display:grid;place-items:center;box-shadow:0 8px 25px #0005}.mark svg{width:25px}.brand strong{display:block;letter-spacing:.11em;font-size:13px}.brand small{color:var(--muted);font-size:10px;letter-spacing:.18em}.nav-label{color:#657f97;font-size:10px;font-weight:800;letter-spacing:.16em;padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#a8bbce;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px}.nav button:hover,.nav button.active{background:#193149;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--blue)}.ico{width:20px;text-align:center;color:var(--cyan);font-size:17px}.side-foot{margin-top:auto;border:1px solid var(--line);border-radius:13px;padding:13px;color:var(--muted);font-size:12px}.side-foot b{color:#dceaf6;display:block;margin-bottom:4px}
-main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:30px}.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:.19em;font-weight:800}.top h1{font-size:clamp(25px,3vw,34px);line-height:1.15;margin:7px 0 0;letter-spacing:-.04em}.user{border:1px solid var(--line);background:#102033;border-radius:30px;padding:8px 13px;color:#c5d6e5;font-size:12px;white-space:nowrap}.hero{position:relative;overflow:hidden;border:1px solid #2a4b67;border-radius:20px;padding:27px 30px;background:linear-gradient(110deg,#122b40 0%,#102235 54%,#142e43 100%);margin-bottom:20px}.hero:after{content:"✈";position:absolute;right:5%;top:-38px;font-size:190px;color:#a9d8f3;opacity:.07;transform:rotate(-13deg);pointer-events:none}.hero h2{font-size:clamp(21px,2.4vw,29px);margin:7px 0 5px;max-width:580px}.hero p{margin:0;color:#a9bfd2;max-width:580px}.hero-tag{display:inline-flex;align-items:center;gap:8px;color:#c2eaff;font-size:10px;letter-spacing:.17em;font-weight:800}.dot{width:7px;height:7px;background:#67d6a0;border-radius:50%;box-shadow:0 0 12px #67d6a0}
+main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:30px}.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:.19em;font-weight:800}.top h1{font-size:clamp(25px,3vw,34px);line-height:1.15;margin:7px 0 0;letter-spacing:-.04em}.install-app{display:none;border:1px solid #438fc0;background:#16334a;color:#dff4ff;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700}.install-app.visible{display:inline-flex}.user{border:1px solid var(--line);background:#102033;border-radius:30px;padding:8px 13px;color:#c5d6e5;font-size:12px;white-space:nowrap}.hero{position:relative;overflow:hidden;border:1px solid #2a4b67;border-radius:20px;padding:27px 30px;background:linear-gradient(110deg,#122b40 0%,#102235 54%,#142e43 100%);margin-bottom:20px}.hero:after{content:"✈";position:absolute;right:5%;top:-38px;font-size:190px;color:#a9d8f3;opacity:.07;transform:rotate(-13deg);pointer-events:none}.hero h2{font-size:clamp(21px,2.4vw,29px);margin:7px 0 5px;max-width:580px}.hero p{margin:0;color:#a9bfd2;max-width:580px}.hero-tag{display:inline-flex;align-items:center;gap:8px;color:#c2eaff;font-size:10px;letter-spacing:.17em;font-weight:800}.dot{width:7px;height:7px;background:#67d6a0;border-radius:50%;box-shadow:0 0 12px #67d6a0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0 29px}.stat{background:linear-gradient(145deg,#122235,#0f1b29);border:1px solid var(--line);border-radius:15px;padding:17px 19px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;letter-spacing:-.04em;margin-top:3px}.stat small{color:#7d95aa;font-size:11px}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:28px 0 14px}.section-head h3{margin:0;font-size:18px}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.all-link{background:none;border:0;color:var(--blue);font-size:12px}
 .categories{display:grid;grid-template-columns:1fr;gap:0}.cat{display:flex;align-items:center;width:100%;min-height:126px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;color:var(--text);transition:background .18s;position:relative;overflow:hidden}.cat:first-child{border-top:1px solid var(--line)}.cat:hover,.cat.selected{background:linear-gradient(90deg,#142a3d 0%,transparent 100%)}.cat .cat-photo{display:block;flex:0 0 38%;width:38%;min-width:38%;max-width:38%;height:112px;object-fit:cover;object-position:center;background:transparent;padding:0;margin-right:10px;border-radius:12px}.cat .cat-info{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px 10px 12px}.cat .cat-info b{display:block;font-size:14px;letter-spacing:.025em}.cat .cat-info small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.cat .cat-arrow{font-size:25px;color:#b8dff5;line-height:1;padding:0 5px}.cat.selected .cat-info b{color:#9edbff}
@@ -111,7 +118,7 @@ body{
  <div class="side-foot"><b>ARCHIVO PERSONAL</b>Más de siete años registrando la pasión por la aviación.</div>
 </aside>
 <main>
- <header class="top"><div><div class="eyebrow">CENTRO DE OPERACIONES · SPOTTING</div><h1 id="pageTitle">Tu archivo de aviación.</h1></div><div class="user">● &nbsp; PERFIL PERSONAL</div></header>
+ <header class="top"><div><div class="eyebrow">CENTRO DE OPERACIONES · SPOTTING</div><h1 id="pageTitle">Tu archivo de aviación.</h1></div><div style="display:flex;align-items:center;gap:9px"><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></header>
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
  <section class="stats">
   <div class="stat"><span>Aeronaves registradas</span><strong id="aircraftCount">—</strong><small>Fichas únicas importadas</small></div>
@@ -394,4 +401,32 @@ async function init(){
 }
 init();
 </script>
+
+<script>
+(function(){
+ if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+   navigator.serviceWorker.register("./service-worker.js").catch(function(error){console.warn("No se pudo registrar el service worker:",error);});
+  });
+ }
+ let installPrompt=null;
+ const installButton=document.getElementById("installApp");
+ window.addEventListener("beforeinstallprompt",function(event){
+  event.preventDefault();installPrompt=event;
+  if(installButton)installButton.classList.add("visible");
+ });
+ if(installButton){
+  installButton.addEventListener("click",async function(){
+   if(!installPrompt)return;
+   installPrompt.prompt();
+   await installPrompt.userChoice;
+   installPrompt=null;installButton.classList.remove("visible");
+  });
+ }
+ window.addEventListener("appinstalled",function(){
+  if(installButton)installButton.classList.remove("visible");
+ });
+})();
+</script>
+
 </body></html>
