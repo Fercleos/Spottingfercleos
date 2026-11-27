@@ -25,13 +25,13 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 .results-list{display:grid;gap:14px}
 .airline-group{border-bottom:1px solid var(--line);padding:0 0 10px}
 .airline-name{font-size:14px;font-weight:700;color:#9edcf4;letter-spacing:.04em;text-transform:uppercase;padding:7px 2px 9px}
-.aircraft-row{display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:11px 10px;border-top:1px solid #1b2b3d}
+.aircraft-row{display:grid;width:100%;grid-template-columns:minmax(105px,.8fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:11px 10px;border:0;border-top:1px solid #1b2b3d;background:transparent;text-align:left;color:inherit;cursor:pointer}.aircraft-row:hover,.aircraft-row[aria-expanded="true"]{background:rgba(53,170,255,.09)}.aircraft-row:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}.aircraft-detail{padding:7px 12px 12px 10px;border-top:1px solid #2d3d4b;background:rgba(10,20,30,.28);font-size:12px;color:#c1ccd6}.aircraft-sighting{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(52,70,85,.6)}.aircraft-sighting:last-child{border-bottom:0}.sighting-date{color:#fff;font-weight:600}.sighting-airport{color:#56c5ff;font-weight:700;text-align:right}.sighting-empty,.sighting-loading{color:var(--muted);padding:7px 0}
 .aircraft-registration{font-size:14px;font-weight:700;color:#edf6ff;overflow-wrap:anywhere}
 .aircraft-model{font-size:13px;color:#a9bfd2;overflow-wrap:anywhere}
 .empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed #38516a;border-radius:12px}
 .load-more{display:block;margin:14px auto 0;padding:10px 18px;border:1px solid #438fc0;background:#143653;color:#d9f1ff;border-radius:10px}
 .connection-note{font-size:12px;color:#a9bfd2}
-@media(max-width:760px){.aircraft-row{grid-template-columns:minmax(100px,.85fr) minmax(0,1.15fr);gap:8px;padding:10px 5px}.aircraft-registration{font-size:13px}.aircraft-model{font-size:12px}}
+@media(max-width:760px){.aircraft-row{grid-template-columns:minmax(100px,.85fr) minmax(0,1.15fr);gap:8px;padding:10px 5px}.aircraft-registration{font-size:13px}.aircraft-model{font-size:12px}.aircraft-sighting{align-items:flex-start}}
 
 @media(max-width:760px){.aircraft-item{padding:12px}.aircraft-item h4{font-size:14px}.results-head{align-items:flex-start}}
 
@@ -209,10 +209,39 @@ function renderAirlineGroups(records){
  return Array.from(groups.entries()).map(function(entry){
   const airline=entry[0], aircraftList=entry[1];
   const rows=aircraftList.map(function(aircraft){
-   return '<div class="aircraft-row"><div class="aircraft-registration">'+esc(aircraft.registration||"Sin matrícula")+'</div><div class="aircraft-model">'+esc(aircraft.model||"Modelo no indicado")+'</div></div>';
+   return '<div class="aircraft-entry"><button class="aircraft-row" type="button" aria-expanded="false" data-aircraft-id="'+esc(aircraft.id)+'"><span class="aircraft-registration">'+esc(aircraft.registration||"Sin matrícula")+'</span><span class="aircraft-model">'+esc(aircraft.model||"Modelo no indicado")+'</span></button><div class="aircraft-detail" hidden></div></div>';
   }).join("");
   return '<section class="airline-group"><div class="airline-name">'+esc(airline)+'</div>'+rows+'</section>';
  }).join("");
+}
+function formatSightingDate(value){
+ if(!value)return "Fecha no indicada";
+ const parts=String(value).slice(0,10).split("-");
+ if(parts.length!==3)return esc(value);
+ return parts[2]+"/"+parts[1]+"/"+parts[0];
+}
+async function toggleAircraftDetails(button){
+ const panel=button.nextElementSibling;
+ const isOpen=button.getAttribute("aria-expanded")==="true";
+ if(isOpen){button.setAttribute("aria-expanded","false");panel.hidden=true;return;}
+ button.setAttribute("aria-expanded","true");
+ panel.hidden=false;
+ if(panel.dataset.loaded==="true")return;
+ panel.innerHTML='<div class="sighting-loading">Consultando avistamientos…</div>';
+ const result=await db.from("sightings").select("observed_on,airport_icao").eq("aircraft_id",button.dataset.aircraftId).order("observed_on",{ascending:false});
+ if(result.error){
+  panel.innerHTML='<div class="sighting-empty">No se han podido cargar los avistamientos: '+esc(result.error.message)+'</div>';
+  return;
+ }
+ const sightings=result.data||[];
+ if(!sightings.length){
+  panel.innerHTML='<div class="sighting-empty">Todavía no hay avistamientos registrados.</div>';
+ }else{
+  panel.innerHTML=sightings.map(function(sighting){
+   return '<div class="aircraft-sighting"><span class="sighting-date">'+formatSightingDate(sighting.observed_on)+'</span><span class="sighting-airport">'+esc(sighting.airport_icao||"Aeropuerto no indicado")+'</span></div>';
+  }).join("");
+ }
+ panel.dataset.loaded="true";
 }
 async function loadAircraft(reset){
  if(reset){currentOffset=0;totalRows=0;}
