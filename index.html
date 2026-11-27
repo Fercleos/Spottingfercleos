@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1420">
+<meta name="theme-color" content="#111820">
 <title>Spottingfercleos · Aircraft Database</title>
 <style>
 :root{color-scheme:dark;--bg:#08111c;--panel:#101d2b;--panel2:#142437;--line:#22364b;--muted:#91a5ba;--text:#edf5fc;--blue:#59b7f5;--cyan:#83d8ed;--gold:#e7bd72}
@@ -41,6 +41,50 @@ body.category-open #browseHead{margin-top:4px;padding:14px 0;border-bottom:1px s
 body.category-open #browseTitle{font-size:23px}
 #backToDivisions{white-space:nowrap}
 #preview{scroll-margin-top:16px}
+
+/* Nueva paleta: grafito, azul eléctrico y blanco */
+:root{
+ color-scheme:dark;
+ --bg:#111820;
+ --panel:#1b2631;
+ --panel2:#243342;
+ --line:#344655;
+ --muted:#a8b5c2;
+ --text:#f7f9fc;
+ --blue:#35aaff;
+ --cyan:#56c5ff;
+ --gold:#e7bd72;
+}
+body{
+ background:
+  radial-gradient(ellipse at 82% -12%,rgba(35,119,177,.28) 0,transparent 42%),
+  radial-gradient(ellipse at 0% 60%,rgba(30,75,105,.12) 0,transparent 45%),
+  var(--bg);
+ color:var(--text);
+}
+.side,.mobilebar{background:#151f29ed}
+.hero{background:linear-gradient(112deg,#202f3c 0%,#1b2a37 54%,#243a4b 100%);border-color:#3b617b}
+.stat{background:linear-gradient(145deg,#202e3a,#19242f)}
+.user{background:#202d39}
+.nav button:hover,.nav button.active{background:#263b4d}
+.cat:hover,.cat.selected{background:linear-gradient(90deg,rgba(43,132,187,.18),transparent)}
+.cat.selected .cat-info b,.cat .cat-arrow,.eyebrow,.hero-tag,.ico,.mobilebar button.active{color:var(--cyan)}
+.searchbox{background:#1a2631;border-color:#3b4e5e}
+.primary{border-color:#42baff;background:linear-gradient(135deg,#168bd0,#12649b);box-shadow:0 7px 20px rgba(13,126,194,.18)}
+.preview{background:#18242f;border-color:#43596a}
+.preview b{color:#f3f7fb}
+.airline-group{border-bottom-color:#344655}
+.airline-name{color:#49baff;font-size:15px;letter-spacing:.055em}
+.aircraft-row{border-top-color:#2d3d4b}
+.aircraft-registration{color:#fff;font-weight:750}
+.aircraft-model{color:#c1ccd6}
+.results-head{color:#b4c0cb}
+.load-more{border-color:#329fe3;background:#1a5277;color:#fff}
+.empty-state{border-color:#43596a}
+.all-link{color:#53baff}
+.footer{border-top-color:#344655}
+.mobilebar{border-top-color:#344655}
+
 </style>
 </head>
 <body>
