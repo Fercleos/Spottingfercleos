@@ -1,5 +1,5 @@
-const CACHE_NAME="spottingfercleos-shell-v4";
-const APP_SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./assets/p3-main.webp"];
+const CACHE_NAME="spottingfercleos-shell-v5";
+const APP_SHELL=["./","./index.html","./manifest.webmanifest","./icon.svg","./assets/p3-main.webp","./assets/spottingfercleos-hero.webp"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
 });
