@@ -244,11 +244,15 @@ function modelPhotoUrl(model){
 }
 async function loadModelOrganizer(){
  document.getElementById("pageTitle").textContent="Mi colección por modelos";
- document.body.classList.remove("category-open");
+ document.body.classList.add("category-open");
  selected=null;searchTerm="";
+ document.getElementById("search").value="";
  document.getElementById("backToDivisions").hidden=true;
  document.getElementById("browseTitle").textContent="Organizador de aeronaves";
  document.getElementById("browseDescription").textContent="Todos tus modelos, ordenados de mayor a menor cantidad.";
+ document.getElementById("divisionHead").hidden=true;
+ document.getElementById("categories").hidden=true;
+ document.getElementById("search").closest(".searchrow").hidden=true;
  setPreview('<div class="model-organizer"><div class="model-organizer-intro"><div><h2>Tu colección, modelo a modelo</h2><p>Los modelos con más aeronaves aparecen primero. Las barras son proporcionales al que más tienes.</p></div><span class="connection-note">Calculando inventario…</span></div></div>');
  try{
   const rows=await readAllTable("aircraft","id,model");
@@ -299,6 +303,10 @@ function selectCategory(name){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function backToDivisions(){
+ document.body.classList.remove("category-open");
+ document.getElementById("divisionHead").hidden=false;
+ document.getElementById("categories").hidden=false;
+ document.getElementById("search").closest(".searchrow").hidden=false;
  selected=null;
  searchTerm="";
  document.getElementById("search").value="";
@@ -428,7 +436,7 @@ document.querySelectorAll("[data-page]").forEach(function(button){
   document.querySelectorAll("[data-page]").forEach(function(item){item.classList.remove("active");});
   document.querySelectorAll('[data-page="'+button.dataset.page+'"]').forEach(function(item){item.classList.add("active");});
   document.getElementById("pageTitle").textContent=button.dataset.page==="Inicio"?"Tu archivo de aviación.":button.dataset.page+" · Spottingfercleos";
-  if(button.dataset.page==="Aeronaves"){loadModelOrganizer();}
+  if(button.dataset.page==="Aeronaves"){loadModelOrganizer().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
   else if(button.dataset.page==="Aeropuertos"){loadAirportSummary();}
   else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
   else{backToDivisions();}
