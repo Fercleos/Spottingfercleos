@@ -426,43 +426,107 @@ function normalizeImportDate(value){
  if(s.length>=10&&s[4]==="-"&&s[7]==="-")return s.slice(0,10);
  const parts=s.split(/[.\/-]/);
  if(parts.length===3&&parts[2].length===4)return parts[2]+"-"+parts[1].padStart(2,"0")+"-"+parts[0].padStart(2,"0");
- return s;
+ return "";
 }
 function showImportMessage(html){const panel=document.getElementById("importPanel");panel.innerHTML=html;panel.classList.add("open");panel.scrollIntoView({behavior:"smooth",block:"nearest"});}
+function importKey(category,registration){return String(category||"").trim().toLocaleUpperCase()+"|"+String(registration||"").trim().toLocaleUpperCase();}
+function sightingImportKey(aircraftId,date,airport){return [aircraftId,date||"",String(airport||"").trim().toUpperCase()].join("|");}
+function importButtonBusy(busy,label){const button=document.getElementById("importExcel");button.disabled=busy;button.textContent=label;}
+async function readAllTable(table,columns){
+ const all=[];let from=0;const batch=1000;
+ while(true){const result=await db.from(table).select(columns).order("id",{ascending:true}).range(from,from+batch-1);if(result.error)throw result.error;const rows=result.data||[];all.push(...rows);if(rows.length<batch)break;from+=batch;}
+ return all;
+}
 async function handleExcelSelection(file){
  if(!file)return;
- const button=document.getElementById("importExcel");button.disabled=true;button.textContent="Leyendo Excel…";
+ importButtonBusy(true,"Leyendo Excel…");
  try{
   if(!window.XLSX)throw new Error("No se ha podido cargar el lector Excel. Comprueba tu conexión.");
   const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:false});
   const missing=expectedSheets.filter(name=>!workbook.SheetNames.includes(name));
   if(missing.length)throw new Error("Faltan hojas obligatorias: "+missing.join(", "));
-  const allRows=[],sheetCounts=[],year=new Date().getFullYear();let invalidDates=0;
+  const rows=[],sheetCounts=[],year=new Date().getFullYear();let invalidDates=0,emptyRegistrations=0;
   expectedSheets.forEach(function(sheetName){
-   const ws=workbook.Sheets[sheetName],raw=XLSX.utils.sheet_to_json(ws,{defval:"",raw:true});
-   const headers=Object.keys(raw[0]||{});
+   const ws=workbook.Sheets[sheetName],raw=XLSX.utils.sheet_to_json(ws,{defval:"",raw:true}),headers=Object.keys(raw[0]||{});
    const missingCols=expectedColumns.filter(col=>!headers.includes(col));
    if(missingCols.length)throw new Error("En la hoja "+sheetName+" faltan columnas: "+missingCols.join(", "));
    let count=0;
    raw.forEach(function(row,index){
-    const registration=String(row.registration||"").trim();if(!registration)return;
-    const observed=normalizeImportDate(row.observed_on);
-    if(row.observed_on&&!(observed.length===10&&observed[4]==="-"&&observed[7]==="-"))invalidDates++;
-    const record={category:String(row.category||"").trim(),operator:String(row.operator||"").trim(),registration:registration,model:String(row.model||"").trim(),serial:String(row.serial||"").trim()||null,observed_on:observed||null,airport_icao:String(row.airport_icao||"").trim().toUpperCase()||null,status:String(row.status||"").trim()||null,jetphotos_url:String(row.jetphotos_url||"").trim()||null,notes:String(row.notes||"").trim()||null,source_sheet:sheetName};
-    record._sheet=sheetName;record._row=index+2;allRows.push(record);count++;
+    const registration=String(row.registration||"").trim();if(!registration){emptyRegistrations++;return;}
+    const date=normalizeImportDate(row.observed_on);
+    if(row.observed_on&&!date)invalidDates++;
+    rows.push({category:String(row.category||"").trim(),operator:String(row.operator||"").trim(),registration:registration,model:String(row.model||"").trim(),serial:String(row.serial||"").trim()||null,observed_on:date||null,airport_icao:String(row.airport_icao||"").trim().toUpperCase()||null,status:String(row.status||"").trim()||null,jetphotos_url:String(row.jetphotos_url||"").trim()||null,notes:String(row.notes||"").trim()||null,_sheet:sheetName,_row:index+2});
+    count++;
    });
    sheetCounts.push({name:sheetName,count:count});
   });
-  const thisYear=allRows.filter(x=>x.observed_on&&x.observed_on.slice(0,4)===String(year)).length;
-  const noDate=allRows.filter(x=>!x.observed_on).length;
-  const seen=new Set();let repeatedSightings=0;
-  allRows.forEach(function(x){const key=[x.category,x.registration.toUpperCase(),x.observed_on||"",x.airport_icao||"",x.notes||"",x.jetphotos_url||""].join("|");if(seen.has(key))repeatedSightings++;else seen.add(key);});
-  pendingExcelImport={fileName:file.name,rows:allRows,sheetCounts:sheetCounts,year:year,thisYear:thisYear,noDate:noDate,repeatedSightings:repeatedSightings,invalidDates:invalidDates};
-  const sheetHtml=sheetCounts.map(x=>'<div class="import-sheet"><span>'+esc(x.name)+'</span><b>'+x.count.toLocaleString("es-ES")+'</b></div>').join("");
-  showImportMessage('<h3>Excel leído correctamente</h3><p>'+esc(file.name)+' · Se han reconocido las siete hojas originales</p><div class="import-summary"><div class="import-metric"><b>'+allRows.length.toLocaleString("es-ES")+'</b><span>Registros leídos</span></div><div class="import-metric"><b>'+thisYear+'</b><span>Capturas '+year+'</span></div><div class="import-metric"><b>'+repeatedSightings+'</b><span>Duplicados exactos</span></div></div><div class="import-sheets">'+sheetHtml+'</div>'+(noDate?'<p class="import-warning">Atención: '+noDate+' registros no tienen fecha.</p>':'')+(invalidDates?'<p class="import-warning">Atención: '+invalidDates+' fechas tienen un formato no reconocido.</p>':'')+'<p class="import-warning">La lectura y validación están listas. La escritura en Supabase requiere habilitar permisos de importación seguros; todavía no se ha modificado ningún dato.</p><div class="import-actions"><button type="button" id="closeImportPreview">Cerrar</button></div>');
-  document.getElementById("closeImportPreview").addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});
+  if(invalidDates)throw new Error("Hay "+invalidDates+" fechas con formato no reconocido. No se ha importado nada; revisa esas celdas del Excel.");
+  const uniqueAircraft=new Map(),uniqueSightings=new Set();
+  rows.forEach(function(row){const key=importKey(row.category,row.registration);if(!uniqueAircraft.has(key))uniqueAircraft.set(key,row);if(row.observed_on)uniqueSightings.add([key,row.observed_on,row.airport_icao||""].join("|"));});
+  pendingExcelImport={fileName:file.name,rows:rows,sheetCounts:sheetCounts,year:year,uniqueAircraft:uniqueAircraft,uniqueSightings:uniqueSightings};
+  const sheets=sheetCounts.map(x=>'<div class="import-sheet"><span>'+esc(x.name)+'</span><b>'+x.count.toLocaleString("es-ES")+'</b></div>').join("");
+  showImportMessage('<h3>Excel listo para sincronizar</h3><p>'+esc(file.name)+' · Siete hojas reconocidas · '+rows.length.toLocaleString("es-ES")+' filas con matrícula</p><div class="import-summary"><div class="import-metric"><b>'+uniqueAircraft.size.toLocaleString("es-ES")+'</b><span>Aeronaves distintas</span></div><div class="import-metric"><b>'+uniqueSightings.size.toLocaleString("es-ES")+'</b><span>Avistamientos con fecha</span></div><div class="import-metric"><b>'+rows.filter(x=>x.observed_on&&x.observed_on.slice(0,4)===String(year)).length+'</b><span>Capturas '+year+'</span></div></div><div class="import-sheets">'+sheets+'</div>'+(emptyRegistrations?'<p class="import-warning">'+emptyRegistrations+' filas sin matrícula se han omitido.</p>':'')+'<p>Al continuar, se añadirán las aeronaves y los avistamientos que falten. Los registros existentes no se borrarán; volver a importar el mismo Excel no debería duplicarlos.</p><div class="import-actions"><button type="button" id="confirmExcelImport">Importar y actualizar base de datos</button><button type="button" id="cancelExcelImport">Cancelar</button></div>');
+  document.getElementById("confirmExcelImport").addEventListener("click",importExcelIntoDatabase);
+  document.getElementById("cancelExcelImport").addEventListener("click",function(){pendingExcelImport=null;document.getElementById("importPanel").classList.remove("open");});
  }catch(error){showImportMessage('<h3>No se ha podido leer el Excel</h3><p class="import-warning">'+esc(error.message||error)+'</p><div class="import-actions"><button type="button" id="closeImportPreview">Cerrar</button></div>');document.getElementById("closeImportPreview").addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});}
- finally{button.disabled=false;button.textContent="⇧ Importar Excel";document.getElementById("importExcelFile").value="";}
+ finally{importButtonBusy(false,"⇧ Importar Excel");document.getElementById("importExcelFile").value="";}
+}
+async function importExcelIntoDatabase(){
+ if(!pendingExcelImport)return;
+ const data=pendingExcelImport;
+ const confirmButton=document.getElementById("confirmExcelImport");
+ if(confirmButton)confirmButton.disabled=true;
+ try{
+  showImportMessage('<h3>Sincronizando tu colección…</h3><p>Comprobando los registros actuales para añadir solo lo que falta. No cierres la aplicación.</p>');
+  const existingAircraft=await readAllTable("aircraft","id,category,registration,operator,model,serial,status");
+  const aircraftMap=new Map();
+  existingAircraft.forEach(function(a){const key=importKey(a.category,a.registration);if(!aircraftMap.has(key))aircraftMap.set(key,a);});
+  const newAircraft=[];
+  data.uniqueAircraft.forEach(function(row,key){if(!aircraftMap.has(key))newAircraft.push({category:row.category,operator:row.operator,registration:row.registration,model:row.model,serial:row.serial,status:row.status});});
+  let addedAircraft=0,addedSightings=0;
+  for(let i=0;i<newAircraft.length;i+=100){
+   const result=await db.from("aircraft").insert(newAircraft.slice(i,i+100)).select("id,category,registration,operator,model,serial,status");
+   if(result.error)throw result.error;
+   (result.data||[]).forEach(function(a){aircraftMap.set(importKey(a.category,a.registration),a);});
+   addedAircraft+=(result.data||[]).length;
+  }
+  // Existing aircraft keep their identity; update descriptive fields only when Excel has a value.
+  const updates=[];
+  data.uniqueAircraft.forEach(function(row,key){
+   const old=aircraftMap.get(key);if(!old)return;
+   const patch={};
+   ["operator","model","serial","status"].forEach(function(field){const value=row[field]||null;if(value&&value!==old[field])patch[field]=value;});
+   if(Object.keys(patch).length)updates.push({id:old.id,patch:patch});
+  });
+  for(let i=0;i<updates.length;i+=20){
+   const batch=updates.slice(i,i+20);
+   const results=await Promise.all(batch.map(function(item){return db.from("aircraft").update(item.patch).eq("id",item.id);}));
+   const failed=results.find(x=>x.error);if(failed)throw failed.error;
+  }
+  const existingSightings=await readAllTable("sightings","id,aircraft_id,observed_on,airport_icao");
+  const sightingKeys=new Set(existingSightings.map(x=>sightingImportKey(x.aircraft_id,x.observed_on,x.airport_icao)));
+  const newSightings=[];
+  data.rows.forEach(function(row){
+   if(!row.observed_on)return;
+   const aircraft=aircraftMap.get(importKey(row.category,row.registration));if(!aircraft)return;
+   const key=sightingImportKey(aircraft.id,row.observed_on,row.airport_icao);
+   if(sightingKeys.has(key))return;
+   sightingKeys.add(key);
+   newSightings.push({aircraft_id:aircraft.id,observed_on:row.observed_on,airport_icao:row.airport_icao,notes:row.notes,jetphotos_url:row.jetphotos_url});
+  });
+  for(let i=0;i<newSightings.length;i+=100){
+   const result=await db.from("sightings").insert(newSightings.slice(i,i+100));
+   if(result.error)throw result.error;
+   addedSightings+=newSightings.slice(i,i+100).length;
+  }
+  pendingExcelImport=null;
+  await loadStats();
+  showImportMessage('<h3>¡Base de datos actualizada!</h3><div class="import-summary"><div class="import-metric"><b>'+addedAircraft.toLocaleString("es-ES")+'</b><span>Aeronaves nuevas</span></div><div class="import-metric"><b>'+addedSightings.toLocaleString("es-ES")+'</b><span>Avistamientos nuevos</span></div><div class="import-metric"><b>'+updates.length.toLocaleString("es-ES")+'</b><span>Fichas actualizadas</span></div></div><p>Se han conservado todos los registros anteriores. Ya puedes seguir usando la aplicación.</p><div class="import-actions"><button type="button" id="finishExcelImport">Cerrar</button></div>');
+  document.getElementById("finishExcelImport").addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});
+ }catch(error){
+  showImportMessage('<h3>La importación se ha detenido</h3><p class="import-warning">'+esc(error.message||error)+'</p><p>Puede que se hayan guardado algunos lotes antes del error. Es seguro volver a importar el mismo Excel: la aplicación comprueba lo que ya existe antes de añadirlo.</p><p>Si aparece un error de permisos, hay que habilitar INSERT y UPDATE mediante políticas RLS en Supabase. No se ha ejecutado ninguna operación de borrado.</p><div class="import-actions"><button type="button" id="closeImportError">Cerrar</button></div>');
+  const close=document.getElementById("closeImportError");if(close)close.addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});
+ }finally{if(confirmButton&&confirmButton.isConnected)confirmButton.disabled=false;}
 }
 document.getElementById("importExcel").addEventListener("click",function(){document.getElementById("importExcelFile").click();});
 document.getElementById("importExcelFile").addEventListener("change",function(event){handleExcelSelection(event.target.files&&event.target.files[0]);});
