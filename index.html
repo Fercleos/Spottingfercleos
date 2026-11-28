@@ -565,7 +565,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    const status=x.registration?(have?"LO TIENES":"TE FALTA"):"MATRÍCULA PENDIENTE";
    const detail=x.origin+(x.registration?" · "+x.registration:"")+(a?" · "+(a.model||a.category||"En colección"):"")+(x.registration&&!a?" · No figura en tu colección":"");
    return '<div class="flight-result"><span class="airline-mark '+x.brand+'">'+x.airline+'</span><span><span class="flight-reg">'+(x.registration||x.flight)+'</span><div class="flight-model">'+(x.model||"Modelo pendiente")+' · '+x.flight+' · '+x.time+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+(x.registration?(have?"have":"missing"):"")+'">'+status+'</span></div>';
-  }).join("")+'</div><p class="connection-note">Listado publicado de llegadas a SVQ el 28/11/2026. Matrículas identificadas: '+known+' de 20. Las restantes quedan pendientes. No es un feed automático ni en directo.</p>';
+  }).join("")+'</div><p class="connection-note">Base de datos consultada: '+rows.length+' aeronaves. Matrículas confirmadas: '+known+'; coincidencias en tu colección: '+matched+'. Si una matrícula de tu Excel no aparece, falta sincronizar esa ficha con Supabase.</p>';
  }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar tu colección: '+esc(e.message||e)+'</p>';}
  finally{button.disabled=false;button.textContent="Ver llegadas de hoy";}
 });
