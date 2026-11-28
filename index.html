@@ -230,7 +230,8 @@ function showError(error){
 async function loadStats(){
  const aircraftResult=await db.from("aircraft").select("id,operator",{count:"exact"});
  if(aircraftResult.error)throw aircraftResult.error;
- const airlineNames=new Set((aircraftResult.data||[]).map(a=>String(a.operator||"").trim().toLocaleUpperCase()).filter(Boolean));
+ const airlineRows=await readAllTable("aircraft","id,operator");
+ const airlineNames=new Set(airlineRows.map(a=>String(a.operator||"").trim().toLocaleUpperCase()).filter(Boolean));
  document.getElementById("airlineCount").textContent=airlineNames.size.toLocaleString("es-ES");
  const year=new Date().getFullYear();
  const start=year+"-01-01";
