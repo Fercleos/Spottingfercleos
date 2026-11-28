@@ -96,8 +96,9 @@ body{
 .airport-item{border-bottom:1px solid var(--line)}
 .airport-toggle{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 8px;background:transparent;border:0;color:var(--text);text-align:left;cursor:pointer}
 .airport-rank{color:#8da2b5;font-size:13px;font-weight:700}
-.airport-name{font-weight:750;color:#f7f9fc}
-.airport-code{font-size:12px;color:#8fa4b7;margin-top:3px}
+.airport-identity{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+.airport-code{font-size:14px;font-weight:850;letter-spacing:.045em;color:#66c8ff;font-variant-numeric:tabular-nums}
+.airport-name{font-size:14px;font-weight:750;color:#f7f9fc}
 .airport-count{color:#49baff;font-size:15px;font-weight:750;white-space:nowrap}
 .airport-detail{padding:4px 10px 13px 62px;background:rgba(10,20,30,.22)}
 .airport-record{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(52,70,85,.55);font-size:12px}
@@ -436,7 +437,7 @@ document.querySelectorAll("[data-page]").forEach(function(button){
   document.querySelectorAll('[data-page="'+button.dataset.page+'"]').forEach(function(item){item.classList.add("active");});
   document.getElementById("pageTitle").textContent=button.dataset.page==="Inicio"?"Tu archivo de aviación.":button.dataset.page+" · Spottingfercleos";
   if(button.dataset.page==="Aeronaves"){loadModelOrganizer().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
-  else if(button.dataset.page==="Aeropuertos"){loadAirportSummary();}
+  else if(button.dataset.page==="Aeropuertos"){loadAirportSummary().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
   else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
   else{backToDivisions();}
  });
@@ -461,7 +462,7 @@ async function renderAirportMap(codes,groups){
  const map=L.map(host,{scrollWheelZoom:false}).setView([39.5,-3.5],5);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; OpenStreetMap'}).addTo(map);
  const bounds=[];
- mapped.forEach(function(code){const pos=airportCoords[code];bounds.push(pos);const unique=new Set(groups.get(code).map(row=>row.aircraft_id).filter(Boolean)).size;L.marker(pos).addTo(map).bindPopup('<b>'+esc(airportDisplayName(code))+'</b><br>'+esc(airportIata[code]||"—")+' · '+esc(code)+'<br>'+unique.toLocaleString("es-ES")+' aviones fotografiados');});
+ mapped.forEach(function(code){const pos=airportCoords[code];bounds.push(pos);const unique=new Set(groups.get(code).map(row=>row.aircraft_id).filter(Boolean)).size;L.marker(pos).addTo(map).bindPopup('<b>'+esc(code)+' · '+esc(airportDisplayName(code))+'</b><br>'+unique.toLocaleString("es-ES")+' aviones fotografiados');});
  if(bounds.length>1)map.fitBounds(bounds,{padding:[22,22],maxZoom:7});else map.setView(bounds[0],8);
  setTimeout(function(){map.invalidateSize();},100);
 }
@@ -480,7 +481,7 @@ async function loadAirportSummary(){
   airportSummaryCache={groups:groups,aircraftMap:aircraftMap};
   const counts={};codes.forEach(function(code){counts[code]=new Set(groups.get(code).map(row=>row.aircraft_id).filter(Boolean)).size;});
   codes.sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
-  const html=codes.map(function(code,index){const count=counts[code],iata=airportIata[code]||"—";return '<section class="airport-item"><button class="airport-toggle" type="button" aria-expanded="false" data-airport-code="'+esc(code)+'"><span class="airport-rank">'+String(index+1).padStart(2,"0")+'</span><span><span class="airport-name">'+esc(airportDisplayName(code))+'</span><span class="airport-code">IATA '+esc(iata)+' · ICAO '+esc(code)+'</span></span><span class="airport-count">'+count.toLocaleString("es-ES")+' aviones⌄</span></button><div class="airport-detail" hidden></div></section>';}).join("");
+  const html=codes.map(function(code,index){const count=counts[code];return '<section class="airport-item"><button class="airport-toggle" type="button" aria-expanded="false" data-airport-code="'+esc(code)+'"><span class="airport-rank">'+String(index+1).padStart(2,"0")+'</span><span class="airport-identity"><span class="airport-code">'+esc(code)+'</span><span class="airport-name">'+esc(airportDisplayName(code))+'</span></span><span class="airport-count">'+count.toLocaleString("es-ES")+' aviones⌄</span></button><div class="airport-detail" hidden></div></section>';}).join("");
   setPreview('<div class="results-head"><span><b>'+codes.length+'</b> aeropuertos visitados</span><span>'+ids.length.toLocaleString("es-ES")+' aeronaves con aeropuerto asignado</span></div><div class="airport-map-wrap"><div class="map-heading">Mis aeropuertos en el mapa</div><div id="airportMap" class="airport-map"></div><div class="map-note">Pulsa un marcador para ver el nombre y tu número de aviones fotografiados</div></div><div class="map-heading airport-list-heading">Aeropuertos · de más a menos aviones</div><div class="airport-list">'+(html||'<div class="empty-state">Todavía no hay aeropuertos registrados.</div>')+'</div>');
   renderAirportMap(codes,groups);
  }catch(error){showError(error);}
