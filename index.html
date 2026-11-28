@@ -304,7 +304,7 @@ function renderModelGroups(records){
    let c=category==="Militar España"?["España","🇪🇸"]:category==="Militar EEUU"?["Estados Unidos","🇺🇸"]:(militaryCountryByOperator[String(a.operator||"").trim().toUpperCase()]||["País no identificado","🌐"]);
    const key=c[0]+"|"+c[1];if(!countries.has(key))countries.set(key,{country:c,records:[]});countries.get(key).records.push(a);
   });
-  return Array.from(countries.values()).sort((a,b)=>a.country[0].localeCompare(b.country[0],"es",{sensitivity:"base"})).map(g=>'<section class="country-group"><div class="country-heading" title="País: ${esc(g.country[0])}" aria-label="País: ${esc(g.country[0])}"><span class="country-flag" role="img" aria-label="${esc(g.country[0])}">${g.country[1]}</span><span class="operator-total">${g.records.length}</span></div>'+operatorGroupsHtml(g.records)+'</section>').join("");
+  return Array.from(countries.values()).sort((a,b)=>a.country[0].localeCompare(b.country[0],"es",{sensitivity:"base"})).map(g=>'<section class="country-group"><div class="country-heading" title="País: '+esc(g.country[0])+'" aria-label="País: '+esc(g.country[0])+'"><span class="country-flag" role="img" aria-label="'+esc(g.country[0])+'">'+g.country[1]+'</span><span class="operator-total">'+g.records.length+'</span></div>'+operatorGroupsHtml(g.records)+'</section>').join("");
  }
  return operatorGroupsHtml(records);
 }
