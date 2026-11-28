@@ -858,47 +858,46 @@ updateBackToTop();
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const api="https://aviationweather.gov/api/data/metar?ids=LEZL&format=json&hours=2";
+ const api="https://datamask.org/api/v1/metar/LEZL";
  const panel=$("metarPanel");
  const show=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
  function runwayFromWind(direction,speed){
   if(direction===null||direction===undefined||!Number.isFinite(Number(direction))||speed===null||!Number.isFinite(Number(speed)))return null;
   if(Number(speed)<2)return {name:"09 / 27",detail:"Ventolina: sin preferencia clara"};
   const d=Number(direction),v=Number(speed);
-  const component=(heading)=>v*Math.cos((d-heading)*Math.PI/180);
-  const h09=component(91),h27=component(271);
-  if(Math.abs(h09-h27)<1)return {name:"09 / 27",detail:"Viento casi cruzado; preferencia débil"};
-  const chosen=h09>h27?"09":"27";
-  const head=Math.max(h09,h27);
+  const c09=v*Math.cos((d-91)*Math.PI/180),c27=v*Math.cos((d-271)*Math.PI/180);
+  if(Math.abs(c09-c27)<1)return {name:"09 / 27",detail:"Viento casi cruzado; preferencia débil"};
+  const chosen=c09>c27?"09":"27";
+  const head=Math.max(c09,c27);
   const cross=Math.abs(v*Math.sin((d-(chosen==="09"?91:271))*Math.PI/180));
-  return {name:chosen,detail:(head>=0?"Frontal ":"De cola ")+Math.round(Math.abs(head))+" kt · Cruzado "+Math.round(cross)+" kt"};
+  return {name:chosen,detail:"Frontal "+Math.round(Math.max(0,head))+" kt · Cruzado "+Math.round(cross)+" kt"};
  }
  async function refresh(){
   try{
-   const response=await fetch(api,{cache:"no-store"});
-   if(!response.ok)throw new Error("Servicio METAR no disponible ("+response.status+")");
-   const rows=await response.json();
-   if(!Array.isArray(rows)||!rows.length)throw new Error("No hay METAR reciente disponible");
-   const m=rows[0],raw=m.rawOb||m.raw_text||"";
-   const windDir=(m.wdir===null||m.wdir===undefined||m.wdir==="VRB")?null:Number(m.wdir);
-   const speed=m.wspd===null||m.wspd===undefined?null:Number(m.wspd);
-   const gust=m.wgst===null||m.wgst===undefined?null:Number(m.wgst);
-   const time=m.obsTime?new Date(m.obsTime):null;
-   show("metarUpdated",time&&!isNaN(time)?"OBS. "+time.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+"Z":"Última observación");
-   show("metarWind",windDir===null?(raw.includes("VRB")?"Variable":"Calma"):(String(Math.round(windDir)).padStart(3,"0")+"° · "+(speed??0)+" kt"+(gust!==null?" G"+gust:"")));
-   show("metarWindDetail",windDir===null?"Sin dirección definida":"Viento indicado en METAR");
-   show("metarTemp",m.temp!==null&&m.temp!==undefined?Math.round(m.temp)+" °C":"—");
-   show("metarQnh",m.altim!==null&&m.altim!==undefined?Math.round(Number(m.altim)*33.8639)+" hPa":"—");
-   show("metarVis",m.visib!==null&&m.visib!==undefined?(Number(m.visib)>=6?"10+ km":m.visib+" km"):"—");
-   show("metarRaw",raw||"Informe recibido; texto original no disponible");
-   const runway=runwayFromWind(windDir,speed);
-   const target=$("metarRunway");
+   const response=await fetch(api,{method:"GET",headers:{Accept:"application/json"},cache:"no-store"});
+   if(!response.ok)throw new Error("Fuente METAR no disponible ("+response.status+")");
+   const m=await response.json();
+   if(!m||!m.decoded||!m.raw)throw new Error("La fuente no ha devuelto un METAR decodificado");
+   const d=m.decoded,w=d.wind||{},vis=d.visibility||{},temp=d.temperature||{},qnh=d.qnh||{};
+   const direction=(w.direction===null||w.direction===undefined)?null:Number(w.direction);
+   const speed=(w.speedKt===null||w.speedKt===undefined)?null:Number(w.speedKt);
+   const gust=(w.gustKt===null||w.gustKt===undefined)?null:Number(w.gustKt);
+   const observed=m.observedAt?new Date(m.observedAt.replace(" ","T")+"Z"):null;
+   show("metarUpdated",observed&&!isNaN(observed)?"OBS. "+observed.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+"Z":"Última observación");
+   show("metarWind",direction===null?(String(m.raw).includes("VRB")?"Variable":"Calma"):(String(Math.round(direction)).padStart(3,"0")+"° · "+(speed??0)+" kt"+(gust!==null?" G"+gust:"")));
+   show("metarWindDetail",direction===null?"Sin dirección definida":"Dirección desde la que sopla");
+   show("metarTemp",temp.temp!==null&&temp.temp!==undefined?Math.round(temp.temp)+" °C":"—");
+   show("metarQnh",qnh.hpa!==null&&qnh.hpa!==undefined?Math.round(qnh.hpa)+" hPa":"—");
+   const meters=vis.meters;
+   show("metarVis",vis.cavok?"CAVOK":meters!==null&&meters!==undefined?(Number(meters)>=10000?"10 km o más":(Number(meters)/1000).toFixed(1)+" km"):"—");
+   show("metarRaw",m.raw+" · Fuente: NOAA / Datamask Aviation");
+   const runway=runwayFromWind(direction,speed),target=$("metarRunway");
    if(runway){target.querySelector("strong").textContent=runway.name;target.querySelector("span").textContent=runway.detail;}
    else{target.querySelector("strong").textContent="—";target.querySelector("span").textContent="Viento no permite estimar pista";}
    panel.classList.remove("metar-error");
   }catch(error){
    show("metarUpdated","Sin conexión al servicio");
-   show("metarRaw","No se pudo obtener el METAR en directo. Comprueba la conexión o vuelve a intentarlo.");
+   show("metarRaw","No se pudo obtener el METAR. Pulsa para reintentar o consulta la fuente oficial.");
    $("metarRunway").querySelector("strong").textContent="—";
    $("metarRunway").querySelector("span").textContent="Sin datos de viento";
    panel.classList.add("metar-error");
@@ -907,6 +906,8 @@ updateBackToTop();
  }
  refresh();
  setInterval(refresh,5*60*1000);
+ const retry=$("metarPanel");
+ if(retry)retry.addEventListener("click",event=>{if(event.target.closest(".metar-panel"))refresh();});
 })();
 </script>
 </body></html>
