@@ -682,7 +682,7 @@ async function handleExcelSelection(file){
  try{
   if(!window.XLSX)throw new Error("No se ha podido cargar el lector Excel. Comprueba tu conexión.");
   const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:false});
-  const normalizeSheetName=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toUpperCase().replace(/\\s+/g," ");
+  const normalizeSheetName=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase().replace(/\s+/g," ");
   const sheetLookup=new Map(workbook.SheetNames.map(name=>[normalizeSheetName(name),name]));
   const missing=importSheetDefinitions.filter(def=>!def.aliases.some(alias=>sheetLookup.has(normalizeSheetName(alias))));
   if(missing.length)throw new Error("Faltan hojas obligatorias: "+missing.map(x=>x.name).join(", "));
