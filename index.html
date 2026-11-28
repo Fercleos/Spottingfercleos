@@ -545,8 +545,8 @@ document.getElementById("showFlights").addEventListener("click",function(){const
 
 let liveFlightBusy=false,liveFlightTimer=null,aircraftLookupCache=null,lastLiveFlightFetch=0;
 const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-async function refreshLiveArrivals(){
- if(liveFlightBusy||document.visibilityState==="hidden"||Date.now()-lastLiveFlightFetch<15*60*1000)return;
+async function refreshLiveArrivals(force=false){
+ if(liveFlightBusy||document.visibilityState==="hidden"||(!force&&Date.now()-lastLiveFlightFetch<15*60*1000))return;
  lastLiveFlightFetch=Date.now();
  liveFlightBusy=true;
  const output=document.getElementById("flightCompareResults");
@@ -558,24 +558,47 @@ async function refreshLiveArrivals(){
    const rows=await readAllTable("aircraft","registration,model,category");
    aircraftLookupCache=new Map(rows.map(a=>[normalizeRegistration(a.registration),a]).filter(x=>x[0]));
   }
-  const feedResponse=await fetch("https://avioadsb.org/v1/point/37.417/-5.9/100",{cache:"no-store"});
-  if(!feedResponse.ok)throw new Error("Fuente ADS-B: HTTP "+feedResponse.status);
-  const feed=await feedResponse.json();
-  const candidates=[...(feed.ac||[])].filter(ac=>ac.hex&&ac.flight&&Number(ac.seen??999)<60).sort((a,b)=>Number(a.dst??999)-Number(b.dst??999)).slice(0,60);
+  let feed=null,feedSource="";
+  const feedErrors=[];
+  try{
+   const r=await fetch("https://opendata.adsb.fi/api/v3/lat/37.417/lon/-5.9/dist/250",{cache:"no-store"});
+   if(!r.ok)throw new Error("adsb.fi HTTP "+r.status);
+   feed=await r.json();feedSource="adsb.fi · radio 250 NM";
+  }catch(e){feedErrors.push(e.message);}
+  if(!feed||(feed.ac||[]).length===0){
+   const r=await fetch("https://avioadsb.org/v1/point/37.417/-5.9/100",{cache:"no-store"});
+   if(!r.ok)throw new Error("No responden los radares. "+feedErrors.join("; ")+" · AvioADSB HTTP "+r.status);
+   feed=await r.json();feedSource="AvioADSB · radio 100 NM";
+  }
+  const candidates=[...(feed.ac||[])].filter(ac=>ac.hex&&ac.flight&&Number(ac.seen??999)<60).sort((a,b)=>Number(a.dst??999)-Number(b.dst??999)).slice(0,100);
   const found=[];
   let cursor=0;
   async function resolveNext(){
    while(cursor<candidates.length){
     const ac=candidates[cursor++];
     try{
-     const url="https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(ac.hex)+"?callsign="+encodeURIComponent(String(ac.flight).trim());
-     const response=await fetch(url,{cache:"no-store"});
-     if(!response.ok)continue;
-     const body=await response.json(),route=body.response&&body.response.flightroute;
+     const callsign=String(ac.flight).trim();
+     let body=null,route=null;
+     try{
+      const routeResponse=await fetch("https://api.adsbdb.com/v0/callsign/"+encodeURIComponent(callsign),{cache:"no-store"});
+      if(routeResponse.ok){body=await routeResponse.json();route=body.response&&body.response.flightroute;}
+     }catch(_){}
+     if(!route){
+      try{
+       const detailResponse=await fetch("https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(ac.hex)+"?callsign="+encodeURIComponent(callsign),{cache:"no-store"});
+       if(detailResponse.ok){body=await detailResponse.json();route=body.response&&body.response.flightroute;}
+      }catch(_){}
+     }
      const destination=route&&route.destination&&(route.destination.icao_code||route.destination.icao);
      if(String(destination||"").toUpperCase()!=="LEZL")continue;
-     const aircraft=body.response.aircraft||{};
-     const registration=aircraft.registration||ac.r||"";
+     let aircraft=body&&body.response&&body.response.aircraft||null;
+     if(!aircraft||!aircraft.registration){
+      try{
+       const aircraftResponse=await fetch("https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(ac.hex),{cache:"no-store"});
+       if(aircraftResponse.ok){const aircraftBody=await aircraftResponse.json();aircraft=aircraftBody.response&&aircraftBody.response.aircraft||aircraft;}
+      }catch(_){}
+     }
+     const registration=(aircraft&&aircraft.registration)||ac.r||"";
      if(!registration)continue;
      const match=aircraftLookupCache.get(normalizeRegistration(registration));
      found.push({flight:ac.flight,registration,model:aircraft.icao_type||ac.t||ac.desc||"Modelo no disponible",airline:(route.airline&&route.airline.name)||ac.ownOp||"Compañía no identificada",origin:route.origin&&(route.origin.iata_code||route.origin.icao_code||route.origin.name)||"Origen no disponible",distance:typeof ac.dst==="number"?Math.round(ac.dst):null,altitude:ac.alt_baro,match:!!match,matchModel:match&&(match.model||match.category)});
@@ -588,7 +611,7 @@ async function refreshLiveArrivals(){
   if(!found.length){
    output.innerHTML='<div class="results-head"><b>Sin llegadas identificadas ahora mismo</b><span>Actualizado '+updated+'</span></div><p class="connection-note">La fuente está activa, pero no ha confirmado ningún avión cercano cuyo destino sea Sevilla (LEZL). Volveremos a comprobarlo automáticamente. Los vuelos todavía lejos o sin cobertura ADS-B pueden no aparecer.</p>';
   }else{
-   output.innerHTML='<div class="results-head"><b>'+found.length+' llegadas detectadas en directo</b><span>Actualizado '+updated+'</span></div><div class="flight-results">'+found.map(x=>'<div class="flight-result"><span class="airline-mark">'+esc(x.airline)+'</span><span><span class="flight-reg">'+esc(x.registration)+'</span><div class="flight-model">'+esc(x.model)+' · '+esc(x.flight)+'</div><div class="flight-meta">'+esc(x.origin)+(x.distance!==null?' · '+x.distance+' NM de SVQ':'')+' · '+(x.altitude>1000?Math.round(x.altitude/100)*100+' ft':'en aproximación')+'</div></span><span class="flight-status '+(x.match?'have':'missing')+'">'+(x.match?'LO TIENES':'TE FALTA')+'</span></div>').join("")+'</div><p class="connection-note">Coincidencias contra tu colección: '+found.filter(x=>x.match).length+' de '+found.length+'. Datos ADS-B: <a href="https://avioadsb.org" target="_blank" rel="noopener">AvioADSB</a> · rutas: adsbdb. Se muestran vuelos cuyo destino LEZL está confirmado.</p>';
+   output.innerHTML='<div class="results-head"><b>'+found.length+' llegadas detectadas en directo</b><span>Actualizado '+updated+'</span></div><div class="flight-results">'+found.map(x=>'<div class="flight-result"><span class="airline-mark">'+esc(x.airline)+'</span><span><span class="flight-reg">'+esc(x.registration)+'</span><div class="flight-model">'+esc(x.model)+' · '+esc(x.flight)+'</div><div class="flight-meta">'+esc(x.origin)+(x.distance!==null?' · '+x.distance+' NM de SVQ':'')+' · '+(x.altitude>1000?Math.round(x.altitude/100)*100+' ft':'en aproximación')+'</div></span><span class="flight-status '+(x.match?'have':'missing')+'">'+(x.match?'LO TIENES':'TE FALTA')+'</span></div>').join("")+'</div><p class="connection-note">Coincidencias contra tu colección: '+found.filter(x=>x.match).length+' de '+found.length+'. Fuente: '+feedSource+'. Datos ADS-B: <a href="https://avioadsb.org" target="_blank" rel="noopener">AvioADSB</a> · rutas: adsbdb. Se muestran vuelos cuyo destino LEZL está confirmado.</p>';
   }
  }catch(error){
   output.innerHTML='<p class="import-warning">No se pudo actualizar el tráfico en directo: '+esc(error.message||error)+'. Se volverá a intentar en la próxima comprobación.</p>';
@@ -597,7 +620,7 @@ async function refreshLiveArrivals(){
   if(button){button.disabled=false;button.textContent="Actualizar ahora";}
  }
 }
-document.getElementById("loadTodaySample").addEventListener("click",refreshLiveArrivals);
+document.getElementById("loadTodaySample").addEventListener("click",()=>refreshLiveArrivals(true));
 function startLiveFlightMonitor(){
  if(liveFlightTimer)clearInterval(liveFlightTimer);
  refreshLiveArrivals();
