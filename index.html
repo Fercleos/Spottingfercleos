@@ -557,10 +557,11 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
  button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección…</p>';
  try{
   const rows=await readAllTable("aircraft","registration,model,category");
-  const map=new Map(rows.map(a=>[String(a.registration||"").toUpperCase().replace(/\\s/g,""),a]));
+  const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const map=new Map(rows.map(a=>[normalizeRegistration(a.registration),a]).filter(entry=>entry[0]));
   const known=arrivals.filter(x=>x.registration).length;
   output.innerHTML='<div class="results-head"><b>'+arrivals.length+' llegadas · primeras 20</b><span>28 nov 2026</span></div><div class="flight-results">'+arrivals.map(x=>{
-   const a=x.registration?map.get(x.registration):null,have=!!a;
+   const a=x.registration?map.get(normalizeRegistration(x.registration)):null,have=!!a;
    const status=x.registration?(have?"LO TIENES":"TE FALTA"):"MATRÍCULA PENDIENTE";
    const detail=x.origin+(x.registration?" · "+x.registration:"")+(a?" · "+(a.model||a.category||"En colección"):"")+(x.registration&&!a?" · No figura en tu colección":"");
    return '<div class="flight-result"><span class="airline-mark '+x.brand+'">'+x.airline+'</span><span><span class="flight-reg">'+(x.registration||x.flight)+'</span><div class="flight-model">'+(x.model||"Modelo pendiente")+' · '+x.flight+' · '+x.time+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+(x.registration?(have?"have":"missing"):"")+'">'+status+'</span></div>';
