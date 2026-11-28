@@ -647,8 +647,16 @@ async function fetchAllForExport(table){
  }
  return all;
 }
-const expectedSheets=["CIVILES","MILITARES ESPAÑA","MILITARES EEUU","MILITARES","JETS PRIVADOS","HELICÓPTEROS","TRANSPORTE"];
-const expectedColumns=["category","operator","registration","model","serial","observed_on","airport_icao","status","jetphotos_url","notes"];
+const importSheetDefinitions=[
+ {name:"CIVILES",aliases:["CIVILES"],category:"Civil",operator:0,registration:1,model:2,date:3,airport:4},
+ {name:"MILITARES ESPAÑA",aliases:["MILITARES ESPAÑA"],category:"Militar España",operator:0,model:1,registration:2,date:3,airport:4},
+ {name:"MILITARES EEUU",aliases:["MILITARES EEUU"],category:"Militar EEUU",operator:0,registration:1,model:2,date:3,airport:4},
+ {name:"MILITARES",aliases:["MILITARES"],category:"Militar",operator:0,registration:1,model:2,date:3,airport:4,status:5},
+ {name:"JETS PRIVADOS",aliases:["JETS PRIVADOS"],category:"Jet privado",operator:0,registration:1,model:2,date:3,airport:4},
+ {name:"HELICÓPTEROS",aliases:["HELICÓPTEROS","HELICOPTEROS"],category:"Helicóptero",operator:0,registration:1,model:2,date:3,airport:4},
+ {name:"TRANSPORTE",aliases:["TRANSPORTE"],category:"Transporte",operator:0,registration:1,model:2,date:4,airport:5}
+];
+const expectedSheets=importSheetDefinitions.map(x=>x.name);
 let pendingExcelImport=null;
 function normalizeImportDate(value){
  if(value===null||value===undefined||value==="")return "";
@@ -674,29 +682,36 @@ async function handleExcelSelection(file){
  try{
   if(!window.XLSX)throw new Error("No se ha podido cargar el lector Excel. Comprueba tu conexión.");
   const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:false});
-  const missing=expectedSheets.filter(name=>!workbook.SheetNames.includes(name));
-  if(missing.length)throw new Error("Faltan hojas obligatorias: "+missing.join(", "));
+  const normalizeSheetName=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toUpperCase().replace(/\\s+/g," ");
+  const sheetLookup=new Map(workbook.SheetNames.map(name=>[normalizeSheetName(name),name]));
+  const missing=importSheetDefinitions.filter(def=>!def.aliases.some(alias=>sheetLookup.has(normalizeSheetName(alias))));
+  if(missing.length)throw new Error("Faltan hojas obligatorias: "+missing.map(x=>x.name).join(", "));
   const rows=[],sheetCounts=[],year=new Date().getFullYear();let invalidDates=0,emptyRegistrations=0;
-  expectedSheets.forEach(function(sheetName){
-   const ws=workbook.Sheets[sheetName],raw=XLSX.utils.sheet_to_json(ws,{defval:"",raw:true}),headers=Object.keys(raw[0]||{});
-   const missingCols=expectedColumns.filter(col=>!headers.includes(col));
-   if(missingCols.length)throw new Error("En la hoja "+sheetName+" faltan columnas: "+missingCols.join(", "));
+  importSheetDefinitions.forEach(function(def){
+   const actualName=def.aliases.map(alias=>sheetLookup.get(normalizeSheetName(alias))).find(Boolean);
+   const ws=workbook.Sheets[actualName];
+   const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true,blankrows:false});
    let count=0;
-   raw.forEach(function(row,index){
-    const registration=String(row.registration||"").trim();if(!registration){emptyRegistrations++;return;}
-    const date=normalizeImportDate(row.observed_on);
-    if(row.observed_on&&!date)invalidDates++;
-    rows.push({category:String(row.category||"").trim(),operator:String(row.operator||"").trim(),registration:registration,model:String(row.model||"").trim(),serial:String(row.serial||"").trim()||null,observed_on:date||null,airport_icao:String(row.airport_icao||"").trim().toUpperCase()||null,status:String(row.status||"").trim()||null,jetphotos_url:String(row.jetphotos_url||"").trim()||null,notes:String(row.notes||"").trim()||null,_sheet:sheetName,_row:index+2});
+   raw.forEach(function(cells,index){
+    const value=idx=>idx===undefined?"":cells[idx];
+    const registration=String(value(def.registration)??"").trim();
+    if(!registration){emptyRegistrations++;return;}
+    const dateValue=value(def.date),date=normalizeImportDate(dateValue);
+    if(dateValue!==""&&dateValue!==null&&dateValue!==undefined&&!date)invalidDates++;
+    const operator=String(value(def.operator)??"").trim();
+    const model=String(value(def.model)??"").trim();
+    const airport=String(value(def.airport)??"").trim().toUpperCase();
+    rows.push({category:def.category,operator:operator,registration:registration,model:model,serial:null,observed_on:date||null,airport_icao:airport||null,status:String(value(def.status)??"").trim()||null,jetphotos_url:null,notes:null,_sheet:def.name,_row:index+1});
     count++;
    });
-   sheetCounts.push({name:sheetName,count:count});
+   sheetCounts.push({name:def.name,count:count,sourceName:actualName});
   });
   if(invalidDates)throw new Error("Hay "+invalidDates+" fechas con formato no reconocido. No se ha importado nada; revisa esas celdas del Excel.");
   const uniqueAircraft=new Map(),uniqueSightings=new Set();
   rows.forEach(function(row){const key=importKey(row.category,row.registration);if(!uniqueAircraft.has(key))uniqueAircraft.set(key,row);if(row.observed_on)uniqueSightings.add([key,row.observed_on,row.airport_icao||""].join("|"));});
   pendingExcelImport={fileName:file.name,rows:rows,sheetCounts:sheetCounts,year:year,uniqueAircraft:uniqueAircraft,uniqueSightings:uniqueSightings};
   const sheets=sheetCounts.map(x=>'<div class="import-sheet"><span>'+esc(x.name)+'</span><b>'+x.count.toLocaleString("es-ES")+'</b></div>').join("");
-  showImportMessage('<h3>Excel listo para sincronizar</h3><p>'+esc(file.name)+' · Siete hojas reconocidas · '+rows.length.toLocaleString("es-ES")+' filas con matrícula</p><div class="import-summary"><div class="import-metric"><b>'+uniqueAircraft.size.toLocaleString("es-ES")+'</b><span>Aeronaves distintas</span></div><div class="import-metric"><b>'+uniqueSightings.size.toLocaleString("es-ES")+'</b><span>Avistamientos con fecha</span></div><div class="import-metric"><b>'+rows.filter(x=>x.observed_on&&x.observed_on.slice(0,4)===String(year)).length+'</b><span>Capturas '+year+'</span></div></div><div class="import-sheets">'+sheets+'</div>'+(emptyRegistrations?'<p class="import-warning">'+emptyRegistrations+' filas sin matrícula se han omitido.</p>':'')+'<p>Al continuar, se añadirán las aeronaves y los avistamientos que falten. Los registros existentes no se borrarán; volver a importar el mismo Excel no debería duplicarlos.</p><div class="import-actions"><button type="button" id="confirmExcelImport">Importar y actualizar base de datos</button><button type="button" id="cancelExcelImport">Cancelar</button></div>');
+  showImportMessage('<h3>Excel listo para sincronizar</h3><p>'+esc(file.name)+' · Siete categorías reconocidas · '+rows.length.toLocaleString("es-ES")+' filas con matrícula</p><div class="import-summary"><div class="import-metric"><b>'+uniqueAircraft.size.toLocaleString("es-ES")+'</b><span>Aeronaves distintas</span></div><div class="import-metric"><b>'+uniqueSightings.size.toLocaleString("es-ES")+'</b><span>Avistamientos con fecha</span></div><div class="import-metric"><b>'+rows.filter(x=>x.observed_on&&x.observed_on.slice(0,4)===String(year)).length+'</b><span>Capturas '+year+'</span></div></div><div class="import-sheets">'+sheets+'</div>'+(emptyRegistrations?'<p class="import-warning">'+emptyRegistrations+' filas sin matrícula se han omitido.</p>':'')+'<p>Se han leído las columnas según la estructura original de tu Excel. Las pestañas auxiliares de trenes y colecciones ajenas a la aviación se ignoran. Al continuar, se añadirán solo los registros que falten; no se borrará nada.</p><div class="import-actions"><button type="button" id="confirmExcelImport">Importar y actualizar base de datos</button><button type="button" id="cancelExcelImport">Cancelar</button></div>');
   document.getElementById("confirmExcelImport").addEventListener("click",importExcelIntoDatabase);
   document.getElementById("cancelExcelImport").addEventListener("click",function(){pendingExcelImport=null;document.getElementById("importPanel").classList.remove("open");});
  }catch(error){showImportMessage('<h3>No se ha podido leer el Excel</h3><p class="import-warning">'+esc(error.message||error)+'</p><div class="import-actions"><button type="button" id="closeImportPreview">Cerrar</button></div>');document.getElementById("closeImportPreview").addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});}
