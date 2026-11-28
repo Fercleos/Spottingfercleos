@@ -297,7 +297,6 @@ async function loadModelOrganizer(){
  document.getElementById("backToDivisions").hidden=true;
  document.getElementById("browseTitle").textContent="Organizador de aeronaves";
  document.getElementById("browseDescription").textContent="Primero aviación civil; al final, las aeronaves militares. Variantes agrupadas por familia.";
- document.getElementById("divisionHead").hidden=true;
  document.getElementById("categories").hidden=true;
  document.getElementById("search").closest(".searchrow").hidden=true;
  setPreview('<div class="model-organizer"><p class="connection-note">Organizando tu colección por divisiones y familias…</p></div>');
@@ -501,9 +500,6 @@ async function runSearch(){
  loadAircraft(true);
 }
 document.getElementById("backToDivisions").addEventListener("click",backToDivisions);
-document.getElementById("clearCat").addEventListener("click",function(){
- backToDivisions();
-});
 document.getElementById("searchBtn").addEventListener("click",runSearch);
 document.getElementById("search").addEventListener("keydown",function(event){if(event.key==="Enter")runSearch();});
 document.querySelectorAll("[data-page]").forEach(function(button){
@@ -516,7 +512,7 @@ document.querySelectorAll("[data-page]").forEach(function(button){
   else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
   else{backToDivisions();}
  });
- button.addEventListener("touchend",function(event){if(event.cancelable)event.preventDefault();button.click();},{passive:false});
+ 
 });
 
 const airportNames={LEZL:"Sevilla",LEMG:"Málaga",LEAM:"Almería",LEGR:"Granada",LEBA:"Córdoba",LEMD:"Madrid-Barajas",LECU:"Madrid-Cuatro Vientos",LEBL:"Barcelona",LEBB:"Bilbao",LEVC:"Valencia",LEPA:"Palma de Mallorca",LEMH:"Menorca",LERS:"Reus",LEST:"Santiago",LEVX:"Vigo",LECO:"A Coruña",LEZG:"Zaragoza",LELN:"León",LESA:"Salamanca",LERT:"Rota",LEMO:"Morón",LEBZ:"Badajoz",LETO:"Torrejón",LPPT:"Lisboa",LPPR:"Oporto",LPBJ:"Beja",EGLL:"Londres-Heathrow",EGKK:"Londres-Gatwick",EHAM:"Ámsterdam",LFPG:"París-Charles de Gaulle",LFPO:"París-Orly",EDDF:"Fráncfort",EDDM:"Múnich",LIRF:"Roma-Fiumicino",LOWW:"Viena",LSZH:"Zúrich",KJFK:"Nueva York-JFK"};
