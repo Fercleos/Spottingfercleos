@@ -207,7 +207,8 @@ const cats=[
 ];
 const SUPABASE_URL="https://zchewpyktsspaogwxidu.supabase.co";
 const SUPABASE_KEY="sb_publishable_5N4RXSsJp-_CkPJN1rCtDA_uyY1WrIW";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let db=null;
+try{if(window.supabase&&typeof window.supabase.createClient==="function"){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}}catch(connectionError){console.warn("Supabase no disponible; se mostrarán las divisiones igualmente.",connectionError);}
 let selected=null, searchTerm="", currentOffset=0, totalRows=0;
 const PAGE_SIZE=50;
 const categories=document.getElementById("categories");
@@ -725,6 +726,7 @@ async function init(){
   if(airportButton && preview.contains(airportButton))toggleAirportDetails(airportButton);
  });
  renderCats();
+ if(!db){setPreview('<b>Tu colección no está disponible en este momento.</b><p class="connection-note">Las siete divisiones siguen visibles. Comprueba la conexión e inténtalo de nuevo.</p>');return;}
  try{await loadStats();await loadAircraft(true);}
  catch(error){showError(error);}
 }
