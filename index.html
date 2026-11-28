@@ -116,7 +116,7 @@ body{
 .import-sheet{padding:8px 10px;background:#172634;border:1px solid #31495d;border-radius:8px;display:flex;justify-content:space-between;gap:8px;font-size:11px}
 .import-warning{color:#f2cc83!important}.import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.import-actions button{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700}
 @media(max-width:520px){.import-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.import-metric{padding:8px}.import-metric b{font-size:17px}.import-sheets{grid-template-columns:1fr}}
-</style>
+.flights-panel{display:none;margin:18px 0;padding:18px;background:linear-gradient(145deg,#202f3c,#192631);border:1px solid #3b617b;border-radius:15px}.flights-panel.open{display:block}.flights-panel h3{margin:0 0 6px}.flights-panel p{color:var(--muted);font-size:12px}.flights-panel textarea{width:100%;min-height:110px;background:#111e2a;color:#fff;border:1px solid #43596a;border-radius:10px;padding:12px;font:13px/1.5 monospace}.flight-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.flight-actions button,.flight-link{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700;text-decoration:none}.flight-results{display:grid;gap:7px;margin-top:12px}.flight-result{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#111e2a;font-size:12px}.flight-result b{font-size:14px}.flight-result small{color:var(--muted)}</style>
 </head>
 <body>
 <div class="shell">
@@ -127,8 +127,9 @@ body{
  <div class="side-foot"><b>ARCHIVO PERSONAL</b>Más de siete años registrando la pasión por la aviación.</div>
 </aside>
 <main>
- <header class="top"><div><div class="eyebrow">CENTRO DE OPERACIONES · SPOTTING</div><h1 id="pageTitle">Tu archivo de aviación.</h1></div><div style="display:flex;align-items:center;gap:9px"><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></header>
+ <header class="top"><div><div class="eyebrow">CENTRO DE OPERACIONES · SPOTTING</div><h1 id="pageTitle">Tu archivo de aviación.</h1></div><div style="display:flex;align-items:center;gap:9px"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></header>
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
+<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Abre las llegadas de SVQ en Flightradar24 y pega aquí el texto de la lista. Compararemos las matrículas con tu colección, sin acceder a tu cuenta ni extraer datos automáticamente.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a></div><label for="flightPaste"><b>Pega aquí las llegadas copiadas</b></label><textarea id="flightPaste" placeholder="Pega aquí el texto de las llegadas…"></textarea><div class="flight-actions"><button type="button" id="compareFlights">Comparar matrículas con mi colección</button></div><div id="flightCompareResults"></div></section>
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
  <section class="stats">
   <div class="stat"><span>Aeronaves registradas</span><strong id="aircraftCount">—</strong><small>Fichas únicas importadas</small></div>
@@ -528,6 +529,14 @@ async function importExcelIntoDatabase(){
   const close=document.getElementById("closeImportError");if(close)close.addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});
  }finally{if(confirmButton&&confirmButton.isConnected)confirmButton.disabled=false;}
 }
+document.getElementById("showFlights").addEventListener("click",function(){const p=document.getElementById("flightsPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"});});
+document.getElementById("compareFlights").addEventListener("click",async function(){
+ const output=document.getElementById("flightCompareResults"),raw=document.getElementById("flightPaste").value;
+ const regs=Array.from(new Set((raw.toUpperCase().match(/\b(?:EC|EI|9H|F|G|PH|D|OO|OE|HB|CS|LX|N|C|TF|OY|SE|TC|YR|HA|SP|OK|OM|UR|YL|LY|A6|A7|VP|VQ|RA|4X|SU|B|JA|LV|PR|PT|XA|XB|XC)-?[A-Z0-9]{3,5}\b/g)||[])));
+ if(!regs.length){output.innerHTML='<p class="import-warning">No he detectado matrículas. Pega el texto de las llegadas.</p>';return;}
+ output.innerHTML='<p>Comparando '+regs.length+' matrículas…</p>';
+ try{const rows=await readAllTable("aircraft","registration,model,category");const map=new Map(rows.map(a=>[String(a.registration||"").toUpperCase().replace(/\s/g,""),a]));output.innerHTML='<div class="results-head"><b>'+regs.length+' matrículas detectadas</b><span>Sevilla · hoy</span></div><div class="flight-results">'+regs.map(reg=>{const a=map.get(reg.replace(/\s/g,""));return '<div class="flight-result"><span><b>'+esc(reg)+'</b><br><small>'+(a?esc(a.model||a.category||"En colección"):"Matrícula no registrada")+'</small></span><strong style="color:'+(a?'#67d6a0':'#e7bd72')+'">'+(a?'LO TIENES':'TE FALTA')+'</strong></div>';}).join("")+'</div>';}catch(e){output.innerHTML='<p class="import-warning">Error al consultar tu colección: '+esc(e.message||e)+'</p>';}
+});
 document.getElementById("importExcel").addEventListener("click",function(){document.getElementById("importExcelFile").click();});
 document.getElementById("importExcelFile").addEventListener("change",function(event){handleExcelSelection(event.target.files&&event.target.files[0]);});
 
