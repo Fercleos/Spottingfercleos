@@ -543,10 +543,11 @@ async function importExcelIntoDatabase(){
 }
 document.getElementById("showFlights").addEventListener("click",function(){const p=document.getElementById("flightsPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"});});
 
-let liveFlightBusy=false,liveFlightTimer=null,aircraftLookupCache=null;
+let liveFlightBusy=false,liveFlightTimer=null,aircraftLookupCache=null,lastLiveFlightFetch=0;
 const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 async function refreshLiveArrivals(){
- if(liveFlightBusy||document.visibilityState==="hidden")return;
+ if(liveFlightBusy||document.visibilityState==="hidden"||Date.now()-lastLiveFlightFetch<15*60*1000)return;
+ lastLiveFlightFetch=Date.now();
  liveFlightBusy=true;
  const output=document.getElementById("flightCompareResults");
  const button=document.getElementById("loadTodaySample");
