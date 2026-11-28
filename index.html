@@ -533,18 +533,16 @@ document.getElementById("showFlights").addEventListener("click",function(){const
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
  const output=document.getElementById("flightCompareResults"),button=this;
  button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección…</p>';
- const arrivals=[
- {flight:"VY1720",time:"08:07",origin:"Santiago de Compostela",registration:"EC-NUO",model:"A320",airline:"Vueling",brand:"vueling"},
- {flight:"VY3980",time:"08:10",origin:"Palma de Mallorca",registration:"EC-OFX",model:"A320",airline:"Vueling",brand:"vueling"},
- {flight:"TO4600",time:"08:18",origin:"París-Orly",registration:"F-HXSD",model:"A20N",airline:"Transavia",brand:"transavia"},
- {flight:"IB605",time:"08:22",origin:"Madrid",registration:"EC-NER",model:"A20N",airline:"Iberia",brand:"iberia"},
- {flight:"FR8445",time:"08:25",origin:"Roma",registration:"EI-IJT",model:"B38M",airline:"Ryanair",brand:"ryanair"},
- {flight:"FR5662",time:"08:32",origin:"Turín",registration:"9H-QBI",model:"B738",airline:"Ryanair",brand:"ryanair"}
- ];
  try{
- const rows=await readAllTable("aircraft","registration,model,category");
- const map=new Map(rows.map(a=>[String(a.registration||"").toUpperCase().replace(/\s/g,""),a]));
- output.innerHTML='<div class="results-head"><b>6 llegadas · muestra de las 08:23</b><span>28 nov 2026</span></div><div class="flight-results">'+arrivals.map(x=>{const a=map.get(x.registration);const have=!!a;return '<div class="flight-result"><span class="airline-mark '+x.brand+'">'+x.airline+'</span><span><span class="flight-reg">'+x.registration+'</span><div class="flight-model">'+x.model+' · '+x.flight+' · '+x.time+'</div><div class="flight-meta">'+x.origin+'</div></span><span class="flight-status '+(have?'have':'missing')+'">'+(have?'LO TIENES':'TE FALTA')+'</span></div>';}).join("")+'</div><p class="connection-note">Muestra de seis vuelos visibles en tu captura de AirNav Radar; no son todas las llegadas del día ni una consulta automática.</p>';
+  const rows=await readAllTable("aircraft","registration,model,category");
+  const map=new Map(rows.map(a=>[String(a.registration||"").toUpperCase().replace(/\\s/g,""),a]));
+  const known=arrivals.filter(x=>x.registration).length;
+  output.innerHTML='<div class="results-head"><b>'+arrivals.length+' llegadas · primeras 20</b><span>28 nov 2026</span></div><div class="flight-results">'+arrivals.map(x=>{
+   const a=x.registration?map.get(x.registration):null,have=!!a;
+   const status=x.registration?(have?"LO TIENES":"TE FALTA"):"MATRÍCULA PENDIENTE";
+   const detail=x.origin+(x.registration?" · "+x.registration:"")+(a?" · "+(a.model||a.category||"En colección"):"")+(x.registration&&!a?" · No figura en tu colección":"");
+   return '<div class="flight-result"><span class="airline-mark '+x.brand+'">'+x.airline+'</span><span><span class="flight-reg">'+(x.registration||x.flight)+'</span><div class="flight-model">'+(x.model||"Modelo pendiente")+' · '+x.flight+' · '+x.time+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+(x.registration?(have?"have":"missing"):"")+'">'+status+'</span></div>';
+  }).join("")+'</div><p class="connection-note">Listado publicado de llegadas a SVQ el 28/11/2026. Matrículas identificadas: '+known+' de 20. Las restantes quedan pendientes. No es un feed automático ni en directo.</p>';
  }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar tu colección: '+esc(e.message||e)+'</p>';}
  finally{button.disabled=false;button.textContent="Ver llegadas de hoy";}
 });
