@@ -530,6 +530,28 @@ async function importExcelIntoDatabase(){
  }finally{if(confirmButton&&confirmButton.isConnected)confirmButton.disabled=false;}
 }
 document.getElementById("showFlights").addEventListener("click",function(){const p=document.getElementById("flightsPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"});});
+const arrivals=[
+{flight:"FR352",time:"07:35",origin:"Palma de Mallorca",registration:"",model:"",airline:"Ryanair",brand:"ryanair"},
+{flight:"FR2402",time:"07:45",origin:"Barcelona",registration:"",model:"",airline:"Ryanair",brand:"ryanair"},
+{flight:"V73831",time:"08:05",origin:"Asturias",registration:"",model:"",airline:"Volotea",brand:""},
+{flight:"UX5463",time:"08:10",origin:"Madrid",registration:"",model:"",airline:"Air Europa",brand:""},
+{flight:"VY1380",time:"08:10",origin:"Barcelona",registration:"",model:"",airline:"Vueling",brand:"vueling"},
+{flight:"IB5144",time:"08:10",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"VY3980",time:"08:20",origin:"Palma de Mallorca",registration:"EC-OFX",model:"A320",airline:"Vueling",brand:"vueling"},
+{flight:"IB5750",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"VY1720",time:"08:25",origin:"Santiago de Compostela",registration:"EC-NUO",model:"A320",airline:"Vueling",brand:"vueling"},
+{flight:"IB5551",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"TO4600",time:"08:30",origin:"París-Orly",registration:"F-HXSD",model:"A20N",airline:"Transavia",brand:"transavia"},
+{flight:"IB605",time:"08:35",origin:"Madrid",registration:"EC-NER",model:"A20N",airline:"Iberia",brand:"iberia"},
+{flight:"FR8445",time:"08:40",origin:"Roma",registration:"EI-IJT",model:"B38M",airline:"Ryanair",brand:"ryanair"},
+{flight:"VY8290",time:"08:50",origin:"París-Orly",registration:"",model:"",airline:"Vueling",brand:"vueling"},
+{flight:"VY1396",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Vueling",brand:"vueling"},
+{flight:"IB5506",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"FR5662",time:"09:00",origin:"Turín",registration:"9H-QBI",model:"B738",airline:"Ryanair",brand:"ryanair"},
+{flight:"TP1102",time:"09:15",origin:"Lisboa",registration:"",model:"",airline:"TAP Air Portugal",brand:""},
+{flight:"HV6729",time:"09:20",origin:"Ámsterdam",registration:"",model:"",airline:"Transavia",brand:"transavia"},
+{flight:"V73725",time:"09:20",origin:"Madrid",registration:"",model:"",airline:"Volotea",brand:""}
+];
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
  const output=document.getElementById("flightCompareResults"),button=this;
  button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección…</p>';
