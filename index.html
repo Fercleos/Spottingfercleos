@@ -123,7 +123,7 @@ body{
 .stats-polished .stat strong{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.04em;margin:12px 0 8px;color:#f5fbff;font-variant-numeric:tabular-nums}
 .stats-polished .stat small{font-size:11px;color:#91a9bb}
 @media(max-width:760px){.stats-polished{gap:9px}.stats-polished .stat{min-height:140px;padding:14px 7px;border-radius:15px}.stats-polished .stat span{font-size:10px}.stats-polished .stat strong{font-size:27px;margin:11px 0 7px}.stats-polished .stat small{font-size:10px}}
-</style>
+.model-group{margin:0 0 7px 16px;border-left:2px solid rgba(73,186,255,.18);padding:0 0 5px 12px}.model-name{padding:7px 4px 5px;color:#8fcdf3;font-size:12px;font-weight:800;letter-spacing:.035em}.operator-heading{display:flex;align-items:center;gap:11px;padding:13px 10px 9px;margin-top:8px;border-top:1px solid #344655;color:#f5f9fc;font-size:15px;font-weight:800}.operator-logo{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:0 0 32px}.operator-fallback{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:8px;background:#1e4663;color:#bce6ff;font-size:11px;font-weight:900}.operator-title{min-width:0;flex:1}.operator-total{color:#8fa8bb;font-size:11px;font-weight:700}.country-group{margin:0 0 18px}.country-heading{display:flex;align-items:center;gap:11px;padding:14px 10px;border:1px solid #38566d;border-radius:12px;background:linear-gradient(110deg,#203849,#192a38);font-size:16px;font-weight:850}.country-flag{font-size:25px;line-height:1}.country-group .operator-heading{margin-left:8px}.country-group .model-group{margin-left:25px}</style>
 </head>
 <body>
 <div class="shell">
@@ -274,20 +274,39 @@ function backToDivisions(){
  setPreview('<b>Selecciona una de tus siete divisiones.</b><p class="connection-note">Tus aeronaves aparecerán al entrar en cada categoría.</p>');
  window.scrollTo({top:0,behavior:"smooth"});
 }
-function renderModelGroups(records){
+const militaryCountryByOperator={
+"ARGENTINA AIR FORCE":["Argentina","🇦🇷"],"ARMEE DE IÄIR (CTM)":["Francia","🇫🇷"],"BANGLADES AIR FORCE":["Bangladés","🇧🇩"],"BELGIUM AIR FORCE (BAF)":["Bélgica","🇧🇪"],"BRUNEI AIR FORCE":["Brunéi","🇧🇳"],"BULGARIA AIR FORCE":["Bulgaria","🇧🇬"],"COSTA DE MARFIL AIR FORCE":["Costa de Marfil","🇨🇮"],"CZECH REPUBLIC AIR FORCE":["República Checa","🇨🇿"],"DRAKEN EUROPE":["Internacional","🌐"],"FORZA AEREA BRASILEIRA":["Brasil","🇧🇷"],"FUERZA AEREA ARGELIA":["Argelia","🇩🇿"],"FUERZA AEREA AUSTRIA":["Austria","🇦🇹"],"FUERZA AEREA BAREIN":["Baréin","🇧🇭"],"FUERZA AEREA BURKINA FASO":["Burkina Faso","🇧🇫"],"FUERZA AEREA COLOMBIANA":["Colombia","🇨🇴"],"FUERZA AEREA CONGO":["República del Congo","🇨🇬"],"FUERZA AEREA COSTA DE MARFIL":["Costa de Marfil","🇨🇮"],"FUERZA AEREA ECUADOR":["Ecuador","🇪🇨"],"FUERZA AEREA EGYPTO":["Egipto","🇪🇬"],"FUERZA AEREA EMIRATOS ARABES":["Emiratos Árabes Unidos","🇦🇪"],"FUERZA AEREA FILIPLINA":["Filipinas","🇵🇭"],"FUERZA AEREA FINLANDIA":["Finlandia","🇫🇮"],"FUERZA AEREA GABÓN":["Gabón","🇬🇦"],"FUERZA AEREA INDIA":["India","🇮🇳"],"FUERZA AEREA IRAQ":["Irak","🇮🇶"],"FUERZA AEREA ISRAEL":["Israel","🇮🇱"],"FUERZA AEREA ITALIA":["Italia","🇮🇹"],"FUERZA AEREA LIBYA":["Libia","🇱🇾"],"FUERZA AEREA MACEDONIA":["Macedonia del Norte","🇲🇰"],"FUERZA AEREA MAURITANIA":["Mauritania","🇲🇷"],"FUERZA AEREA MOZAMBIQUE":["Mozambique","🇲🇿"],"FUERZA AEREA NACIONAL ANGOLA":["Angola","🇦🇴"],"FUERZA AEREA PANAMA":["Panamá","🇵🇦"],"FUERZA AEREA POLONIA":["Polonia","🇵🇱"],"FUERZA AEREA RUMANIA":["Rumanía","🇷🇴"],"FUERZA AEREA SENEGAL":["Senegal","🇸🇳"],"FUERZA AEREA SERBIA":["Serbia","🇷🇸"],"FUERZA AEREA SUAZILANDIA":["Esuatini","🇸🇿"],"FUERZA AEREA SUIZA":["Suiza","🇨🇭"],"FUERZA AEREA UZBEKISTAN":["Uzbekistán","🇺🇿"],"FUERZA AÉREA BULGARA":["Bulgaria","🇧🇬"],"FUERZA AÉREA GRECIA":["Grecia","🇬🇷"],"FUERZA AÉREA TUNEZ":["Túnez","🇹🇳"],"FUERZA AÉREA TURQUÍA":["Turquía","🇹🇷"],"GERMAN AIR FORCE":["Alemania","🇩🇪"],"GERMAN DEMOCRATIC AIR FORCE":["Alemania Oriental","🇩🇪"],"GERMAN NAVY":["Alemania","🇩🇪"],"GESELLSCHAFT FUR":["Sin país identificado","🌐"],"GHANA AIR FORCE":["Ghana","🇬🇭"],"ICELAND-COAST GUARD":["Islandia","🇮🇸"],"INDONESIA AIR FORCE":["Indonesia","🇮🇩"],"IRISH AIR CORPS":["Irlanda","🇮🇪"],"KAZAKHSTAN AIR FORCE":["Kazajistán","🇰🇿"],"MALAYSIA AIR FORCE":["Malasia","🇲🇾"],"MALI AIR FORCE":["Malí","🇲🇱"],"MOROCO AIR FORCE":["Marruecos","🇲🇦"],"NATO":["OTAN","🌐"],"OMAN AIR FORCE":["Omán","🇴🇲"],"PORTUGAL AIR FORCE":["Portugal","🇵🇹"],"ROYAL AIR FORCE (RAF)":["Reino Unido","🇬🇧"],"ROYAL AIR FORCE (RAF) NAVY":["Reino Unido","🇬🇧"],"ROYAL CANADA AIR FORCE":["Canadá","🇨🇦"],"ROYAL DANISH AIR FORCE":["Dinamarca","🇩🇰"],"ROYAL NETHERLANDS AIR FORCE":["Países Bajos","🇳🇱"],"ROYAL SAUDI AIR FORCE":["Arabia Saudí","🇸🇦"],"ROYAL THAI ARMY":["Tailandia","🇹🇭"],"SLOVAKIA AIR FORCE":["Eslovaquia","🇸🇰"],"SWEDEN AIR FORCE":["Suecia","🇸🇪"]
+};
+const airlineDomains={"RYANAIR":"ryanair.com","VUELING":"vueling.com","EASYJET":"easyjet.com","LUFTHANSA":"lufthansa.com","IBERIA":"iberia.com","IBERIA EXPRESS":"iberiaexpress.com","IBERIA REGIONAL (AIR NOSTRUM)":"airnostrum.es","AIR EUROPA":"aireuropa.com","AIRFRANCE":"airfrance.com","AIR FRANCE":"airfrance.com","TRANSAVIA FRANCE":"transavia.com","TRANSAVIA":"transavia.com","TAP AIR PORTUGAL":"flytap.com","TAP EXPRESS":"flytap.com","BRITISH AIRWAYS":"britishairways.com","BRITHIS AIRWAYS":"britishairways.com","TURKISH AIRLINES":"turkishairlines.com","WIZZAIR":"wizzair.com","WIZZAIR MALTA":"wizzair.com","VOLOTEA":"volotea.com","EUROWINGS":"eurowings.com","KLM":"klm.com","SWISS":"swiss.com","AER LINGUS":"aerlingus.com","JET2":"jet2.com","BRUSSELS AIRLINES":"brusselsairlines.com","AUSTRIAN AIRLINES":"austrian.com","PEGASUS AIRLINES":"flypgs.com","DELTA AIRLINES":"delta.com","UNITED AIRLINES":"united.com","QATAR AIRWAYS":"qatarairways.com","EMIRATES":"emirates.com","SINGAPORE AIRLINES":"singaporeair.com","LOT AIRLINES":"lot.com","CONDOR AIRLINES":"condor.com","TUI":"tui.com","NORWEGIAN":"norwegian.com"};
+function modelGroupsHtml(records){
  const groups=new Map();
- records.forEach(function(aircraft){
-  const model=(aircraft.model||"Modelo no indicado").trim()||"Modelo no indicado";
-  if(!groups.has(model))groups.set(model,[]);
-  groups.get(model).push(aircraft);
- });
- return Array.from(groups.entries()).sort(function(a,b){return a[0].localeCompare(b[0],"es",{sensitivity:"base"});}).map(function(entry){
-  const model=entry[0], aircraftList=entry[1].sort(function(a,b){return String(a.registration||"").localeCompare(String(b.registration||""),"es",{numeric:true,sensitivity:"base"});});
-  const rows=aircraftList.map(function(aircraft){
-   return '<div class="aircraft-entry"><button class="aircraft-row" type="button" aria-expanded="false" data-aircraft-id="'+esc(aircraft.id)+'"><span class="aircraft-registration">'+esc(aircraft.registration||"Sin matrícula")+'</span><span class="aircraft-model">'+esc(model)+'</span></button><div class="aircraft-detail" hidden></div></div>';
-  }).join("");
-  return '<section class="airline-group"><div class="airline-name">'+esc(model)+'</div>'+rows+'</section>';
+ records.forEach(function(a){const model=(a.model||"Modelo no indicado").trim()||"Modelo no indicado";if(!groups.has(model))groups.set(model,[]);groups.get(model).push(a);});
+ return Array.from(groups.entries()).sort((a,b)=>a[0].localeCompare(b[0],"es",{numeric:true,sensitivity:"base"})).map(function(entry){
+  const model=entry[0],items=entry[1].sort((a,b)=>String(a.registration||"").localeCompare(String(b.registration||""),"es",{numeric:true,sensitivity:"base"}));
+  return '<section class="model-group"><div class="model-name">'+esc(model)+'</div>'+items.map(a=>'<div class="aircraft-entry"><button class="aircraft-row" type="button" aria-expanded="false" data-aircraft-id="'+esc(a.id)+'"><span class="aircraft-registration">'+esc(a.registration||"Sin matrícula")+'</span><span class="aircraft-model">'+esc(model)+'</span></button><div class="aircraft-detail" hidden></div></div>').join("")+'</section>';
  }).join("");
+}
+function operatorGroupsHtml(records){
+ const groups=new Map();
+ records.forEach(a=>{const op=(a.operator||"Operador no indicado").trim()||"Operador no indicado";if(!groups.has(op))groups.set(op,[]);groups.get(op).push(a);});
+ return Array.from(groups.entries()).sort((a,b)=>a[0].localeCompare(b[0],"es",{sensitivity:"base"})).map(function(entry){
+  const op=entry[0],domain=airlineDomains[op.toUpperCase()],initials=op.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+  const logo=domain?'<img class="operator-logo" src="https://www.google.com/s2/favicons?domain='+domain+'&sz=64" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">':"";
+  return '<section class="airline-group"><div class="operator-heading">'+logo+'<span class="operator-fallback" '+(domain?'style="display:none"':"")+'>'+esc(initials||"✈")+'</span><span class="operator-title">'+esc(op)+'</span><span class="operator-total">'+entry[1].length+'</span></div>'+modelGroupsHtml(entry[1])+'</section>';
+ }).join("");
+}
+function renderModelGroups(records){
+ const category=selectedCategory();
+ if(category==="Civil")return operatorGroupsHtml(records);
+ if(category==="Militar"||category==="Militar España"||category==="Militar EEUU"){
+  const countries=new Map();
+  records.forEach(function(a){
+   let c=category==="Militar España"?["España","🇪🇸"]:category==="Militar EEUU"?["Estados Unidos","🇺🇸"]:(militaryCountryByOperator[String(a.operator||"").trim().toUpperCase()]||["País no identificado","🌐"]);
+   const key=c[0]+"|"+c[1];if(!countries.has(key))countries.set(key,{country:c,records:[]});countries.get(key).records.push(a);
+  });
+  return Array.from(countries.values()).sort((a,b)=>a.country[0].localeCompare(b.country[0],"es",{sensitivity:"base"})).map(g=>'<section class="country-group"><div class="country-heading"><span class="country-flag">'+g.country[1]+'</span><span>'+esc(g.country[0])+'</span><span class="operator-total">'+g.records.length+'</span></div>'+operatorGroupsHtml(g.records)+'</section>').join("");
+ }
+ return operatorGroupsHtml(records);
 }
 function formatSightingDate(value){
  if(!value)return "Fecha no indicada";
@@ -320,29 +339,17 @@ async function toggleAircraftDetails(button){
 }
 async function loadAircraft(reset){
  if(reset){currentOffset=0;totalRows=0;}
- setPreview('<b>'+(selected?esc(selected):"Todas las aeronaves")+'</b><p class="connection-note">Consultando tus registros…</p>');
+ setPreview('<b>'+(selected?esc(selected):"Todas las aeronaves")+'</b><p class="connection-note">Consultando y organizando tu colección…</p>');
  let query=db.from("aircraft").select("*",{count:"exact"});
- const category=selectedCategory();
- if(category)query=query.eq("category",category);
- if(searchTerm){
-  const term=searchTerm.replace(/[,%()]/g," ").replace(/\s+/g," ").trim();
-  if(term){
-   const pattern="%"+term+"%";
-   query=query.or("registration.ilike."+pattern+",model.ilike."+pattern+",operator.ilike."+pattern+",serial.ilike."+pattern);
-  }
- }
- const result=await query.order("model",{ascending:true,nullsFirst:false}).order("registration",{ascending:true}).range(currentOffset,currentOffset+PAGE_SIZE-1);
- if(result.error){showError(result.error);return;}
- const records=result.data||[];
- totalRows=result.count||0;
- const shown=Math.min(currentOffset+records.length,totalRows);
- const heading='<div class="results-head"><span><b>'+totalRows.toLocaleString("es-ES")+'</b> aeronaves encontradas</span><span>Mostrando '+shown.toLocaleString("es-ES")+' de '+totalRows.toLocaleString("es-ES")+'</span></div>';
- const cards=renderModelGroups(records);
- setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>')+(shown<totalRows?'<button class="load-more" id="loadMore">Cargar más aeronaves</button>':""));
- const more=document.getElementById("loadMore");
- if(more)more.addEventListener("click",function(){currentOffset+=PAGE_SIZE;loadAircraft(false);});
- 
+ const category=selectedCategory();if(category)query=query.eq("category",category);
+ if(searchTerm){const term=searchTerm.replace(/[,%()]/g," ").replace(/\s+/g," ").trim();if(term){const pattern="%"+term+"%";query=query.or("registration.ilike."+pattern+",model.ilike."+pattern+",operator.ilike."+pattern+",serial.ilike."+pattern);}}
+ const all=[];let from=0;const batch=1000;
+ while(true){const result=await query.order("operator",{ascending:true}).order("model",{ascending:true,nullsFirst:false}).order("registration",{ascending:true}).range(from,from+batch-1);if(result.error){showError(result.error);return;}const rows=result.data||[];all.push(...rows);totalRows=result.count||0;if(rows.length<batch)break;from+=batch;}
+ const orderLabel=category==="Civil"?"aerolínea y modelo":(["Militar","Militar España","Militar EEUU"].includes(category)?"país, fuerza aérea y modelo":"operador y modelo");
+ const heading='<div class="results-head"><span><b>'+totalRows.toLocaleString("es-ES")+'</b> aeronaves encontradas</span><span>Ordenadas por '+orderLabel+'</span></div>';
+ const cards=renderModelGroups(all);setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>'));
 }
+
 async function loadSightings(aircraftId,button){
  const card=button.closest(".aircraft-item");
  const box=card.querySelector(".sighting-list");
