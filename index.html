@@ -136,7 +136,7 @@ body{
 <main>
  <header class="top"><div><div class="eyebrow">CENTRO DE OPERACIONES · SPOTTING</div><h1 id="pageTitle">Tu archivo de aviación.</h1></div><div style="display:flex;align-items:center;gap:9px"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></header>
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
-<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Consulta las llegadas y comprueba qué matrículas te faltan.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Ver llegadas de hoy</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Ver llegadas de hoy» para comparar las seis aeronaves de la captura de las 08:23 con tu colección.</p></div></section>
+<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Seguimiento automático de aeronaves que están llegando a Sevilla. Se actualiza cada 20 minutos mientras la aplicación está abierta.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Actualizar ahora</button></div><div id="flightCompareResults"><p class="connection-note">Esperando la primera lectura del tráfico ADS-B…</p></div></section>
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
  <section class="stats stats-polished">
   <div class="stat"><span>Aeronaves fotografiadas</span><strong id="aircraftCount">—</strong><small>Fichas de tu colección</small></div>
@@ -155,29 +155,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-const arrivals=[
-{flight:"FR352",time:"07:35",origin:"Palma de Mallorca",registration:"9H-IBJ",model:"A320",airline:"Ryanair",brand:"ryanair"},
-{flight:"FR2402",time:"07:45",origin:"Barcelona",registration:"EI-DYD",model:"B737-800",airline:"Ryanair",brand:"ryanair"},
-{flight:"V73831",time:"08:05",origin:"Asturias",registration:"EC-NTU",model:"A320",airline:"Volotea",brand:""},
-{flight:"UX5463",time:"08:10",origin:"Madrid",registration:"EC-LQX",model:"B737-800",airline:"Air Europa",brand:""},
-{flight:"VY1380",time:"08:10",origin:"Barcelona",registration:"EC-NYE",model:"A321neo",airline:"Vueling",brand:"vueling"},
-{flight:"IB5144",time:"08:10",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"VY3980",time:"08:20",origin:"Palma de Mallorca",registration:"EC-OFX",model:"A320",airline:"Vueling",brand:"vueling"},
-{flight:"IB5750",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"VY1720",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"A320",airline:"Vueling",brand:"vueling"},
-{flight:"IB5551",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"TO4600",time:"08:30",origin:"París-Orly",registration:"",model:"A20N",airline:"Transavia",brand:"transavia"},
-{flight:"IB605",time:"08:35",origin:"Madrid",registration:"",model:"A320/A20N",airline:"Iberia",brand:"iberia"},
-{flight:"FR8445",time:"08:40",origin:"Roma",registration:"",model:"B38M",airline:"Ryanair",brand:"ryanair"},
-{flight:"VY8290",time:"08:50",origin:"París-Orly",registration:"",model:"",airline:"Vueling",brand:"vueling"},
-{flight:"VY1396",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Vueling",brand:"vueling"},
-{flight:"IB5506",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"FR5662",time:"09:00",origin:"Turín",registration:"",model:"B737-800",airline:"Ryanair",brand:"ryanair"},
-{flight:"TP1102",time:"09:15",origin:"Lisboa",registration:"CS-TTX",model:"E195",airline:"TAP Air Portugal",brand:""},
-{flight:"HV6729",time:"09:20",origin:"Ámsterdam",registration:"PH-YHI",model:"A321neo",airline:"Transavia",brand:"transavia"},
-{flight:"V73725",time:"09:20",origin:"Madrid",registration:"EC-MVH",model:"A320",airline:"Volotea",brand:""},
-{flight:"UX5051",time:"09:35",origin:"Madrid",registration:"EC-MXM",model:"B737-800",airline:"Air Europa",brand:""}
-];
+
 
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
 const fighter='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 7h4l5 29 31 25v7L57 59l-4 23 12 9v4l-15-5-15 5v-4l12-9-4-23-31 9v-7l31-25z"/><path fill="currentColor" d="M47 13h6v12h-6z" opacity=".55"/></svg>';
@@ -565,23 +543,62 @@ async function importExcelIntoDatabase(){
 }
 document.getElementById("showFlights").addEventListener("click",function(){const p=document.getElementById("flightsPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"});});
 
-document.getElementById("loadTodaySample").addEventListener("click",async function(){
- const output=document.getElementById("flightCompareResults"),button=this;
- button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección…</p>';
+let liveFlightBusy=false,liveFlightTimer=null,aircraftLookupCache=null;
+const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function refreshLiveArrivals(){
+ if(liveFlightBusy||document.visibilityState==="hidden")return;
+ liveFlightBusy=true;
+ const output=document.getElementById("flightCompareResults");
+ const button=document.getElementById("loadTodaySample");
+ if(button){button.disabled=true;button.textContent="Buscando aviones…";}
+ output.innerHTML='<p class="connection-note">Consultando tráfico ADS-B alrededor de Sevilla y comprobando sus destinos…</p>';
  try{
-  const rows=await readAllTable("aircraft","registration,model,category");
-  const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const map=new Map(rows.map(a=>[normalizeRegistration(a.registration),a]).filter(entry=>entry[0]));
-  const known=arrivals.filter(x=>x.registration).length; const matched=arrivals.filter(x=>x.registration&&map.has(normalizeRegistration(x.registration))).length;
-  output.innerHTML='<div class="results-head"><b>'+arrivals.length+' llegadas · matrículas verificadas</b><span>28 nov 2026</span></div><div class="flight-results">'+arrivals.map(x=>{
-   const a=x.registration?map.get(normalizeRegistration(x.registration)):null,have=!!a;
-   const status=x.registration?(have?"LO TIENES":"TE FALTA"):"MATRÍCULA PENDIENTE";
-   const detail=x.origin+(x.registration?" · "+x.registration:"")+(a?" · "+(a.model||a.category||"En colección"):"")+(x.registration&&!a?" · No figura en tu colección":"");
-   return '<div class="flight-result"><span class="airline-mark '+x.brand+'">'+x.airline+'</span><span><span class="flight-reg">'+(x.registration||x.flight)+'</span><div class="flight-model">'+(x.model||"Modelo pendiente")+' · '+x.flight+' · '+x.time+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+(x.registration?(have?"have":"missing"):"")+'">'+status+'</span></div>';
-  }).join("")+'</div><p class="connection-note">Base de datos consultada: '+rows.length+' aeronaves. Matrículas verificadas en fuentes de seguimiento para el 28/11/2026: '+known+'; coincidencias en tu colección: '+matched+'. Los vuelos sin matrícula publicada se mantienen pendientes.</p>';
- }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar tu colección: '+esc(e.message||e)+'</p>';}
- finally{button.disabled=false;button.textContent="Ver llegadas de hoy";}
-});
+  if(!aircraftLookupCache){
+   const rows=await readAllTable("aircraft","registration,model,category");
+   aircraftLookupCache=new Map(rows.map(a=>[normalizeRegistration(a.registration),a]).filter(x=>x[0]));
+  }
+  const feedResponse=await fetch("https://avioadsb.org/v1/point/37.417/-5.9/100",{cache:"no-store"});
+  if(!feedResponse.ok)throw new Error("Fuente ADS-B: HTTP "+feedResponse.status);
+  const feed=await feedResponse.json();
+  const candidates=(feed.ac||[]).filter(ac=>ac.hex&&ac.flight&&ac.seen<60&&typeof ac.alt_baro==="number"&&ac.alt_baro>500&&ac.alt_baro<32000).slice(0,18);
+  const found=[];
+  for(const ac of candidates){
+   try{
+    const url="https://api.adsbdb.com/v0/aircraft/"+encodeURIComponent(ac.hex)+"?callsign="+encodeURIComponent(String(ac.flight).trim());
+    const response=await fetch(url,{cache:"no-store"});
+    if(!response.ok)continue;
+    const body=await response.json(),route=body.response&&body.response.flightroute;
+    const destination=route&&route.destination&&(route.destination.icao_code||route.destination.icao);
+    if(String(destination||"").toUpperCase()!=="LEZL")continue;
+    const aircraft=body.response.aircraft||{};
+    const registration=aircraft.registration||ac.r||"";
+    if(!registration)continue;
+    const match=aircraftLookupCache.get(normalizeRegistration(registration));
+    found.push({flight:ac.flight,registration,model:aircraft.icao_type||ac.t||ac.desc||"Modelo no disponible",airline:(route.airline&&route.airline.name)||ac.ownOp||"Compañía no identificada",origin:route.origin&&(route.origin.iata_code||route.origin.icao_code||route.origin.name)||"Origen no disponible",distance:typeof ac.dst==="number"?Math.round(ac.dst):null,altitude:ac.alt_baro,match:!!match,matchModel:match&&(match.model||match.category)});
+   }catch(lookupError){console.warn("No se pudo resolver el vuelo",ac.flight,lookupError);}
+  }
+  found.sort((x,y)=>(x.distance??999)-(y.distance??999));
+  const updated=new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  if(!found.length){
+   output.innerHTML='<div class="results-head"><b>Sin llegadas identificadas ahora mismo</b><span>Actualizado '+updated+'</span></div><p class="connection-note">La fuente está activa, pero no ha confirmado ningún avión cercano cuyo destino sea Sevilla (LEZL). Volveremos a comprobarlo automáticamente. Los vuelos todavía lejos o sin cobertura ADS-B pueden no aparecer.</p>';
+  }else{
+   output.innerHTML='<div class="results-head"><b>'+found.length+' llegadas detectadas en directo</b><span>Actualizado '+updated+'</span></div><div class="flight-results">'+found.map(x=>'<div class="flight-result"><span class="airline-mark">'+esc(x.airline)+'</span><span><span class="flight-reg">'+esc(x.registration)+'</span><div class="flight-model">'+esc(x.model)+' · '+esc(x.flight)+'</div><div class="flight-meta">'+esc(x.origin)+(x.distance!==null?' · '+x.distance+' NM de SVQ':'')+' · '+(x.altitude>1000?Math.round(x.altitude/100)*100+' ft':'en aproximación')+'</div></span><span class="flight-status '+(x.match?'have':'missing')+'">'+(x.match?'LO TIENES':'TE FALTA')+'</span></div>').join("")+'</div><p class="connection-note">Coincidencias contra tu colección: '+found.filter(x=>x.match).length+' de '+found.length+'. Datos ADS-B: <a href="https://avioadsb.org" target="_blank" rel="noopener">AvioADSB</a> · rutas: adsbdb. Se muestran vuelos cuyo destino LEZL está confirmado.</p>';
+  }
+ }catch(error){
+  output.innerHTML='<p class="import-warning">No se pudo actualizar el tráfico en directo: '+esc(error.message||error)+'. Se volverá a intentar en la próxima comprobación.</p>';
+ }finally{
+  liveFlightBusy=false;
+  if(button){button.disabled=false;button.textContent="Actualizar ahora";}
+ }
+}
+document.getElementById("loadTodaySample").addEventListener("click",refreshLiveArrivals);
+function startLiveFlightMonitor(){
+ if(liveFlightTimer)clearInterval(liveFlightTimer);
+ refreshLiveArrivals();
+ liveFlightTimer=setInterval(()=>{if(document.visibilityState==="visible")refreshLiveArrivals();},20*60*1000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refreshLiveArrivals();});
+}
+startLiveFlightMonitor();
 document.getElementById("importExcel").addEventListener("click",function(){document.getElementById("importExcelFile").click();});
 document.getElementById("importExcelFile").addEventListener("change",function(event){handleExcelSelection(event.target.files&&event.target.files[0]);});
 
