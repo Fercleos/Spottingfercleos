@@ -200,9 +200,38 @@ body[data-theme="light"] .metar-panel{background:linear-gradient(115deg,#fff,#e7
 body[data-theme="light"] .metar-runway{background:linear-gradient(130deg,#d9effb,#c6e4f5);color:#153b53;border-color:#76b9db}
 body[data-theme="light"] .metar-runway strong{color:#087dbd}
 body[data-theme="light"] .metar-runway span{color:#31566d}
+
+/* Acceso privado a Spottingfercleos */
+body.auth-locked .shell{visibility:hidden}
+#authGate{display:none;position:fixed;inset:0;z-index:1000;place-items:center;padding:22px;background:radial-gradient(ellipse at 75% -15%,#173b58 0,transparent 45%),#08111c}
+body.auth-locked #authGate{display:grid}
+.auth-card{width:min(100%,420px);padding:26px;border:1px solid #3b617b;border-radius:20px;background:linear-gradient(145deg,#202f3c,#142331);box-shadow:0 20px 70px #0008}
+.auth-card h2{margin:0 0 6px;font-size:23px;color:#f7f9fc}
+.auth-card p{margin:0 0 20px;color:#a8b5c2;font-size:13px}
+.auth-card label{display:block;margin:13px 0 6px;color:#dce8f1;font-size:12px;font-weight:700}
+.auth-card input{width:100%;padding:12px 13px;border:1px solid #43596a;border-radius:10px;background:#111e2a;color:#fff;outline:none}
+.auth-card input:focus{border-color:#56c5ff}
+.auth-card button{width:100%;margin-top:18px;padding:12px;border:1px solid #42baff;border-radius:12px;background:linear-gradient(135deg,#168bd0,#12649b);color:white;font-weight:800}
+.auth-card button:disabled{opacity:.6}
+#authError{min-height:18px;margin-top:12px;color:#ffb7a9;font-size:12px}
+#signOutButton{border:1px solid #43596a;border-radius:20px;background:#202d39;color:#dce8f1;padding:7px 12px;font-size:11px;font-weight:700}
+@media(max-width:760px){#signOutButton{padding:7px 9px;font-size:10px}}
+
 </style>
 </head>
-<body>
+<body class="auth-locked">
+<section id="authGate" aria-label="Acceso privado">
+ <form class="auth-card" id="authForm">
+  <h2>SPOTTINGFERCLEOS</h2>
+  <p>Archivo personal de aviación · Acceso privado</p>
+  <label for="authEmailInput">Correo electrónico</label>
+  <input id="authEmailInput" type="email" autocomplete="username" required placeholder="Tu correo">
+  <label for="authPasswordInput">Contraseña</label>
+  <input id="authPasswordInput" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+  <button id="authSubmit" type="submit">Entrar en mi colección</button>
+  <div id="authError" role="alert"></div>
+ </form>
+</section>
 <div class="shell">
 <aside class="side">
  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 21 5l-7.5 16-2.2-6.8L3 14.5Z"/><path d="m11.3 14.2 4.8-4.1"/></svg></div><div><strong>SPOTTINGFERCLEOS</strong><small>AIRCRAFT DATABASE</small></div></div>
@@ -211,7 +240,7 @@ body[data-theme="light"] .metar-runway span{color:#31566d}
  <div class="side-foot"><b>ARCHIVO PERSONAL</b>Más de siete años registrando la pasión por la aviación.</div>
 </aside>
 <main>
- <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1></header>
+ <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1><button type="button" id="signOutButton" hidden>Cerrar sesión</button></header>
  
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
 <section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Seguimiento automático de aeronaves que están llegando a Sevilla. Se actualiza cada 15 minutos mientras la aplicación está abierta.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Ver llegadas de hoy</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Ver llegadas de hoy» para comparar las 21 llegadas de la prueba con tu colección.</p></div></section>
@@ -812,7 +841,39 @@ async function init(){
  try{await loadStats();await loadAircraft(true);}
  catch(error){showError(error);}
 }
-init();
+let appInitialized=false;
+const authForm=document.getElementById("authForm");
+const authSubmit=document.getElementById("authSubmit");
+const authError=document.getElementById("authError");
+const signOutButton=document.getElementById("signOutButton");
+if(authForm){
+ authForm.addEventListener("submit",async function(event){
+  event.preventDefault();
+  if(!db){authError.textContent="No se ha podido conectar con Supabase. Comprueba tu conexión.";return;}
+  authSubmit.disabled=true;authSubmit.textContent="Comprobando acceso…";authError.textContent="";
+  try{
+   const result=await db.auth.signInWithPassword({email:document.getElementById("authEmailInput").value.trim(),password:document.getElementById("authPasswordInput").value});
+   if(result.error)throw result.error;
+  }catch(error){authError.textContent="No se ha podido iniciar sesión. Comprueba el correo y la contraseña."+(error&&error.message?" ("+error.message+")":"");}
+  finally{authSubmit.disabled=false;authSubmit.textContent="Entrar en mi colección";}
+ });
+}
+if(signOutButton){signOutButton.addEventListener("click",async function(){signOutButton.disabled=true;try{await db.auth.signOut();window.location.reload();}catch(error){signOutButton.disabled=false;alert("No se ha podido cerrar la sesión.");}});}
+if(db&&db.auth){
+ db.auth.onAuthStateChange(function(event,session){
+  if(session){
+   document.body.classList.remove("auth-locked");
+   if(signOutButton)signOutButton.hidden=false;
+   if(!appInitialized){appInitialized=true;init();}
+  }else{
+   document.body.classList.add("auth-locked");
+   if(signOutButton)signOutButton.hidden=true;
+   if(event==="SIGNED_OUT")appInitialized=false;
+  }
+ });
+}else{
+ authError.textContent="No se ha podido inicializar el acceso. Recarga la página.";
+}
 const backToTopButton=document.getElementById("backToTop");
 function updateBackToTop(){if(!backToTopButton)return;backToTopButton.classList.toggle("visible",window.innerWidth>760&&window.scrollY>500);}
 window.addEventListener("scroll",updateBackToTop,{passive:true});
