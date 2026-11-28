@@ -170,6 +170,33 @@ body[data-theme="light"] .mobilebar button.active{color:#087eae}
 body[data-theme="light"] .results-head{color:#536879}
 body[data-theme="light"] .flights-panel,body[data-theme="light"] .import-panel{background:#fff;color:#20384b;border-color:#c5d3de}
 @media(max-width:760px){.theme-toggle{padding:8px 10px;font-size:11px}.top-actions{gap:7px}}
+
+/* METAR compacto y pista favorecida */
+.metar-panel{margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,var(--panel),var(--panel2));box-shadow:0 6px 20px #0002}
+.metar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.metar-head>div{display:flex;flex-direction:column;line-height:1.2;gap:3px}
+.metar-kicker{font-size:9px;font-weight:900;letter-spacing:.17em;color:var(--cyan)}
+.metar-head strong{font-size:12px;letter-spacing:.06em}
+.metar-live{font-size:10px;color:var(--muted);text-align:right}
+.metar-main{display:grid;grid-template-columns:1.2fr 1fr 1.15fr;gap:10px;align-items:center}
+.metar-runway{border:1px solid #329fe3;border-radius:11px;padding:8px 11px;background:linear-gradient(130deg,#123b57,#10283a);color:#eaf7ff}
+.metar-runway small,.metar-wind>span,.metar-metrics small{display:block;font-size:8px;font-weight:900;letter-spacing:.1em;color:var(--muted)}
+.metar-runway strong{display:block;font-size:27px;line-height:1.15;color:#73d0ff}
+.metar-runway span{display:block;font-size:10px;color:#d4e8f5}
+.metar-wind strong{display:block;font-size:19px;line-height:1.3}
+.metar-wind small{font-size:10px;color:var(--muted)}
+.metar-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.metar-metrics b{display:block;font-size:13px;margin-top:3px;white-space:nowrap}
+.metar-raw{font-size:10px;font-family:ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:8px}
+.metar-foot{font-size:9px;color:var(--muted);margin-top:5px}
+.metar-error .metar-runway{border-color:#b98242;background:#49341c}
+.bottom-actions{margin:24px 0 28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bottom-actions .top-actions{justify-content:flex-start}
+@media(max-width:760px){.metar-panel{padding:10px 11px;margin-bottom:12px}.metar-main{grid-template-columns:1.05fr .95fr;gap:8px}.metar-metrics{grid-column:1/-1;padding-top:4px;border-top:1px solid var(--line)}.metar-runway strong{font-size:25px}.metar-wind strong{font-size:17px}.metar-head strong{font-size:11px}.metar-live{font-size:9px}.bottom-actions{margin:18px 0 22px;padding:12px 0}.bottom-actions .top-actions{justify-content:center;gap:8px}.bottom-actions .user{margin-left:2px}}
+body[data-theme="light"] .metar-panel{background:linear-gradient(115deg,#fff,#e7f0f7);border-color:#c3d2de}
+body[data-theme="light"] .metar-runway{background:linear-gradient(130deg,#d9effb,#c6e4f5);color:#153b53;border-color:#76b9db}
+body[data-theme="light"] .metar-runway strong{color:#087dbd}
+body[data-theme="light"] .metar-runway span{color:#31566d}
 </style>
 </head>
 <body>
@@ -181,7 +208,8 @@ body[data-theme="light"] .flights-panel,body[data-theme="light"] .import-panel{b
  <div class="side-foot"><b>ARCHIVO PERSONAL</b>Más de siete años registrando la pasión por la aviación.</div>
 </aside>
 <main>
- <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></header>
+ <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1></header>
+ <section class="metar-panel" id="metarPanel" aria-label="Meteorología del aeropuerto de Sevilla" aria-live="polite"><div class="metar-head"><div><span class="metar-kicker">SEVILLA · LEZL / SVQ</span><strong>METEOROLOGÍA AERONÁUTICA</strong></div><span class="metar-live" id="metarUpdated">Consultando METAR…</span></div><div class="metar-main"><div class="metar-runway" id="metarRunway"><small>PISTA FAVORECIDA POR VIENTO</small><strong>—</strong><span>Esperando observación</span></div><div class="metar-wind"><span>VIENTO</span><strong id="metarWind">—</strong><small id="metarWindDetail">Dirección y velocidad</small></div><div class="metar-metrics"><div><small>TEMP.</small><b id="metarTemp">—</b></div><div><small>QNH</small><b id="metarQnh">—</b></div><div><small>VISIBILIDAD</small><b id="metarVis">—</b></div></div></div><div class="metar-raw" id="metarRaw">Cargando último informe METAR de LEZL…</div><div class="metar-foot">Pista estimada por componente de viento · La pista real la determina ATC</div></section>
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
 <section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Seguimiento automático de aeronaves que están llegando a Sevilla. Se actualiza cada 15 minutos mientras la aplicación está abierta.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Ver llegadas de hoy</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Ver llegadas de hoy» para comparar las 21 llegadas de la prueba con tu colección.</p></div></section>
  <section class="photo-hero" aria-label="Banner de Spottingfercleos con el Antonov UR-UZP"></section>
@@ -192,6 +220,7 @@ body[data-theme="light"] .flights-panel,body[data-theme="light"] .import-panel{b
  </section>
 
  <section class="categories" id="categories"></section>
+ <div class="bottom-actions"><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></div>
  <div class="section-head" id="browseHead"><div><h3 id="browseTitle">Buscar en mi colección</h3><p id="browseDescription">Por matrícula, modelo, operador o número de serie.</p></div><button class="all-link" id="backToDivisions" hidden>← Volver a divisiones</button></div>
  <div class="searchrow"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn">Buscar aeronave</button></div>
  <section class="preview" id="preview" aria-live="polite"><b>Conectando con Supabase…</b><p>Estamos cargando tus aeronaves y avistamientos.</p></section>
@@ -823,6 +852,61 @@ updateBackToTop();
   apply(next);
   try{localStorage.setItem(key,next);}catch(e){}
  });
+})();
+</script>
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const api="https://aviationweather.gov/api/data/metar?ids=LEZL&format=json&hours=2";
+ const panel=$("metarPanel");
+ const show=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ function runwayFromWind(direction,speed){
+  if(direction===null||direction===undefined||!Number.isFinite(Number(direction))||speed===null||!Number.isFinite(Number(speed)))return null;
+  if(Number(speed)<2)return {name:"09 / 27",detail:"Ventolina: sin preferencia clara"};
+  const d=Number(direction),v=Number(speed);
+  const component=(heading)=>v*Math.cos((d-heading)*Math.PI/180);
+  const h09=component(91),h27=component(271);
+  if(Math.abs(h09-h27)<1)return {name:"09 / 27",detail:"Viento casi cruzado; preferencia débil"};
+  const chosen=h09>h27?"09":"27";
+  const head=Math.max(h09,h27);
+  const cross=Math.abs(v*Math.sin((d-(chosen==="09"?91:271))*Math.PI/180));
+  return {name:chosen,detail:(head>=0?"Frontal ":"De cola ")+Math.round(Math.abs(head))+" kt · Cruzado "+Math.round(cross)+" kt"};
+ }
+ async function refresh(){
+  try{
+   const response=await fetch(api,{cache:"no-store"});
+   if(!response.ok)throw new Error("Servicio METAR no disponible ("+response.status+")");
+   const rows=await response.json();
+   if(!Array.isArray(rows)||!rows.length)throw new Error("No hay METAR reciente disponible");
+   const m=rows[0],raw=m.rawOb||m.raw_text||"";
+   const windDir=(m.wdir===null||m.wdir===undefined||m.wdir==="VRB")?null:Number(m.wdir);
+   const speed=m.wspd===null||m.wspd===undefined?null:Number(m.wspd);
+   const gust=m.wgst===null||m.wgst===undefined?null:Number(m.wgst);
+   const time=m.obsTime?new Date(m.obsTime):null;
+   show("metarUpdated",time&&!isNaN(time)?"OBS. "+time.toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+"Z":"Última observación");
+   show("metarWind",windDir===null?(raw.includes("VRB")?"Variable":"Calma"):(String(Math.round(windDir)).padStart(3,"0")+"° · "+(speed??0)+" kt"+(gust!==null?" G"+gust:"")));
+   show("metarWindDetail",windDir===null?"Sin dirección definida":"Viento indicado en METAR");
+   show("metarTemp",m.temp!==null&&m.temp!==undefined?Math.round(m.temp)+" °C":"—");
+   show("metarQnh",m.altim!==null&&m.altim!==undefined?Math.round(Number(m.altim)*33.8639)+" hPa":"—");
+   show("metarVis",m.visib!==null&&m.visib!==undefined?(Number(m.visib)>=6?"10+ km":m.visib+" km"):"—");
+   show("metarRaw",raw||"Informe recibido; texto original no disponible");
+   const runway=runwayFromWind(windDir,speed);
+   const target=$("metarRunway");
+   if(runway){target.querySelector("strong").textContent=runway.name;target.querySelector("span").textContent=runway.detail;}
+   else{target.querySelector("strong").textContent="—";target.querySelector("span").textContent="Viento no permite estimar pista";}
+   panel.classList.remove("metar-error");
+  }catch(error){
+   show("metarUpdated","Sin conexión al servicio");
+   show("metarRaw","No se pudo obtener el METAR en directo. Comprueba la conexión o vuelve a intentarlo.");
+   $("metarRunway").querySelector("strong").textContent="—";
+   $("metarRunway").querySelector("span").textContent="Sin datos de viento";
+   panel.classList.add("metar-error");
+   console.warn("METAR LEZL:",error);
+  }
+ }
+ refresh();
+ setInterval(refresh,5*60*1000);
 })();
 </script>
 </body></html>
