@@ -123,7 +123,8 @@ body{
 .stats-polished .stat strong{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.04em;margin:12px 0 8px;color:#f5fbff;font-variant-numeric:tabular-nums}
 .stats-polished .stat small{font-size:11px;color:#91a9bb}
 @media(max-width:760px){.stats-polished{gap:9px}.stats-polished .stat{min-height:140px;padding:14px 7px;border-radius:15px}.stats-polished .stat span{font-size:10px}.stats-polished .stat strong{font-size:27px;margin:11px 0 7px}.stats-polished .stat small{font-size:10px}}
-.model-group{margin:0 0 7px 16px;border-left:2px solid rgba(73,186,255,.18);padding:0 0 5px 12px}.model-name{padding:7px 4px 5px;color:#8fcdf3;font-size:12px;font-weight:800;letter-spacing:.035em}.operator-heading{display:flex;align-items:center;gap:11px;padding:13px 10px 9px;margin-top:8px;border-top:1px solid #344655;color:#f5f9fc;font-size:15px;font-weight:800}.operator-logo{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:0 0 32px}.operator-fallback{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:8px;background:#1e4663;color:#bce6ff;font-size:11px;font-weight:900}.operator-title{min-width:0;flex:1}.operator-total{color:#8fa8bb;font-size:11px;font-weight:700}.country-group{margin:0 0 18px}.country-heading{display:flex;align-items:center;gap:11px;padding:14px 10px;border:1px solid #38566d;border-radius:12px;background:linear-gradient(110deg,#203849,#192a38);font-size:16px;font-weight:850}.country-flag{font-size:25px;line-height:1}.country-group .operator-heading{margin-left:8px}.country-group .model-group{margin-left:25px}</style>
+.model-group{margin:0 0 7px 16px;border-left:2px solid rgba(73,186,255,.18);padding:0 0 5px 12px}.model-name{padding:7px 4px 5px;color:#8fcdf3;font-size:12px;font-weight:800;letter-spacing:.035em}.operator-heading{display:flex;align-items:center;gap:11px;padding:13px 10px 9px;margin-top:8px;border-top:1px solid #344655;color:#f5f9fc;font-size:15px;font-weight:800}.operator-logo{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:0 0 32px}.operator-fallback{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:8px;background:#1e4663;color:#bce6ff;font-size:11px;font-weight:900}.operator-title{min-width:0;flex:1}.operator-total{color:#8fa8bb;font-size:11px;font-weight:700}.country-group{margin:0 0 18px}.country-heading{display:flex;align-items:center;gap:11px;padding:14px 10px;border:1px solid #38566d;border-radius:12px;background:linear-gradient(110deg,#203849,#192a38);font-size:16px;font-weight:850}.country-flag{font-size:25px;line-height:1}.country-group .operator-heading{margin-left:8px}.country-group .model-group{margin-left:25px}.country-flag-img{display:block;width:40px;height:27px;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px #0005;flex:0 0 auto}.country-flag-emoji{font-size:25px;line-height:1}.country-heading{min-height:54px}.country-heading .operator-total{margin-left:auto}
+.back-to-top{position:fixed;right:28px;bottom:28px;z-index:90;display:none;align-items:center;gap:9px;padding:12px 17px;border:1px solid #55b8f5;border-radius:999px;background:linear-gradient(135deg,#176c9d,#12486b);color:#fff;font-weight:800;box-shadow:0 8px 26px #0008;cursor:pointer}.back-to-top.visible{display:flex}.back-to-top svg{width:18px;height:18px}@media(max-width:760px){.back-to-top{display:none!important}}</style>
 </head>
 <body>
 <div class="shell">
@@ -295,6 +296,7 @@ function operatorGroupsHtml(records){
   return '<section class="airline-group"><div class="operator-heading">'+logo+'<span class="operator-fallback" '+(domain?'style="display:none"':"")+'>'+esc(initials||"✈")+'</span><span class="operator-title">'+esc(op)+'</span><span class="operator-total">'+entry[1].length+'</span></div>'+modelGroupsHtml(entry[1])+'</section>';
  }).join("");
 }
+const countryIso={"Alemania":"de","Alemania Oriental":"de","Francia":"fr","Bangladés":"bd","Bélgica":"be","Brunéi":"bn","Bulgaria":"bg","Costa de Marfil":"ci","República Checa":"cz","Brasil":"br","Argelia":"dz","Austria":"at","Baréin":"bh","Burkina Faso":"bf","Colombia":"co","República del Congo":"cg","Ecuador":"ec","Egipto":"eg","Emiratos Árabes Unidos":"ae","Filipinas":"ph","Finlandia":"fi","Gabón":"ga","India":"in","Irak":"iq","Israel":"il","Italia":"it","Libia":"ly","Macedonia del Norte":"mk","Mauritania":"mr","Mozambique":"mz","Angola":"ao","Panamá":"pa","Polonia":"pl","Rumanía":"ro","Senegal":"sn","Serbia":"rs","Esuatini":"sz","Suiza":"ch","Uzbekistán":"uz","Grecia":"gr","Túnez":"tn","Turquía":"tr","Ghana":"gh","Islandia":"is","Indonesia":"id","Irlanda":"ie","Kazajistán":"kz","Malasia":"my","Malí":"ml","Marruecos":"ma","Omán":"om","Portugal":"pt","Reino Unido":"gb","Canadá":"ca","Dinamarca":"dk","Países Bajos":"nl","Arabia Saudí":"sa","Tailandia":"th","Eslovaquia":"sk","Suecia":"se","Argentina":"ar","España":"es","Estados Unidos":"us","Internacional":"","OTAN":""};
 function renderModelGroups(records){
  const category=selectedCategory();
  if(category==="Civil")return operatorGroupsHtml(records);
@@ -304,7 +306,11 @@ function renderModelGroups(records){
    let c=category==="Militar España"?["España","🇪🇸"]:category==="Militar EEUU"?["Estados Unidos","🇺🇸"]:(militaryCountryByOperator[String(a.operator||"").trim().toUpperCase()]||["País no identificado","🌐"]);
    const key=c[0]+"|"+c[1];if(!countries.has(key))countries.set(key,{country:c,records:[]});countries.get(key).records.push(a);
   });
-  return Array.from(countries.values()).sort((a,b)=>a.country[0].localeCompare(b.country[0],"es",{sensitivity:"base"})).map(g=>'<section class="country-group"><div class="country-heading" title="País: '+esc(g.country[0])+'" aria-label="País: '+esc(g.country[0])+'"><span class="country-flag" role="img" aria-label="'+esc(g.country[0])+'">'+g.country[1]+'</span><span class="operator-total">'+g.records.length+'</span></div>'+operatorGroupsHtml(g.records)+'</section>').join("");
+  return Array.from(countries.values()).sort((a,b)=>a.country[0].localeCompare(b.country[0],"es",{sensitivity:"base"})).map(g=>{
+   const iso=countryIso[g.country[0]];
+   const flag=iso?'<img class="country-flag-img" src="https://flagcdn.com/w40/'+iso+'.png" alt="'+esc(g.country[0])+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.hidden=false">':'';
+   return '<section class="country-group"><div class="country-heading" title="País: '+esc(g.country[0])+'">'+flag+'<span class="country-flag-emoji" '+(iso?'hidden':"")+'>'+g.country[1]+'</span><span class="operator-total">'+g.records.length+'</span></div>'+operatorGroupsHtml(g.records)+'</section>';
+  }).join("");
  }
  return operatorGroupsHtml(records);
 }
@@ -607,6 +613,12 @@ async function init(){
  catch(error){showError(error);}
 }
 init();
+const backToTopButton=document.getElementById("backToTop");
+function updateBackToTop(){if(!backToTopButton)return;backToTopButton.classList.toggle("visible",window.innerWidth>760&&window.scrollY>500);}
+window.addEventListener("scroll",updateBackToTop,{passive:true});
+window.addEventListener("resize",updateBackToTop);
+if(backToTopButton)backToTopButton.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+updateBackToTop();
 </script>
 
 <script>
