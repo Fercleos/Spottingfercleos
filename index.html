@@ -116,7 +116,14 @@ body{
 .import-sheet{padding:8px 10px;background:#172634;border:1px solid #31495d;border-radius:8px;display:flex;justify-content:space-between;gap:8px;font-size:11px}
 .import-warning{color:#f2cc83!important}.import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.import-actions button{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700}
 @media(max-width:520px){.import-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.import-metric{padding:8px}.import-metric b{font-size:17px}.import-sheets{grid-template-columns:1fr}}
-.flights-panel{display:none;margin:18px 0;padding:18px;background:linear-gradient(145deg,#202f3c,#192631);border:1px solid #3b617b;border-radius:15px}.flights-panel.open{display:block}.flights-panel h3{margin:0 0 6px}.flights-panel p{color:var(--muted);font-size:12px}.flights-panel textarea{width:100%;min-height:110px;background:#111e2a;color:#fff;border:1px solid #43596a;border-radius:10px;padding:12px;font:13px/1.5 monospace}.flight-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.flight-actions button,.flight-link{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700;text-decoration:none}.flight-results{display:grid;gap:7px;margin-top:12px}.flight-result{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#111e2a;font-size:12px}.flight-result b{font-size:14px}.flight-result small{color:var(--muted)}.flights-panel{padding:15px}.flights-panel h3{margin-bottom:4px}.flights-panel>p{margin:4px 0 12px}.flight-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.flight-actions button,.flight-link{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;text-decoration:none}.flight-results{display:grid;gap:7px;margin-top:12px}.flight-result{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#111e2a}.airline-mark{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:3px 5px;border-radius:5px;background:#e8edf2;color:#18232d;font-size:9px;font-weight:900;letter-spacing:-.03em;text-align:center}.airline-mark.vueling{background:#ffdf00;color:#332800}.airline-mark.iberia{background:#e8e8e8;color:#c21e35}.airline-mark.ryanair{background:#073b76;color:#ffd900}.airline-mark.transavia{background:#00a85a;color:white}.flight-reg{font-size:14px;font-weight:800;color:#fff}.flight-model{font-size:11px;color:var(--muted);margin-top:2px}.flight-status{font-size:10px;font-weight:800;text-align:right;white-space:nowrap}.flight-status.have{color:#67d6a0}.flight-status.missing{color:#e7bd72}.flight-meta{font-size:10px;color:var(--muted);margin-top:2px}</style>
+.flights-panel{display:none;margin:18px 0;padding:18px;background:linear-gradient(145deg,#202f3c,#192631);border:1px solid #3b617b;border-radius:15px}.flights-panel.open{display:block}.flights-panel h3{margin:0 0 6px}.flights-panel p{color:var(--muted);font-size:12px}.flights-panel textarea{width:100%;min-height:110px;background:#111e2a;color:#fff;border:1px solid #43596a;border-radius:10px;padding:12px;font:13px/1.5 monospace}.flight-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.flight-actions button,.flight-link{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700;text-decoration:none}.flight-results{display:grid;gap:7px;margin-top:12px}.flight-result{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#111e2a;font-size:12px}.flight-result b{font-size:14px}.flight-result small{color:var(--muted)}.flights-panel{padding:15px}.flights-panel h3{margin-bottom:4px}.flights-panel>p{margin:4px 0 12px}.flight-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.flight-actions button,.flight-link{border:1px solid #329fe3;background:#16577f;color:white;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;text-decoration:none}.flight-results{display:grid;gap:7px;margin-top:12px}.flight-result{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#111e2a}.airline-mark{display:inline-flex;align-items:center;justify-content:center;min-height:25px;padding:3px 5px;border-radius:5px;background:#e8edf2;color:#18232d;font-size:9px;font-weight:900;letter-spacing:-.03em;text-align:center}.airline-mark.vueling{background:#ffdf00;color:#332800}.airline-mark.iberia{background:#e8e8e8;color:#c21e35}.airline-mark.ryanair{background:#073b76;color:#ffd900}.airline-mark.transavia{background:#00a85a;color:white}.flight-reg{font-size:14px;font-weight:800;color:#fff}.flight-model{font-size:11px;color:var(--muted);margin-top:2px}.flight-status{font-size:10px;font-weight:800;text-align:right;white-space:nowrap}.flight-status.have{color:#67d6a0}.flight-status.missing{color:#e7bd72}.flight-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.stats-polished{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 30px}
+.stats-polished .stat{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 12px;border:1px solid #3c596d;border-radius:18px;background:linear-gradient(150deg,#203342 0%,#172632 100%);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.stats-polished .stat span{font-size:12px;letter-spacing:.04em;color:#b9c9d6}
+.stats-polished .stat strong{font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.04em;margin:12px 0 8px;color:#f5fbff;font-variant-numeric:tabular-nums}
+.stats-polished .stat small{font-size:11px;color:#91a9bb}
+@media(max-width:760px){.stats-polished{gap:9px}.stats-polished .stat{min-height:140px;padding:14px 7px;border-radius:15px}.stats-polished .stat span{font-size:10px}.stats-polished .stat strong{font-size:27px;margin:11px 0 7px}.stats-polished .stat small{font-size:10px}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -131,10 +138,10 @@ body{
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
 <section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Consulta las llegadas y comprueba qué matrículas te faltan.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Ver llegadas de hoy</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Ver llegadas de hoy» para comparar las seis aeronaves de la captura de las 08:23 con tu colección.</p></div></section>
  <section class="hero"><div class="hero-tag"><span class="dot"></span> TU COLECCIÓN · VISTA PREVIA</div><h2>Todos tus aviones.<br>Una sola base de datos.</h2><p>Consulta aeronaves, organiza tus avistamientos y mantén tu historial fotográfico siempre a mano.</p></section>
- <section class="stats">
-  <div class="stat"><span>Aeronaves registradas</span><strong id="aircraftCount">—</strong><small>Fichas únicas importadas</small></div>
-  <div class="stat"><span>Capturas en año en curso</span><strong id="sightingCount">—</strong><small id="sightingCountNote">Avistamientos registrados en 2026</small></div>
-  <div class="stat"><span>Divisiones</span><strong>7</strong><small>Colección exclusivamente aeronáutica</small></div>
+ <section class="stats stats-polished">
+  <div class="stat"><span>Aeronaves fotografiadas</span><strong id="aircraftCount">—</strong><small>Fichas de tu colección</small></div>
+  <div class="stat"><span>Capturas este año</span><strong id="sightingCount">—</strong><small id="sightingCountNote">Avistamientos registrados</small></div>
+  <div class="stat"><span>Aerolíneas</span><strong id="airlineCount">—</strong><small>Compañías fotografiadas</small></div>
  </section>
  <div class="section-head" id="divisionHead"><div><h3>Mis divisiones</h3><p>Selecciona una categoría para consultar sus aeronaves registradas.</p></div><button class="all-link" id="clearCat">Ver todas ↗</button></div>
  <section class="categories" id="categories"></section>
@@ -148,6 +155,29 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
+const arrivals=[
+{flight:"FR352",time:"07:35",origin:"Palma de Mallorca",registration:"9H-IBJ",model:"A320",airline:"Ryanair",brand:"ryanair"},
+{flight:"FR2402",time:"07:45",origin:"Barcelona",registration:"",model:"B737",airline:"Ryanair",brand:"ryanair"},
+{flight:"V73831",time:"08:05",origin:"Asturias",registration:"",model:"",airline:"Volotea",brand:""},
+{flight:"UX5463",time:"08:10",origin:"Madrid",registration:"EC-LQX",model:"B737-800",airline:"Air Europa",brand:""},
+{flight:"VY1380",time:"08:10",origin:"Barcelona",registration:"EC-NYE",model:"A321neo",airline:"Vueling",brand:"vueling"},
+{flight:"IB5144",time:"08:10",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"VY3980",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"A320",airline:"Vueling",brand:"vueling"},
+{flight:"IB5750",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"VY1720",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"A320",airline:"Vueling",brand:"vueling"},
+{flight:"IB5551",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"TO4600",time:"08:30",origin:"París-Orly",registration:"",model:"A20N",airline:"Transavia",brand:"transavia"},
+{flight:"IB605",time:"08:35",origin:"Madrid",registration:"",model:"A20N",airline:"Iberia",brand:"iberia"},
+{flight:"FR8445",time:"08:40",origin:"Roma",registration:"",model:"B38M",airline:"Ryanair",brand:"ryanair"},
+{flight:"VY8290",time:"08:50",origin:"París-Orly",registration:"",model:"",airline:"Vueling",brand:"vueling"},
+{flight:"VY1396",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Vueling",brand:"vueling"},
+{flight:"IB5506",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
+{flight:"FR5662",time:"09:00",origin:"Turín",registration:"",model:"B737",airline:"Ryanair",brand:"ryanair"},
+{flight:"TP1102",time:"09:15",origin:"Lisboa",registration:"CS-TTX",model:"E195",airline:"TAP Air Portugal",brand:""},
+{flight:"HV6729",time:"09:20",origin:"Ámsterdam",registration:"PH-YHI",model:"A321neo",airline:"Transavia",brand:"transavia"},
+{flight:"V73725",time:"09:20",origin:"Madrid",registration:"",model:"",airline:"Volotea",brand:""}
+];
+
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
 const fighter='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 7h4l5 29 31 25v7L57 59l-4 23 12 9v4l-15-5-15 5v-4l12-9-4-23-31 9v-7l31-25z"/><path fill="currentColor" d="M47 13h6v12h-6z" opacity=".55"/></svg>';
 const gulfstream='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 7h4l5 28 27 17v6L56 49l-3 23 12 10v5l-15-5-15 5v-5l12-10-3-23-28 9v-6l28-17z"/><path fill="currentColor" d="M58 39 73 47v5l-15-5zM42 39 27 47v5l15-5z" opacity=".7"/></svg>';
@@ -198,8 +228,10 @@ function showError(error){
  setPreview('<b>No se ha podido leer Supabase.</b><p class="connection-note">'+esc(error?.message||error||"Error de conexión")+'</p><p class="connection-note">Comprueba que las tablas permiten lectura SELECT para el rol anon mediante sus políticas RLS. No se ha modificado ningún dato.</p>');
 }
 async function loadStats(){
- const aircraftResult=await db.from("aircraft").select("id",{count:"exact",head:true});
+ const aircraftResult=await db.from("aircraft").select("id,operator",{count:"exact"});
  if(aircraftResult.error)throw aircraftResult.error;
+ const airlineNames=new Set((aircraftResult.data||[]).map(a=>String(a.operator||"").trim().toLocaleUpperCase()).filter(Boolean));
+ document.getElementById("airlineCount").textContent=airlineNames.size.toLocaleString("es-ES");
  const year=new Date().getFullYear();
  const start=year+"-01-01";
  const end=(year+1)+"-01-01";
@@ -530,28 +562,7 @@ async function importExcelIntoDatabase(){
  }finally{if(confirmButton&&confirmButton.isConnected)confirmButton.disabled=false;}
 }
 document.getElementById("showFlights").addEventListener("click",function(){const p=document.getElementById("flightsPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"});});
-const arrivals=[
-{flight:"FR352",time:"07:35",origin:"Palma de Mallorca",registration:"9H-IBJ",model:"A320",airline:"Ryanair",brand:"ryanair"},
-{flight:"FR2402",time:"07:45",origin:"Barcelona",registration:"",model:"B737",airline:"Ryanair",brand:"ryanair"},
-{flight:"V73831",time:"08:05",origin:"Asturias",registration:"",model:"",airline:"Volotea",brand:""},
-{flight:"UX5463",time:"08:10",origin:"Madrid",registration:"EC-LQX",model:"B737-800",airline:"Air Europa",brand:""},
-{flight:"VY1380",time:"08:10",origin:"Barcelona",registration:"EC-NYE",model:"A321neo",airline:"Vueling",brand:"vueling"},
-{flight:"IB5144",time:"08:10",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"VY3980",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"A320",airline:"Vueling",brand:"vueling"},
-{flight:"IB5750",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"VY1720",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"A320",airline:"Vueling",brand:"vueling"},
-{flight:"IB5551",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"TO4600",time:"08:30",origin:"París-Orly",registration:"",model:"A20N",airline:"Transavia",brand:"transavia"},
-{flight:"IB605",time:"08:35",origin:"Madrid",registration:"",model:"A20N",airline:"Iberia",brand:"iberia"},
-{flight:"FR8445",time:"08:40",origin:"Roma",registration:"",model:"B38M",airline:"Ryanair",brand:"ryanair"},
-{flight:"VY8290",time:"08:50",origin:"París-Orly",registration:"",model:"",airline:"Vueling",brand:"vueling"},
-{flight:"VY1396",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Vueling",brand:"vueling"},
-{flight:"IB5506",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"FR5662",time:"09:00",origin:"Turín",registration:"",model:"B737",airline:"Ryanair",brand:"ryanair"},
-{flight:"TP1102",time:"09:15",origin:"Lisboa",registration:"CS-TTX",model:"E195",airline:"TAP Air Portugal",brand:""},
-{flight:"HV6729",time:"09:20",origin:"Ámsterdam",registration:"PH-YHI",model:"A321neo",airline:"Transavia",brand:"transavia"},
-{flight:"V73725",time:"09:20",origin:"Madrid",registration:"",model:"",airline:"Volotea",brand:""}
-];
+
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
  const output=document.getElementById("flightCompareResults"),button=this;
  button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección…</p>';
