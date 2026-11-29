@@ -217,7 +217,7 @@ body.auth-locked #authGate{display:grid}
 #signOutButton{border:1px solid #43596a;border-radius:20px;background:#202d39;color:#dce8f1;padding:7px 12px;font-size:11px;font-weight:700}
 @media(max-width:760px){#signOutButton{padding:7px 9px;font-size:10px}}
 
-.aircraft-photo-lookup{margin:8px 0 13px;padding:12px;border:1px solid #3b617b;border-radius:12px;background:linear-gradient(145deg,rgba(32,55,72,.72),rgba(17,29,41,.82))}.photo-lookup-heading{font-size:11px;font-weight:900;letter-spacing:.09em;color:#8bd8ff}.aircraft-photo-lookup p{margin:6px 0 10px;color:#d9e7f2;font-size:12px}.photo-source-actions{display:flex;gap:8px;flex-wrap:wrap}.photo-source-link{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid #3d85b3;border-radius:9px;color:#e8f7ff;background:#183c55;text-decoration:none;font-size:11px;font-weight:800}.primary-photo-link{background:linear-gradient(135deg,#168bd0,#12649b);border-color:#42baff}.aircraft-photo-lookup small{display:block;margin-top:9px;color:#a8b5c2;font-size:10px}.aircraft-sightings-heading{margin:10px 0 5px;color:#8bd8ff;font-size:10px;font-weight:900;letter-spacing:.1em}@media(max-width:760px){.aircraft-photo-lookup{padding:10px}.photo-source-link{font-size:10px}}
+.aircraft-info-section{margin:8px 0 14px;padding:10px 12px;border:1px solid #344d61;border-radius:11px;background:rgba(22,39,53,.58)}.aircraft-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.aircraft-spec-row{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid rgba(75,101,122,.35);min-width:0}.aircraft-spec-row span{font-size:10px;color:#91a9bc;text-transform:uppercase;letter-spacing:.06em}.aircraft-spec-row b{font-size:12px;color:#f2f7fb;overflow-wrap:anywhere}.aircraft-history-note{font-size:12px;line-height:1.6;color:#c5d2dd}.aircraft-history-note b{color:#fff}@media(max-width:600px){.aircraft-spec-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="auth-locked">
@@ -662,22 +662,51 @@ function formatSightingDate(value){
  if(parts.length!==3)return esc(value);
  return parts[2]+"/"+parts[1]+"/"+parts[0];
 }
-function aircraftPhotoLookupMarkup(registration){
- const reg=String(registration||"").toUpperCase().replace(/[^A-Z0-9-]/g,"");
- if(!reg)return "";
- const jetphotosUrl="https://www.jetphotos.com/registration/"+encodeURIComponent(reg);
- const flickrUrl="https://www.flickr.com/search/?text="+encodeURIComponent(reg+" Fercleos");
- let primary="JetPhotos",status="Prioridad: buscar primero tus fotos en JetPhotos",secondary="";
- if(reg==="HB-JIN"){
-  status="Foto propia indicada en JetPhotos · Airbus A320-214 · Edelweiss Air";
-  secondary='<a class="photo-source-link" href="'+flickrUrl+'" target="_blank" rel="noopener">Ver también en Flickr</a>';
- }else if(reg==="CS-TST"){
-  primary="Flickr";
-  status="No consta foto propia en JetPhotos · se ofrece Flickr como alternativa";
-  secondary='<a class="photo-source-link" href="'+jetphotosUrl+'" target="_blank" rel="noopener">Comprobar fotos de la matrícula en JetPhotos</a>';
+function aircraftValue(label,value){
+ const clean=value===null||value===undefined?"":String(value).trim();
+ if(!clean)return "";
+ return '<div class="aircraft-spec-row"><span>'+esc(label)+'</span><b>'+esc(clean)+'</b></div>';
+}
+function aircraftTechnicalMarkup(a){
+ const fields=[
+  aircraftValue("Matrícula",a.registration),
+  aircraftValue("Fabricante / modelo",a.model),
+  aircraftValue("Número de serie / MSN",a.serial),
+  aircraftValue("Operador actual",a.operator),
+  aircraftValue("Categoría",a.category),
+  aircraftValue("Estado",a.status)
+ ].filter(Boolean).join("");
+ const history='<section class="aircraft-info-section"><div class="aircraft-sightings-heading">HISTORIAL DEL AVIÓN</div><div class="aircraft-history-note">'+(a.operator?"Operador registrado en tu base de datos: <b>"+esc(a.operator)+"</b>.":"No hay un operador registrado en la ficha.")+'<br>Los operadores anteriores y sus periodos todavía no constan en la base de datos.</div></section>';
+ return '<section class="aircraft-info-section"><div class="aircraft-sightings-heading">FICHA TÉCNICA</div><div class="aircraft-spec-grid">'+(fields||'<div class="sighting-empty">No hay datos técnicos registrados.</div>')+'</div></section>'+history;
+}
+async function toggleAircraftDetails(button){
+ const panel=button.nextElementSibling;
+ const isOpen=button.getAttribute("aria-expanded")==="true";
+ if(isOpen){button.setAttribute("aria-expanded","false");panel.hidden=true;return;}
+ button.setAttribute("aria-expanded","true");
+ panel.hidden=false;
+ if(panel.dataset.loaded==="true")return;
+ panel.innerHTML='<div class="sighting-loading">Consultando ficha técnica y avistamientos…</div>';
+ const aircraftResult=await db.from("aircraft").select("*").eq("id",button.dataset.aircraftId).maybeSingle();
+ if(aircraftResult.error||!aircraftResult.data){
+  panel.innerHTML='<div class="sighting-empty">No se ha podido cargar la ficha técnica: '+esc(aircraftResult.error?.message||"Aeronave no encontrada")+'</div>';
+  panel.dataset.loaded="true";
+  return;
  }
- const primaryUrl=primary==="JetPhotos"?jetphotosUrl:flickrUrl;
- return '<section class="aircraft-photo-lookup"><div class="photo-lookup-heading">📷 FOTOGRAFÍAS · '+esc(reg)+'</div><p>'+esc(status)+'</p><div class="photo-source-actions"><a class="photo-source-link primary-photo-link" href="'+primaryUrl+'" target="_blank" rel="noopener">Abrir '+primary+' ↗</a>'+secondary+'</div><small>La aplicación abre la búsqueda de la matrícula; todavía no incrusta automáticamente el archivo de imagen.</small></section>';
+ const a=aircraftResult.data;
+ const technicalMarkup=aircraftTechnicalMarkup(a);
+ const result=await db.from("sightings").select("observed_on,airport_icao,notes").eq("aircraft_id",button.dataset.aircraftId).order("observed_on",{ascending:false});
+ if(result.error){
+  panel.innerHTML=technicalMarkup+'<div class="aircraft-sightings-heading">TUS AVISTAMIENTOS</div><div class="sighting-empty">No se han podido cargar los avistamientos: '+esc(result.error.message)+'</div>';
+  panel.dataset.loaded="true";
+  return;
+ }
+ const sightings=result.data||[];
+ const sightingsMarkup=!sightings.length?'<div class="sighting-empty">Todavía no hay avistamientos registrados.</div>':sightings.map(function(sighting){
+  return '<div class="aircraft-sighting"><span class="sighting-date">'+formatSightingDate(sighting.observed_on)+'</span><span class="sighting-airport">'+esc(sighting.airport_icao||"Aeropuerto no indicado")+(sighting.notes?' · '+esc(sighting.notes):'')+'</span></div>';
+ }).join("");
+ panel.innerHTML=technicalMarkup+'<div class="aircraft-sightings-heading">TUS AVISTAMIENTOS · '+sightings.length+'</div>'+sightingsMarkup;
+ panel.dataset.loaded="true";
 }
 async function toggleAircraftDetails(button){
  const panel=button.nextElementSibling;
