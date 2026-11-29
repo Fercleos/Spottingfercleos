@@ -708,28 +708,7 @@ async function toggleAircraftDetails(button){
  panel.innerHTML=technicalMarkup+'<div class="aircraft-sightings-heading">TUS AVISTAMIENTOS · '+sightings.length+'</div>'+sightingsMarkup;
  panel.dataset.loaded="true";
 }
-async function toggleAircraftDetails(button){
- const panel=button.nextElementSibling;
- const isOpen=button.getAttribute("aria-expanded")==="true";
- if(isOpen){button.setAttribute("aria-expanded","false");panel.hidden=true;return;}
- button.setAttribute("aria-expanded","true");
- panel.hidden=false;
- if(panel.dataset.loaded==="true")return;
- panel.innerHTML='<div class="sighting-loading">Consultando avistamientos…</div>';
- const result=await db.from("sightings").select("observed_on,airport_icao").eq("aircraft_id",button.dataset.aircraftId).order("observed_on",{ascending:false});
- const photoMarkup=aircraftPhotoLookupMarkup(button.querySelector(".aircraft-registration")?.textContent||"");
- if(result.error){
-  panel.innerHTML=photoMarkup+'<div class="sighting-empty">No se han podido cargar los avistamientos: '+esc(result.error.message)+'</div>';
-  panel.dataset.loaded="true";
-  return;
- }
- const sightings=result.data||[];
- const sightingsMarkup=!sightings.length?'<div class="sighting-empty">Todavía no hay avistamientos registrados.</div>':sightings.map(function(sighting){
-  return '<div class="aircraft-sighting"><span class="sighting-date">'+formatSightingDate(sighting.observed_on)+'</span><span class="sighting-airport">'+esc(sighting.airport_icao||"Aeropuerto no indicado")+'</span></div>';
- }).join("");
- panel.innerHTML=photoMarkup+'<div class="aircraft-sightings-heading">AVISTAMIENTOS</div>'+sightingsMarkup;
- panel.dataset.loaded="true";
-}
+
 async function loadAircraft(reset){
  if(reset){currentOffset=0;totalRows=0;}
  setPreview('<b>'+(selected?esc(selected):"Todas las aeronaves")+'</b><p class="connection-note">Consultando y organizando tu colección…</p>');
