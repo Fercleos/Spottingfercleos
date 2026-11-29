@@ -243,7 +243,7 @@ body.auth-locked #authGate{display:grid}
  <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1><button type="button" id="signOutButton" hidden>Cerrar sesión</button></header>
  
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
-<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Seguimiento automático de aeronaves que están llegando a Sevilla. Se actualiza cada 15 minutos mientras la aplicación está abierta.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Ver llegadas de hoy</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Ver llegadas de hoy» para comparar las 21 llegadas de la prueba con tu colección.</p></div></section>
+<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>Vuelos de Sevilla · Hoy</h3><p>Listado de llegadas que me has enviado en capturas. Las matrículas repetidas se agrupan para no contar el mismo avión varias veces.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">Comparar llegadas con mi colección</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Comparar llegadas con mi colección» para separar las aeronaves que ya tienes de las que te faltan, agrupando matrículas repetidas.</p></div></section>
  <section class="photo-hero" aria-label="Banner de Spottingfercleos con el Antonov UR-UZP"></section>
  <section class="metar-panel" id="metarPanel" aria-label="Meteorología del aeropuerto de Sevilla" aria-live="polite"><div class="metar-head"><div><span class="metar-kicker">SEVILLA · LEZL / SVQ</span><strong>METEOROLOGÍA AERONÁUTICA</strong></div><span class="metar-live" id="metarUpdated">Consultando METAR…</span></div><div class="metar-main"><div class="metar-runway" id="metarRunway"><small>PISTA PROBABLE EN USO</small><strong>—</strong><span>Esperando observación</span></div><div class="metar-wind"><span>VIENTO</span><strong id="metarWind">—</strong><small id="metarWindDetail">Dirección y velocidad</small></div><div class="metar-metrics"><div><small>TEMP.</small><b id="metarTemp">—</b></div><div><small>QNH</small><b id="metarQnh">—</b></div><div><small>VISIBILIDAD</small><b id="metarVis">—</b></div></div></div><div class="metar-raw" id="metarRaw">Cargando último informe METAR de LEZL…</div><div class="metar-foot">Pista estimada por componente de viento · La pista real la determina ATC</div></section>
  <section class="stats stats-polished">
@@ -265,29 +265,119 @@ body.auth-locked #authGate{display:grid}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const arrivals=[
-{flight:"FR352",time:"07:35",origin:"Palma de Mallorca",registration:"9H-IBJ",model:"A320",airline:"Ryanair",brand:"ryanair"},
-{flight:"FR2402",time:"07:45",origin:"Barcelona",registration:"EI-DYD",model:"B737-800",airline:"Ryanair",brand:"ryanair"},
-{flight:"V73831",time:"08:05",origin:"Asturias",registration:"EC-NTU",model:"A320",airline:"Volotea",brand:""},
-{flight:"UX5463",time:"08:10",origin:"Madrid",registration:"EC-LQX",model:"B737-800",airline:"Air Europa",brand:""},
-{flight:"VY1380",time:"08:10",origin:"Barcelona",registration:"EC-NYE",model:"A321neo",airline:"Vueling",brand:"vueling"},
-{flight:"IB5144",time:"08:10",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"VY3980",time:"08:20",origin:"Palma de Mallorca",registration:"EC-OFX",model:"A320",airline:"Vueling",brand:"vueling"},
-{flight:"IB5750",time:"08:20",origin:"Palma de Mallorca",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"VY1720",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"A320",airline:"Vueling",brand:"vueling"},
-{flight:"IB5551",time:"08:25",origin:"Santiago de Compostela",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"TO4600",time:"08:30",origin:"París-Orly",registration:"",model:"A20N",airline:"Transavia",brand:"transavia"},
-{flight:"IB605",time:"08:35",origin:"Madrid",registration:"",model:"A320/A20N",airline:"Iberia",brand:"iberia"},
-{flight:"FR8445",time:"08:40",origin:"Roma",registration:"",model:"B38M",airline:"Ryanair",brand:"ryanair"},
-{flight:"VY8290",time:"08:50",origin:"París-Orly",registration:"",model:"",airline:"Vueling",brand:"vueling"},
-{flight:"VY1396",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Vueling",brand:"vueling"},
-{flight:"IB5506",time:"08:55",origin:"Barcelona",registration:"",model:"",airline:"Iberia",brand:"iberia"},
-{flight:"FR5662",time:"09:00",origin:"Turín",registration:"",model:"B737-800",airline:"Ryanair",brand:"ryanair"},
-{flight:"TP1102",time:"09:15",origin:"Lisboa",registration:"CS-TTX",model:"E195",airline:"TAP Air Portugal",brand:""},
-{flight:"HV6729",time:"09:20",origin:"Ámsterdam",registration:"PH-YHI",model:"A321neo",airline:"Transavia",brand:"transavia"},
-{flight:"V73725",time:"09:20",origin:"Madrid",registration:"EC-MVH",model:"A320",airline:"Volotea",brand:""},
-{flight:"UX5051",time:"09:35",origin:"Madrid",registration:"EC-MXM",model:"B737-800",airline:"Air Europa",brand:""}
+{flight:"ABF3",registration:"OHRBX",model:"C56X",origin:"Helsinki EFHK"},
+{flight:"AEA29LN",registration:"ECMQP",model:"B738",origin:"Madrid LEMD"},
+{flight:"AEA5051",registration:"ECMQP",model:"B738",origin:"Madrid LEMD"},
+{flight:"AEA5463",registration:"ECMJU",model:"B738",origin:"Madrid LEMD"},
+{flight:"AEA5465",registration:"ECOPX",model:"B38M",origin:"Madrid LEMD"},
+{flight:"AEA5467",registration:"ECLZD",model:"A320",origin:"Madrid LEMD"},
+{flight:"ANE73WK",registration:"9HNCC",model:"AT76",origin:"Almería LEAM"},
+{flight:"ANE82DH",registration:"9HNFR",model:"AT76",origin:"Melilla GEML"},
+{flight:"DLH74C",registration:"DAIEL",model:"A21N",origin:"Frankfurt-am-Main"},
+{flight:"EDW220M",registration:"HBJJL",model:"A320",origin:"Zurich LSZH"},
+{flight:"EFW22D",registration:"GMEDK",model:"A320",origin:"London EGKK"},
+{flight:"EIN756",registration:"EIDEI",model:"A320",origin:"Dublin EIDW"},
+{flight:"EJU47PK",registration:"HBJYD",model:"A320",origin:"Bale Mulhouse"},
+{flight:"EJU51VE",registration:"OELSW",model:"A20N",origin:"Amsterdam EHAM"},
+{flight:"EJU65JB",registration:"HBJXF",model:"A320",origin:"Geneva LSGG"},
+{flight:"EJU72NC",registration:"OELKM",model:"A319",origin:"Lyon LFLL"},
+{flight:"EJU92VD",registration:"OEIVC",model:"A320",origin:"Milan LIMC"},
+{flight:"EZY12LE",registration:"GEZTT",model:"A320",origin:"London EGKK"},
+{flight:"HAT2900",registration:"9HTIA",model:"B734",origin:"Zaragoza LEZG"},
+{flight:"HOP99XC",registration:"FHBLH",model:"E190",origin:"Paris LFPG"},
+{flight:"IBB5752",registration:"ECNHA",model:"E295",origin:"Gran Canaria"},
+{flight:"IBB62SZ",registration:"ECOHE",model:"E295",origin:"Tenerife Island"},
+{flight:"IBE06KK",registration:"ECMXY",model:"A20N",origin:"Madrid LEMD"},
+{flight:"IBE06WV",registration:"ECIZR",model:"A320",origin:"Madrid LEMD"},
+{flight:"LHX99F",registration:"DAIIA",model:"A20N",origin:"Munich EDDM"},
+{flight:"NMA8027",registration:"SUNML",model:"A320",origin:"Luxor HELX"},
+{flight:"PAV541H",registration:"DIJLJ",model:"C525",origin:"Madrid LEMD"},
+{flight:"PAV631",registration:"DIMFE",model:"C25A",origin:"Alicante LEAL"},
+{flight:"PGT21BW",registration:"TCRDJ",model:"A21N",origin:"Istanbul LTFJ"},
+{flight:"RAM924",registration:"CNRGP",model:"E190",origin:"Casablanca GMMN"},
+{flight:"RYR14QT",registration:"EIIGF",model:"B38M",origin:"Warsaw EPWA"},
+{flight:"RYR230E",registration:"EIILL",model:"B38M",origin:"Cologne EDDK"},
+{flight:"RYR2427",registration:"9HQFB",model:"B738",origin:"Trieste LIPQ"},
+{flight:"RYR35KQ",registration:"EIiki",model:"B38M",origin:"Baden-Baden EDSB"},
+{flight:"RYR369L",registration:"9HVUV",model:"B38M",origin:"Palma de Mallorca"},
+{flight:"RYR4009",registration:"9HQFJ",model:"B738",origin:"Marrakech GMMX"},
+{flight:"RYR4ET",registration:"EIHGZ",model:"B38M",origin:"Nuremberg EDDN"},
+{flight:"RYR4ZE",registration:"EIHGM",model:"B38M",origin:"Barcelona LEBL"},
+{flight:"RYR52RF",registration:"EIHGV",model:"B38M",origin:"Porto LPPR"},
+{flight:"RYR5395",registration:"9HVUV",model:"B38M",origin:"Fuerteventura Island"},
+{flight:"RYR591Y",registration:"EIDYA",model:"B738",origin:"Valencia LEVC"},
+{flight:"RYR5GM",registration:"9HQEQ",model:"B738",origin:"Bologna LIPE"},
+{flight:"RYR5MP",registration:"EIIGF",model:"B38M",origin:"Barcelona LEBL"},
+{flight:"RYR66VQ",registration:"EIEVH",model:"B738",origin:"Manchester EGCC"},
+{flight:"RYR6XQ",registration:"EIDCP",model:"B738",origin:"London EGSS"},
+{flight:"RYR71DW",registration:"9HQBI",model:"B738",origin:"Brussels EBCI"},
+{flight:"RYR798X",registration:"EIIHJ",model:"B38M",origin:"Birmingham EGBB"},
+{flight:"RYR7LH",registration:"EIEBZ",model:"B738",origin:"Rabat GMME"},
+{flight:"RYR81MK",registration:"EIEXE",model:"B738",origin:"Bergamo LIME"},
+{flight:"RYR847D",registration:"EIIGF",model:"B38M",origin:"Valencia LEVC"},
+{flight:"RYR8686",registration:"9HVUO",model:"B38M",origin:"Bergamo LIME"},
+{flight:"RYR86HN",registration:"EIDCN",model:"B738",origin:"Ibiza LEIB"},
+{flight:"RYR88NN",registration:"EIDCN",model:"B738",origin:"Milan LIMC"},
+{flight:"RYR88SQ",registration:"EIIHZ",model:"B38M",origin:"Rome LIRF"},
+{flight:"RYR8GY",registration:"EIDYA",model:"B738",origin:"London EGSS"},
+{flight:"RYR8LG",registration:"9HQER",model:"B738",origin:"Palma de Mallorca"},
+{flight:"RYR8PR",registration:"9HVUR",model:"B38M",origin:"Porto LPPR"},
+{flight:"RYR92RP",registration:"EIIJT",model:"B38M",origin:"Rome LIRF"},
+{flight:"RYR9775",registration:"SPRSP",model:"B738",origin:"Wroclaw EPWR"},
+{flight:"RYR97NK",registration:"EIIHX",model:"B38M",origin:"Alicante LEAL"},
+{flight:"TAP1104",registration:"CSTAX",model:"E195",origin:"Lisbon LPPT"},
+{flight:"TAP2TV",registration:"CSTPW",model:"E190",origin:"Lisbon LPPT"},
+{flight:"TFL943F",registration:"OOJAX",model:"B738",origin:"Brussels EBBR"},
+{flight:"THY6TU",registration:"TCJYE",model:"B739",origin:"Istanbul LTFM"},
+{flight:"TRA49R",registration:"PHHSM",model:"B738",origin:"Rotterdam EHRD"},
+{flight:"TRA67A",registration:"PHHXC",model:"B738",origin:"Amsterdam EHAM"},
+{flight:"TRA69E",registration:"PHHXJ",model:"B738",origin:"Eindhoven EHEH"},
+{flight:"TRA72X",registration:"PHYHB",model:"A21N",origin:"Amsterdam EHAM"},
+{flight:"TRA79M",registration:"PHHXA",model:"B738",origin:"Brussels EBBR"},
+{flight:"TVF16WW",registration:"FGZHL",model:"B738",origin:"Paris LFPO"},
+{flight:"TVF22DW",registration:"FHTVF",model:"B738",origin:"FRA LFRB"},
+{flight:"TVF23LD",registration:"FHXSH",model:"A20N",origin:"Paris LFPO"},
+{flight:"TVF31PQ",registration:"FHTVF",model:"B738",origin:"Nantes LFRS"},
+{flight:"TVF40EH",registration:"FHUYC",model:"B738",origin:"Paris LFPO"},
+{flight:"TVF58CS",registration:"FHUYX",model:"B738",origin:"Lyon LFLL"},
+{flight:"TVF67CD",registration:"FHUYE",model:"B738",origin:"Bordeaux Merignac"},
+{flight:"UN1137",registration:"DCUNI",model:"LJ45",origin:"Dusseldorf EDDL"},
+{flight:"VLG1706",registration:"ECKLB",model:"A320",origin:"Bilbao LEBB"},
+{flight:"VLG1NH",registration:"ECNUO",model:"A320",origin:"Santiago de Compostela"},
+{flight:"VLG26CC",registration:"ECODJ",model:"A320",origin:"London EGLL"},
+{flight:"VLG29FQ",registration:"ECJYX",model:"A320",origin:"Paris LFPO"},
+{flight:"VLG2MX",registration:"ECOQC",model:"A320",origin:"Barcelona LEBL"},
+{flight:"VLG30UT",registration:"ECMBY",model:"A320",origin:"Paris LFPO"},
+{flight:"VLG3186",registration:"ECJYX",model:"A320",origin:"Gran Canaria Island"},
+{flight:"VLG3209",registration:"ECKLB",model:"A320",origin:"Tenerife Island"},
+{flight:"VLG3BL",registration:"ECMFL",model:"A320",origin:"Palma de Mallorca"},
+{flight:"VLG3JF",registration:"ECMJB",model:"A320",origin:"Valencia LEVC"},
+{flight:"VLG54WQ",registration:"ECMDZ",model:"A320",origin:"Barcelona LEBL"},
+{flight:"VLG5GF",registration:"ECKDX",model:"A320",origin:"Bilbao LEBB"},
+{flight:"VLG5TZ",registration:"ECJZI",model:"A320",origin:"Barcelona LEBL"},
+{flight:"VLG6NP",registration:"ECODJ",model:"A320",origin:"Tenerife Island"},
+{flight:"VLG76DQ",registration:"ECMEE",model:"A320",origin:"Barcelona LEBL"},
+{flight:"VLG78SP",registration:"ECOQC",model:"A320",origin:"Palma de Mallorca"},
+{flight:"VLG7BZ",registration:"ECOQC",model:"A320",origin:"Gran Canaria Island"},
+{flight:"VLG7UM",registration:"ECOJG",model:"A320",origin:"Barcelona LEBL"},
+{flight:"VLG81WX",registration:"ECMPV",model:"A321",origin:"Tenerife Island"},
+{flight:"VLG8BQ",registration:"ECNYC",model:"A21N",origin:"Barcelona LEBL"},
+{flight:"VLG95JM",registration:"ECMDZ",model:"A320",origin:"London EGKK"},
+{flight:"VOE3725",registration:"ECMVH",model:"A320",origin:"Madrid LEMD"},
+{flight:"VOE52YG",registration:"ECMVH",model:"A320",origin:"Madrid LEMD"},
+{flight:"VOE7CM",registration:"ECNOR",model:"A320",origin:"Bilbao LEBB"},
+{flight:"VOE7VH",registration:"ECNDG",model:"A319",origin:"San Sebastian LESO"},
+{flight:"VOE7ZG",registration:"ECMBK",model:"A320",origin:"Asturias LEAS"},
+{flight:"VOE8UY",registration:"ECNOR",model:"A320",origin:"Santander LEXJ"},
+{flight:"VOE98DZ",registration:"ECMBK",model:"A320",origin:"Madrid LEMD"},
+{flight:"WMT2QF",registration:"9HXLI",model:"A21N",origin:"Rome LIRF"},
+{flight:"WMT3LF",registration:"9HWAK",model:"A21N",origin:"Milan LIMC"},
+{flight:"WMT7543",registration:"9HWMT",model:"A21N",origin:"Madrid LEMD"},
+{flight:"WMT7545",registration:"9HWMT",model:"A21N",origin:"Madrid LEMD"},
+{flight:"WMT964",registration:"9HXLI",model:"A21N",origin:"Rome LIRF"},
+{flight:"WUK26PR",registration:"GWUKO",model:"A21N",origin:"London EGGW"},
+{flight:"WZZ26PG",registration:"9HWAD",model:"A21N",origin:"Warsaw EPWA"}
 ];
-
 
 
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
@@ -811,21 +901,34 @@ document.getElementById("showFlights").addEventListener("click",function(){const
 
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
  const output=document.getElementById("flightCompareResults"),button=this;
- button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección…</p>';
+ button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección y agrupando matrículas repetidas…</p>';
  try{
-  const rows=await readAllTable("aircraft","registration,model,category");
+  const rows=await readAllTable("aircraft","registration,model,category,operator");
   const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const map=new Map(rows.map(a=>[normalizeRegistration(a.registration),a]).filter(entry=>entry[0]));
-  const known=arrivals.filter(x=>x.registration).length;
-  const matched=arrivals.filter(x=>x.registration&&map.has(normalizeRegistration(x.registration))).length;
-  output.innerHTML='<div class="results-head"><b>'+arrivals.length+' llegadas · matrículas verificadas</b><span>28 nov 2026</span></div><div class="flight-results">'+arrivals.map(x=>{
-   const a=x.registration?map.get(normalizeRegistration(x.registration)):null,have=!!a;
-   const status=x.registration?(have?"LO TIENES":"TE FALTA"):"MATRÍCULA PENDIENTE";
-   const detail=x.origin+(x.registration?" · "+x.registration:"")+(a?" · "+(a.model||a.category||"En colección"):"")+(x.registration&&!a?" · No figura en tu colección":"");
-   return '<div class="flight-result"><span class="airline-mark '+x.brand+'">'+esc(x.airline)+'</span><span><span class="flight-reg">'+(x.registration||x.flight)+'</span><div class="flight-model">'+(x.model||"Modelo pendiente")+' · '+x.flight+' · '+x.time+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+(x.registration?(have?"have":"missing"):"")+'">'+status+'</span></div>';
-  }).join("")+'</div><p class="connection-note">Base de datos consultada: '+rows.length+' aeronaves. Matrículas verificadas: '+known+'; coincidencias en tu colección: '+matched+'. Los vuelos sin matrícula publicada se mantienen pendientes.</p>';
+  const map=new Map();
+  rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
+  const grouped=new Map();
+  arrivals.forEach(x=>{
+   const key=normalizeRegistration(x.registration);
+   if(!key)return;
+   if(!grouped.has(key))grouped.set(key,{registration:x.registration,model:x.model,flights:[]});
+   const group=grouped.get(key);
+   if(!group.flights.some(f=>f.flight===x.flight))group.flights.push(x);
+  });
+  const aircraft=[...grouped.values()].map(g=>({...g,known:map.get(normalizeRegistration(g.registration))||null}));
+  const have=aircraft.filter(x=>x.known),missing=aircraft.filter(x=>!x.known);
+  const renderGroup=(list,status)=>list.map(g=>{
+   const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)).join(" / ");
+   const model=g.known?.model||g.model||g.known?.category||"Modelo pendiente";
+   return '<div class="flight-result"><span class="airline-mark">'+g.flights.length+'×</span><span><span class="flight-reg">'+esc(g.registration)+'</span><div class="flight-model">'+esc(model)+(g.known?.operator?' · '+esc(g.known.operator):'')+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+(status==="have"?"LO TIENES":"TE FALTA")+'</span></div>';
+  }).join("");
+  const uniqueCount=aircraft.length, repeated=arrivals.length-uniqueCount;
+  output.innerHTML='<div class="results-head"><b>'+uniqueCount+' aeronaves distintas</b><span>'+arrivals.length+' vuelos · '+repeated+' repeticiones agrupadas</span></div>'+
+   '<h4 style="color:#67d6a0;margin:16px 0 8px">✓ YA ESTÁN EN TU COLECCIÓN · '+have.length+'</h4><div class="flight-results">'+(have.length?renderGroup(have,"have"):'<p class="connection-note">Ninguna coincidencia.</p>')+'</div>'+
+   '<h4 style="color:#e7bd72;margin:20px 0 8px">＋ TE FALTAN · '+missing.length+'</h4><div class="flight-results">'+(missing.length?renderGroup(missing,"missing"):'<p class="connection-note">¡Las tienes todas!</p>')+'</div>'+
+   '<p class="connection-note">Comparación realizada contra '+rows.length+' fichas de tu base de datos. Cada matrícula aparece una sola vez; si opera varios vuelos, se muestran juntos sus números y procedencias. No se ha añadido ni modificado ningún avistamiento.</p>';
  }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar tu colección: '+esc(e.message||e)+'</p>';}
- finally{button.disabled=false;button.textContent="Ver llegadas de hoy";}
+ finally{button.disabled=false;button.textContent="Comparar llegadas con mi colección";}
 });
 document.getElementById("importExcel").addEventListener("click",function(){document.getElementById("importExcelFile").click();});
 document.getElementById("importExcelFile").addEventListener("change",function(event){handleExcelSelection(event.target.files&&event.target.files[0]);});
