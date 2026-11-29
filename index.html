@@ -218,7 +218,37 @@ body.auth-locked #authGate{display:grid}
 @media(max-width:760px){#signOutButton{padding:7px 9px;font-size:10px}}
 
 .aircraft-info-section{margin:8px 0 14px;padding:10px 12px;border:1px solid #344d61;border-radius:11px;background:rgba(22,39,53,.58)}.aircraft-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.aircraft-spec-row{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid rgba(75,101,122,.35);min-width:0}.aircraft-spec-row span{font-size:10px;color:#91a9bc;text-transform:uppercase;letter-spacing:.06em}.aircraft-spec-row b{font-size:12px;color:#f2f7fb;overflow-wrap:anywhere}.aircraft-history-note{font-size:12px;line-height:1.6;color:#c5d2dd}.aircraft-history-note b{color:#fff}@media(max-width:600px){.aircraft-spec-grid{grid-template-columns:1fr}}
-.maker-logo{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:7px;padding:3px;vertical-align:middle;margin-right:9px}.model-maker-group h3{display:flex;align-items:center;gap:4px}.model-rank-bar{height:112px;grid-template-columns:180px minmax(0,1fr)}.model-rank-visual{padding:5px;background:#102131}.model-rank-visual img{object-fit:cover}.model-rank-visual .model-rank-silhouette{max-width:95px;max-height:70px}.model-family-details{margin:7px 2px 0;color:#a9bdcc;font-size:11px}.model-family-details summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;color:#80c9f1;font-weight:700;padding:4px 0;user-select:none}.model-family-details summary::-webkit-details-marker{display:none}.model-family-details summary:after{content:"▾";font-size:12px;transition:transform .18s ease}.model-family-details[open] summary:after{transform:rotate(180deg)}.model-family-variants{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.model-variant-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #35536a;border-radius:7px;background:#102333;color:#d9e9f4;font-size:10px;line-height:1.35}.model-variant-chip small{color:#8eabba;font-size:9px}</style>
+.maker-logo{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:7px;padding:3px;vertical-align:middle;margin-right:9px}.model-maker-group h3{display:flex;align-items:center;gap:4px}.model-rank-bar{height:112px;grid-template-columns:180px minmax(0,1fr)}.model-rank-visual{padding:5px;background:#102131}.model-rank-visual img{object-fit:cover}.model-rank-visual .model-rank-silhouette{max-width:95px;max-height:70px}.model-family-details{margin:7px 2px 0;color:#a9bdcc;font-size:11px}.model-family-details summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;color:#80c9f1;font-weight:700;padding:4px 0;user-select:none}.model-family-details summary::-webkit-details-marker{display:none}.model-family-details summary:after{content:"▾";font-size:12px;transition:transform .18s ease}.model-family-details[open] summary:after{transform:rotate(180deg)}.model-family-variants{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.model-variant-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #35536a;border-radius:7px;background:#102333;color:#d9e9f4;font-size:10px;line-height:1.35}.model-variant-chip small{color:#8eabba;font-size:9px}
+/* Tarjetas de familias de aeronaves: versión compacta para móvil y escritorio */
+.model-organizer-list{gap:6px}
+.model-rank{padding:6px 9px;border-radius:11px}
+.model-rank-top{margin-bottom:4px;gap:8px}
+.model-rank-bar{height:56px;grid-template-columns:90px minmax(0,1fr);border-radius:8px}
+.model-rank-visual{padding:3px 6px}
+.model-rank-visual img{object-fit:cover;object-position:center}
+.model-family-details{margin:3px 2px 0;font-size:10px}
+.model-family-details summary{padding:2px 0}
+.model-family-variants{gap:4px;margin-top:4px}
+.model-variant-chip{padding:3px 6px;font-size:9px}
+@media(max-width:760px){
+ .model-organizer{gap:9px}
+ .model-organizer-list{gap:5px}
+ .model-rank{padding:5px 7px;border-radius:9px}
+ .model-rank-top{margin-bottom:3px;gap:6px}
+ .model-rank-name{font-size:12px;line-height:1.2}
+ .model-rank-count{font-size:12px}
+ .model-rank-count small{font-size:9px}
+ .model-rank-bar{height:42px;grid-template-columns:72px minmax(0,1fr);border-radius:7px}
+ .model-rank-visual{padding:2px 4px}
+ .model-family-details{margin:2px 1px 0;font-size:9px}
+ .model-family-details summary{padding:1px 0;font-size:10px}
+ .model-family-variants{gap:3px;margin-top:3px}
+ .model-variant-chip{padding:2px 5px;font-size:8px}
+}
+@media(min-width:761px){
+ .model-rank{display:grid;grid-template-columns:minmax(0,1fr);max-width:100%}
+}
+</style>
 </head>
 <body class="auth-locked">
 <section id="authGate" aria-label="Acceso privado">
