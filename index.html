@@ -235,7 +235,7 @@ body.auth-locked #authGate{display:grid}
 <div class="shell">
 <aside class="side">
  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 21 5l-7.5 16-2.2-6.8L3 14.5Z"/><path d="m11.3 14.2 4.8-4.1"/></svg></div><div><strong>SPOTTINGFERCLEOS</strong><small>AIRCRAFT DATABASE</small></div></div>
- <div><div class="nav-label">PRINCIPAL</div><nav class="nav"><button class="active" data-page="Inicio"><span class="ico">⌂</span>Inicio</button><button data-page="Aeronaves"><span class="ico">✈</span>Aeronaves</button><button data-page="Aeropuertos"><span class="ico">◎</span>Aeropuertos</button><button data-page="Estadísticas"><span class="ico">▥</span>Estadísticas</button></nav></div>
+ <div><div class="nav-label">PRINCIPAL</div><nav class="nav"><button class="active" data-page="Inicio"><span class="ico">⌂</span>Inicio</button><button data-page="Aeronaves"><span class="ico">✈</span>Aeronaves</button><button data-page="Aeropuertos"><span class="ico">◎</span>Aeropuertos</button><button data-page="Vuelos SVQ"><span class="ico">✈</span>Vuelos SVQ</button></nav></div>
  <div><div class="nav-label">MI COLECCIÓN</div><nav class="nav" id="sideCats"></nav></div>
  <div class="side-foot"><b>ARCHIVO PERSONAL</b>Más de siete años registrando la pasión por la aviación.<button id="backToTop" class="back-to-top side-menu-button" type="button" aria-label="Volver al menú principal"><span aria-hidden="true">↑</span> Volver al menú principal</button></div>
 </aside>
@@ -260,7 +260,7 @@ body.auth-locked #authGate{display:grid}
  <div class="footer"><span>SPOTTINGFERCLEOS · AIRCRAFT DATABASE</span><span>VERSIÓN 0.1 · DISEÑO PRELIMINAR</span></div>
 </main>
 </div>
-<nav class="mobilebar"><button class="active" data-page="Inicio"><span>⌂</span>Inicio</button><button data-page="Aeronaves"><span>✈</span>Aeronaves</button><button data-page="Aeropuertos"><span>◎</span>Aeropuertos</button><button data-page="Estadísticas"><span>▥</span>Estadísticas</button></nav>
+<nav class="mobilebar"><button class="active" data-page="Inicio"><span>⌂</span>Inicio</button><button data-page="Aeronaves"><span>✈</span>Aeronaves</button><button data-page="Aeropuertos"><span>◎</span>Aeropuertos</button><button data-page="Vuelos SVQ"><span>✈</span>Vuelos SVQ</button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -733,7 +733,7 @@ document.querySelectorAll("[data-page]").forEach(function(button){
   document.getElementById("pageTitle").textContent=button.dataset.page==="Inicio"?"Tu archivo de aviación.":button.dataset.page+" · Spottingfercleos";
   if(button.dataset.page==="Aeronaves"){loadModelOrganizer().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
   else if(button.dataset.page==="Aeropuertos"){loadAirportSummary().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
-  else if(button.dataset.page==="Estadísticas"){setPreview('<b>Estadísticas de tu colección.</b><p class="connection-note">Los contadores superiores muestran los totales reales consultados en Supabase.</p>');}
+  else if(button.dataset.page==="Vuelos SVQ"){const panel=document.getElementById("flightsPanel");panel.classList.add("open");panel.scrollIntoView({behavior:"smooth",block:"start"});}
   else{backToDivisions();}
  });
  
