@@ -218,7 +218,7 @@ body.auth-locked #authGate{display:grid}
 @media(max-width:760px){#signOutButton{padding:7px 9px;font-size:10px}}
 
 .aircraft-info-section{margin:8px 0 14px;padding:10px 12px;border:1px solid #344d61;border-radius:11px;background:rgba(22,39,53,.58)}.aircraft-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.aircraft-spec-row{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-bottom:1px solid rgba(75,101,122,.35);min-width:0}.aircraft-spec-row span{font-size:10px;color:#91a9bc;text-transform:uppercase;letter-spacing:.06em}.aircraft-spec-row b{font-size:12px;color:#f2f7fb;overflow-wrap:anywhere}.aircraft-history-note{font-size:12px;line-height:1.6;color:#c5d2dd}.aircraft-history-note b{color:#fff}@media(max-width:600px){.aircraft-spec-grid{grid-template-columns:1fr}}
-</style>
+.maker-logo{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:7px;padding:3px;vertical-align:middle;margin-right:9px}.model-maker-group h3{display:flex;align-items:center;gap:4px}.model-rank-bar{height:112px;grid-template-columns:180px minmax(0,1fr)}.model-rank-visual{padding:5px;background:#102131}.model-rank-visual img{object-fit:cover}.model-rank-visual .model-rank-silhouette{max-width:95px;max-height:70px}</style>
 </head>
 <body class="auth-locked">
 <section id="authGate" aria-label="Acceso privado">
@@ -409,11 +409,23 @@ function normalizeModelFamily(raw){
  return {maker:"Otros fabricantes",family:s||"Modelo no indicado"};
 }
 const modelMakerOrder=["Airbus","Boeing","Embraer","ATR","Bombardier","Lockheed Martin","Dassault","Eurofighter","Panavia","Northrop","Sikorsky","Otros fabricantes"];
+const makerLogoDomains={"Airbus":"airbus.com","Boeing":"boeing.com","Embraer":"embraer.com","ATR":"atr-aircraft.com","Bombardier":"bombardier.com","Lockheed Martin":"lockheedmartin.com","Dassault":"dassault-aviation.com","Eurofighter":"eurofighter.com","Panavia":"panavia.de","Northrop":"northropgrumman.com","Sikorsky":"lockheedmartin.com","Gulfstream":"gulfstream.com","Cessna":"cessna.txtav.com","Dornier":"dornier.com"};
 const familyOrder={"Airbus":["A380","A350","A340","A330","A321","A320","A319","A318","A220","A400M","C295","A330 MRTT"],"Boeing":["787","777","767","757","747","737","727","717","C-17","AH-64 Apache","CH-47 Chinook"]};
 function modelFamilyPhoto(maker,family,original){
  const familyPhoto={"A380":"Airbus_A380-800.jpg","A350":"Airbus_A350-900.jpg","A340":"Airbus_A340-300.jpg","A330":"Airbus_A330-300.jpg","A321":"Airbus_A321-200.jpg","A320":"Airbus_A320-200.jpg","A319":"Airbus_A319-112,_Lufthansa_AN1747921.jpg","A318":"Airbus_A318-111,_Air_France_AN1797316.jpg","787":"Boeing_787-9.jpg","777":"Boeing_777-300ER.jpg","767":"Boeing_767-300.jpg","757":"Boeing_757-200.jpg","747":"Boeing_747-400.jpg","737":"Boeing_737-800.jpg","C295":"Airbus_C295.jpg","C-17":"Boeing_C-17_Globemaster_III.jpg"};
+ const verifiedPhotos={
+  "CRJ":["9H-BOO Bombardier CL-600-2B19 CRJ200 CRJ2 Air X Charter (28153787122).jpg"],
+  "Learjet 45":["Learjet 45 N45VA FDK MD1.jpg","HB-VDW Learjet 45 LJ45 - FPG (29429189632).jpg"],
+  "G200":["HB-JGL Gulfstream IAI G200 Galaxy GALX FPG (9407482071).jpg"],
+  "G650ER":["Gulfstream 650ER N585GS FDK MD1.jpg"],
+  "Global 6500":["9H-CIO Bombardier BD-700-1A10 Global 6000 GLEX c n 9535 - MLM (47850403382).jpg"],
+  "Falcon 50":["9H-AVE Dassault Falcon 50EX FA50 - LSA (26480945802).jpg"],
+  "E-Jets":["OH-LKO Embraer ERJ190-100LR E190 FIN (9410254140).jpg"]
+ };
+ const verified=verifiedPhotos[family];
+ if(verified&&verified.length)return "https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(verified[0])+"?width=640";
  const file=familyPhoto[family];
- return file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file)+"?width=480":modelPhotoUrl(original);
+ return file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file)+"?width=640":modelPhotoUrl(original);
 }
 function organizerDivision(category){
  const c=String(category||"").toLowerCase();
@@ -474,7 +486,9 @@ async function loadModelOrganizer(){
      const variantText=variants.length>1?'<div class="model-family-variants">'+variants.map(v=>esc(v[0])+' ('+v[1]+')').join(' · ')+'</div>':"";
      return '<article class="model-rank"><div class="model-rank-info"><div class="model-rank-top"><span class="model-rank-name">'+esc(family)+'</span><span class="model-rank-count">'+data.count.toLocaleString("es-ES")+' <small>aeronaves</small></span></div><div class="model-rank-bar"><div class="model-rank-visual">'+visual+'</div><div class="model-rank-track"><div class="model-rank-fill" style="width:'+Math.max(1,data.count/max*100)+'%"></div></div></div>'+variantText+'</div></article>';
     }).join("");
-    makerHtml+='<section class="model-maker-group"><h3>'+esc(maker)+'</h3><div class="model-organizer-list">'+cards+'</div></section>';
+    const makerDomain=makerLogoDomains[maker];
+    const makerLogo=makerDomain?'<img class="maker-logo" src="https://www.google.com/s2/favicons?domain='+makerDomain+'&sz=128" alt="" loading="lazy" onerror="this.style.display=\'none\'">':"";
+    makerHtml+='<section class="model-maker-group"><h3>'+makerLogo+'<span>'+esc(maker)+'</span></h3><div class="model-organizer-list">'+cards+'</div></section>';
    });
    divisionHtml.push('<section class="model-division"><div class="model-division-heading"><h2>'+esc(division)+'</h2><span>'+familyCount+' familias</span></div>'+makerHtml+'</section>');
   });
