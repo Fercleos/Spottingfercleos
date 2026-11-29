@@ -534,15 +534,15 @@ function operatorGroupsHtml(records){
  const groups=new Map();
  records.forEach(a=>{
   const original=(a.operator||"Operador no indicado").trim()||"Operador no indicado";
-  const key=original.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/\\s+/g," ").trim();
+  const key=original.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/\s+/g," ").trim();
   const op=key==="AIR ALGERIE"?"Air Algérie":original;
   if(!groups.has(key))groups.set(key,{op,records:[]});
   groups.get(key).records.push(a);
  });
  return Array.from(groups.values()).sort((a,b)=>a.op.localeCompare(b.op,"es",{sensitivity:"base"})).map(function(entry){
-  const op=entry.op,domain=airlineDomains[op.toUpperCase()],initials=op.split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-  const normalizedOp=op.toUpperCase().replace(/\\s+/g," ").trim(),logoUrl=airlineLogoOverrides[normalizedOp]||(["2EXCEL AVIATION","2 EXCEL AVIATION"].includes(normalizedOp)?"https://www.2excelaviation.com/wp-content/uploads/2excel_login-logo.png":(domain?"https://www.google.com/s2/favicons?domain="+domain+"&sz=64":""));
-  const logo=logoUrl?'<img class="operator-logo" src="'+logoUrl+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'grid\\'">':"";
+  const op=entry.op,domain=airlineDomains[op.toUpperCase()],initials=op.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+  const normalizedOp=op.toUpperCase().replace(/\s+/g," ").trim(),logoUrl=airlineLogoOverrides[normalizedOp]||(["2EXCEL AVIATION","2 EXCEL AVIATION"].includes(normalizedOp)?"https://www.2excelaviation.com/wp-content/uploads/2excel_login-logo.png":(domain?"https://www.google.com/s2/favicons?domain="+domain+"&sz=64":""));
+  const logo=logoUrl?'<img class="operator-logo" src="'+logoUrl+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">':"";
   return '<section class="airline-group"><div class="operator-heading">'+logo+'<span class="operator-fallback" '+(logoUrl?'style="display:none"':"")+'>'+esc(initials||"✈")+'</span><span class="operator-title">'+esc(op)+'</span><span class="operator-total">'+entry.records.length+'</span></div>'+modelGroupsHtml(entry.records)+'</section>';
  }).join("");
 }
