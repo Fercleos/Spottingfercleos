@@ -413,6 +413,13 @@ const makerLogoDomains={"Airbus":"airbus.com","Boeing":"boeing.com","Embraer":"e
 const familyOrder={"Airbus":["A380","A350","A340","A330","A321","A320","A319","A318","A220","A400M","C295","A330 MRTT"],"Boeing":["787","777","767","757","747","737","727","717","C-17","AH-64 Apache","CH-47 Chinook"]};
 function modelFamilyPhoto(maker,family,original){
  const familyPhoto={"A380":"Airbus_A380-800.jpg","A350":"Airbus_A350-900.jpg","A340":"Airbus_A340-300.jpg","A330":"Airbus_A330-300.jpg","A321":"Airbus_A321-200.jpg","A320":"Airbus_A320-200.jpg","A319":"Airbus_A319-112,_Lufthansa_AN1747921.jpg","A318":"Airbus_A318-111,_Air_France_AN1797316.jpg","787":"Boeing_787-9.jpg","777":"Boeing_777-300ER.jpg","767":"Boeing_767-300.jpg","757":"Boeing_757-200.jpg","747":"Boeing_747-400.jpg","737":"Boeing_737-800.jpg","C295":"Airbus_C295.jpg","C-17":"Boeing_C-17_Globemaster_III.jpg"};
+ const verifiedPhotoUrls={
+  "A380":"https://commons.wikimedia.org/wiki/Special:FilePath/Airbus_A380_of_Emirates.jpg?width=900",
+  "A340":"https://commons.wikimedia.org/wiki/Special:FilePath/Airbus_A340-300_Swiss_International_Air_Lines.JPG?width=900",
+  "A321":"https://commons.wikimedia.org/wiki/Special:FilePath/Wizz_Air_Airbus_A321-200.jpg?width=900"
+ };
+ const directPhoto=verifiedPhotoUrls[family];
+ if(directPhoto)return directPhoto;
  const verifiedPhotos={
   "CL-600":["9H-BOO Bombardier CL-600-2B19 CRJ200 CRJ2 Air X Charter (28153787122).jpg"],
   "Citation Latitude":["Cessna Citation Latitude N563QS departing Scottsdale Airport, October 2023.jpg"],
