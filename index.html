@@ -266,7 +266,22 @@ body.auth-locked #authGate{display:grid}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const arrivalFilterTypes={};
-const arrivals=[];
+const arrivals=[
+{flight:"ANE2010",registration:"ECLPN",model:"CRJX",origin:"Valencia LEVC"},
+{flight:"ANE30BT",registration:"9HNCC",model:"AT76",origin:"Almería LEAM"},
+{flight:"ANE74MW",registration:"ECMLN",model:"CRJX",origin:"Valencia LEVC"},
+{flight:"ANE8008",registration:"ECMJP",model:"CRJX",origin:"Biarritz-Anglet-Bayonne (código no visible)"},
+{flight:"NO VISIBLE",registration:"ECMSC",model:"GLEX",origin:"Valencia LEVC"},
+{flight:"EJU92YD",registration:"OELQP",model:"A319",origin:"Milán LIMC"},
+{flight:"HOP99XC",registration:"FHBLV",model:"E190",origin:"París LFPG"},
+{flight:"IBB5752",registration:"ECOEP",model:"E295",origin:"Gran Canaria (código no visible)"},
+{flight:"TVF54FB",registration:"FHUYZ",model:"B738",origin:"Marsella LFML"},
+{flight:"VOE3725",registration:"ECMYH",model:"A320",origin:"Madrid LEMD"},
+{flight:"VOE7CM",registration:"ECNOR",model:"A320",origin:"Bilbao LEBB"},
+{flight:"VOE7ZG",registration:"ECMBK",model:"A320",origin:"Asturias LEAS"},
+{flight:"WMT3LF",registration:"9HWAS",model:"A21N",origin:"Milán LIMC"},
+{flight:"WMT964",registration:"9HWNK",model:"A21N",origin:"Roma LIRF"}
+];
 
 
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
