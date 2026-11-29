@@ -1,13 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
-<g fill="none" stroke="#d9272e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-<path d="M142 39 Q160 15 178 39 L173 52 Q160 47 147 52 Z"/>
-<path d="M146 32 L151 17 L160 27 L169 17 L174 32"/>
-<path d="M156 12 L160 3 L164 12"/>
-<circle cx="160" cy="104" r="52"/>
-<path d="M160 57 L173 97 L214 97 L181 122 L194 162 L160 137 L126 162 L139 122 L106 97 L147 97 Z"/>
-<path d="M109 93 L14 93 L32 108 L91 108 M106 116 L27 116 L45 132 L100 132 M113 139 L43 139 L58 154 L123 154"/>
-<path d="M211 93 L306 93 L288 108 L229 108 M214 116 L293 116 L275 132 L220 132 M207 139 L277 139 L262 154 L197 154"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300">
+<rect width="320" height="300" rx="18" fill="#c60035"/>
+<g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M142 62 Q160 35 178 62 L173 75 Q160 69 147 75 Z"/>
+<path d="M145 55 L151 39 L160 49 L169 39 L175 55"/>
+<path d="M156 33 L160 23 L164 33"/>
+<circle cx="160" cy="128" r="43"/>
+<path d="M160 88 L171 120 L205 120 L178 140 L188 174 L160 153 L132 174 L142 140 L115 120 L149 120 Z"/>
+<path d="M119 118 L49 118 L65 130 L111 130 M117 138 L58 138 L73 151 L119 151 M124 157 L75 157 L88 169 L132 169"/>
+<path d="M201 118 L271 118 L255 130 L209 130 M203 138 L262 138 L247 151 L201 151 M196 157 L245 157 L232 169 L188 169"/>
 </g>
-<g fill="#d9272e" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle">
-<text x="160" y="188" font-size="16">ROYAL AIR MAROC</text>
-</g></svg>
+<g fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">
+<text x="160" y="215" font-size="18" font-weight="700">الخطوط الملكية المغربية</text>
+<text x="160" y="244" font-size="20" font-weight="700" letter-spacing="1">royal air maroc</text>
+</g>
+</svg>
