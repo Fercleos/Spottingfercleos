@@ -400,7 +400,7 @@ function normalizeModelFamily(raw){
   ["Airbus","A380",/\bA[\s-]?380\b/],["Airbus","A350",/\bA[\s-]?350\b/],["Airbus","A340",/\bA[\s-]?340\b/],["Airbus","A330",/\bA[\s-]?330\b/],["Airbus","A321",/\bA[\s-]?321\b/],["Airbus","A320",/\bA[\s-]?320\b/],["Airbus","A319",/\bA[\s-]?319\b/],["Airbus","A318",/\bA[\s-]?318\b/],["Airbus","A220",/\bA[\s-]?220\b/],["Airbus","A400M",/\bA[\s-]?400M\b/],
   ["Boeing","787",/\b(?:B?787|7[ -]?87)\b/],["Boeing","777",/\b(?:B?777|7[ -]?77)\b/],["Boeing","767",/\b(?:B?767|7[ -]?67)\b/],["Boeing","757",/\b(?:B?757|7[ -]?57)\b/],["Boeing","747",/\b(?:B?747|7[ -]?47)\b/],["Boeing","737",/\b(?:B?737|7[ -]?37)\b/],["Boeing","727",/\b(?:B?727|7[ -]?27)\b/],["Boeing","717",/\b(?:B?717|7[ -]?17)\b/],["Boeing","C-17",/\bC[\s-]?17\b/],["Boeing","AH-64 Apache",/\bAH[\s-]?64\b/],["Boeing","CH-47 Chinook",/\bCH[\s-]?47\b/],
   ["Airbus","C295",/\bC[\s-]?295\b/],["Airbus","A330 MRTT",/\bA330[\s-]?MRTT\b/],
-  ["Embraer","E-Jets",/\bE(?:R?J)?[\s-]?(?:170|175|190|195)\b/],["ATR","ATR 72",/\bATR[\s-]?72\b/],["ATR","ATR 42",/\bATR[\s-]?42\b/],["Bombardier","CRJ",/\bCRJ[\s-]?\d{3}\b/],["Bombardier","Dash 8",/\b(?:DASH[\s-]?8|DHC[\s-]?8|Q400)\b/],
+  ["Embraer","E-Jets",/\bE(?:R?J)?[\s-]?(?:170|175|190|195)\b/],["ATR","ATR 72",/\bATR[\s-]?72\b/],["ATR","ATR 42",/\bATR[\s-]?42\b/],["Bombardier","CL-600",/\bCL[\s-]?600\b/],["Bombardier","Learjet 45",/\bLEARJET[\s-]?45\b/],["Cessna","Citation Latitude",/\bCITATION LATITUDE\b/],["Embraer","Legacy 500",/\b(?:LEGACY[\s-]?500|EMB[\s-]?550)\b/],["Gulfstream","G200",/\bGULFSTREAM[\s-]?G?200\b/],["Gulfstream","G650ER",/\bGULFSTREAM[\s-]?G?650ER\b/],["Dassault","Falcon 50",/\bFALCON[\s-]?50\b/],["Dornier","328",/\bDORNIER[\s-]?328\b/],["Bombardier","CRJ",/\bCRJ[\s-]?\d{3}\b/],["Bombardier","Dash 8",/\b(?:DASH[\s-]?8|DHC[\s-]?8|Q400)\b/],
   ["Lockheed Martin","C-130",/\bC[\s-]?130\b/],["Lockheed Martin","F-16",/\bF[\s-]?16\b/],["Lockheed Martin","F-35",/\bF[\s-]?35\b/],["Dassault","Rafale",/\bRAFALE\b/],["Eurofighter","Typhoon",/\b(?:EUROFIGHTER|TYPHOON)\b/],["Panavia","Tornado",/\bTORNADO\b/],["Northrop","F-5",/\bF[\s-]?5\b/],["Northrop","B-2",/\bB[\s-]?2\b/],["General Dynamics","F-16",/\bF[\s-]?16\b/],["Sikorsky","UH-60",/\b(?:UH[\s-]?60|BLACK HAWK)\b/]
  ];
  for(const [maker,family,re] of rules){if(re.test(s))return {maker,family};}
@@ -408,12 +408,16 @@ function normalizeModelFamily(raw){
  if(/\bAIRBUS\b/.test(s))return {maker:"Airbus",family:s.replace(/^.*?\b(A\d{3}[A-Z]?)\b.*$/,"$1")};
  return {maker:"Otros fabricantes",family:s||"Modelo no indicado"};
 }
-const modelMakerOrder=["Airbus","Boeing","Embraer","ATR","Bombardier","Lockheed Martin","Dassault","Eurofighter","Panavia","Northrop","Sikorsky","Otros fabricantes"];
+const modelMakerOrder=["Airbus","Boeing","Embraer","ATR","Bombardier","Cessna","Gulfstream","Dassault","Dornier","Lockheed Martin","Eurofighter","Panavia","Northrop","Sikorsky","Otros fabricantes"];
 const makerLogoDomains={"Airbus":"airbus.com","Boeing":"boeing.com","Embraer":"embraer.com","ATR":"atr-aircraft.com","Bombardier":"bombardier.com","Lockheed Martin":"lockheedmartin.com","Dassault":"dassault-aviation.com","Eurofighter":"eurofighter.com","Panavia":"panavia.de","Northrop":"northropgrumman.com","Sikorsky":"lockheedmartin.com","Gulfstream":"gulfstream.com","Cessna":"cessna.txtav.com","Dornier":"dornier.com"};
 const familyOrder={"Airbus":["A380","A350","A340","A330","A321","A320","A319","A318","A220","A400M","C295","A330 MRTT"],"Boeing":["787","777","767","757","747","737","727","717","C-17","AH-64 Apache","CH-47 Chinook"]};
 function modelFamilyPhoto(maker,family,original){
  const familyPhoto={"A380":"Airbus_A380-800.jpg","A350":"Airbus_A350-900.jpg","A340":"Airbus_A340-300.jpg","A330":"Airbus_A330-300.jpg","A321":"Airbus_A321-200.jpg","A320":"Airbus_A320-200.jpg","A319":"Airbus_A319-112,_Lufthansa_AN1747921.jpg","A318":"Airbus_A318-111,_Air_France_AN1797316.jpg","787":"Boeing_787-9.jpg","777":"Boeing_777-300ER.jpg","767":"Boeing_767-300.jpg","757":"Boeing_757-200.jpg","747":"Boeing_747-400.jpg","737":"Boeing_737-800.jpg","C295":"Airbus_C295.jpg","C-17":"Boeing_C-17_Globemaster_III.jpg"};
  const verifiedPhotos={
+  "CL-600":["9H-BOO Bombardier CL-600-2B19 CRJ200 CRJ2 Air X Charter (28153787122).jpg"],
+  "Citation Latitude":["Cessna Citation Latitude N563QS departing Scottsdale Airport, October 2023.jpg"],
+  "Legacy 500":["Legacy 500 (28423256459).jpg"],
+  "328":["Dornier 328-100 (314293496).jpg"],
   "CRJ":["9H-BOO Bombardier CL-600-2B19 CRJ200 CRJ2 Air X Charter (28153787122).jpg"],
   "Learjet 45":["Learjet 45 N45VA FDK MD1.jpg","HB-VDW Learjet 45 LJ45 - FPG (29429189632).jpg"],
   "G200":["HB-JGL Gulfstream IAI G200 Galaxy GALX FPG (9407482071).jpg"],
