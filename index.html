@@ -264,6 +264,7 @@ body.auth-locked #authGate{display:grid}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
+const arrivalFilterTypes={ABF3:"X",AEA5467:"N",HAT2900:"N",PAV541H:"X",PAV631:"N",WMT7543:"N",WMT7545:"N"};
 const arrivals=[
 {flight:"ABF3",registration:"OHRBX",model:"C56X",origin:"Helsinki EFHK"},
 {flight:"AEA29LN",registration:"ECMQP",model:"B738",origin:"Madrid LEMD"},
@@ -909,6 +910,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
   rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
   const grouped=new Map();
   arrivals.forEach(x=>{
+   x.filterType=arrivalFilterTypes[x.flight]||"S";
    const key=normalizeRegistration(x.registration);
    if(!key)return;
    if(!grouped.has(key))grouped.set(key,{registration:x.registration,model:x.model,flights:[]});
@@ -918,7 +920,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
   const aircraft=[...grouped.values()].map(g=>({...g,known:map.get(normalizeRegistration(g.registration))||null}));
   const have=aircraft.filter(x=>x.known),missing=aircraft.filter(x=>!x.known);
   const renderGroup=(list,status)=>list.map(g=>{
-   const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)).join(" / ");
+   const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)+" · "+esc(f.filterType)).join(" / ");
    const model=g.known?.model||g.model||g.known?.category||"Modelo pendiente";
    return '<div class="flight-result"><span class="airline-mark">'+g.flights.length+'×</span><span><span class="flight-reg">'+esc(g.registration)+'</span><div class="flight-model">'+esc(model)+(g.known?.operator?' · '+esc(g.known.operator):'')+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+(status==="have"?"LO TIENES":"TE FALTA")+'</span></div>';
   }).join("");
