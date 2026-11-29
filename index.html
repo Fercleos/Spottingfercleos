@@ -507,7 +507,7 @@ function operatorGroupsHtml(records){
  records.forEach(a=>{const op=(a.operator||"Operador no indicado").trim()||"Operador no indicado";if(!groups.has(op))groups.set(op,[]);groups.get(op).push(a);});
  return Array.from(groups.entries()).sort((a,b)=>a[0].localeCompare(b[0],"es",{sensitivity:"base"})).map(function(entry){
   const op=entry[0],domain=airlineDomains[op.toUpperCase()],initials=op.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-  const logoUrl=op.toUpperCase()==="2EXCEL AVIATION"?"https://www.2excelaviation.com/wp-content/uploads/2excel_login-logo.png":(domain?"https://www.google.com/s2/favicons?domain="+domain+"&sz=64":"");
+  const logoUrl=["2EXCEL AVIATION","2 EXCEL AVIATION"].includes(op.toUpperCase().replace(/\s+/g," ").trim())?"https://www.2excelaviation.com/wp-content/uploads/2excel_login-logo.png":(domain?"https://www.google.com/s2/favicons?domain="+domain+"&sz=64":"");
   const logo=logoUrl?'<img class="operator-logo" src="'+logoUrl+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">':"";
   return '<section class="airline-group"><div class="operator-heading">'+logo+'<span class="operator-fallback" '+(domain?'style="display:none"':"")+'>'+esc(initials||"✈")+'</span><span class="operator-title">'+esc(op)+'</span><span class="operator-total">'+entry[1].length+'</span></div>'+modelGroupsHtml(entry[1])+'</section>';
  }).join("");
