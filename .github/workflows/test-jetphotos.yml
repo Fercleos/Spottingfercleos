@@ -1,0 +1,25 @@
+name: Test JetPhotos lookup
+
+on:
+  push:
+    paths:
+      - ".github/workflows/test-jetphotos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check public JetAPI lookup for a known registration
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "Checking N18BN against JetAPI (JetPhotos only)"
+          curl --fail --silent --show-error --max-time 45 \
+            "https://www.jetapi.dev/api?reg=N18BN&only_jp=true&photos=1&flights=0" \
+            -H "Accept: application/json" | tee response.json
+          echo
+          node -e 'const fs=require("fs"); const d=JSON.parse(fs.readFileSync("response.json","utf8")); console.log("Top-level keys:",Object.keys(d)); console.log("Response preview:",JSON.stringify(d).slice(0,1200));'
