@@ -1037,6 +1037,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    readAllTable("aircraft","registration,model,category,operator"),
    readAllTable("import_aircraft_raw","registration,category")
   ]);
+  if(!rawRows.length)throw new Error("No hay acceso de lectura a import_aircraft_raw. Activa una política SELECT para usuarios autenticados en Supabase antes de comparar.");
   const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   const map=new Map(),rawMap=new Set();
   rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
