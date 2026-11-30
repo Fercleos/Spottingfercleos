@@ -285,6 +285,7 @@ body[data-theme="light"] .metar-runway strong{color:#087dbd}
 .metar-runway span{font-size:10px;line-height:1.3;margin-top:2px}
 @media(max-width:760px){.metar-runway{padding:7px 8px}.metar-runway .runway-mini{height:50px}.metar-runway strong{font-size:10px}.metar-runway span{font-size:9px}}
 
+.home-dashboard #browseHead,.home-dashboard .searchrow,.home-dashboard #preview,.home-dashboard .footer{display:none!important}
 /* Acceso privado a Spottingfercleos */
 body.auth-locked .shell{visibility:hidden}
 #authGate{display:none;position:fixed;inset:0;z-index:1000;place-items:center;padding:22px;background:radial-gradient(ellipse at 75% -15%,#173b58 0,transparent 45%),#08111c}
@@ -336,7 +337,7 @@ body.auth-locked #authGate{display:grid}
 }
 </style>
 </head>
-<body class="auth-locked">
+<body class="auth-locked home-dashboard">
 <section id="authGate" aria-label="Acceso privado">
  <form class="auth-card" id="authForm">
   <h2>SPOTTINGFERCLEOS</h2>
@@ -626,6 +627,7 @@ function organizerDivision(category){
  return "Otros registros";
 }
 async function loadModelOrganizer(){
+ document.body.classList.remove("home-dashboard");
  document.getElementById("pageTitle").textContent="Mi colección por modelos";
  document.body.classList.add("category-open");
  selected=null;searchTerm="";
@@ -703,6 +705,7 @@ function updateBrowseHeading(){
  document.getElementById("browseDescription").textContent=selected?"Aeronaves registradas en esta división.":"Por matrícula, modelo, operador o número de serie.";
 }
 function selectCategory(name){
+ document.body.classList.remove("home-dashboard");
  selected=name;
  searchTerm="";
  document.getElementById("search").value="";
@@ -715,6 +718,7 @@ function selectCategory(name){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function backToDivisions(){
+ document.body.classList.add("home-dashboard");
  document.body.classList.remove("category-open");
  document.getElementById("categories").hidden=false;
  document.getElementById("search").closest(".searchrow").hidden=false;
@@ -923,6 +927,7 @@ async function fetchAllSightings(){
  return all;
 }
 async function loadAirportSummary(){
+ document.body.classList.remove("home-dashboard");
  setPreview('<b>Preparando tus aeropuertos…</b><p class="connection-note">Contando los aviones distintos que has fotografiado.</p>');
  try{
   const sightings=await fetchAllSightings(),groups=new Map();
