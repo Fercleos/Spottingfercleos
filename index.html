@@ -1052,7 +1052,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
   rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
   const grouped=new Map();
   arrivals.forEach(x=>{
-   x.filterType=arrivalFilterTypes[x.flight]||"S";
+   x.filterType=arrivalFilterTypes[x.flight]||x.filterType||"S";
    const key=normalizeRegistration(x.registration);
    if(!key)return;
    if(!grouped.has(key))grouped.set(key,{registration:x.registration,model:x.model,flights:[]});
@@ -1083,7 +1083,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
   const aircraft=[...grouped.values()].map(g=>{
    const known=map.get(normalizeRegistration(g.registration))||null;
    const registration=String(g.registration||"").toUpperCase().replace(/[- ]/g,"");
-   const usPrivateExecutive=/^N[A-Z0-9]{2,}$/.test(registration)&&g.flights.some(f=>f.filterType==="G");
+   const usPrivateExecutive=/^N[A-Z0-9]{2,}$/.test(registration);
    return {...g,known,interesting:!known&&usPrivateExecutive};
   });
   const have=aircraft.filter(x=>x.known),missing=aircraft.filter(x=>!x.known);
