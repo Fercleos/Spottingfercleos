@@ -1,0 +1,73 @@
+name: JetPhotos check - Sevilla arrivals
+
+on:
+  push:
+    paths:
+      - ".github/workflows/jetphotos-check-sevilla.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check registrations against JetAPI
+        env:
+          REGISTRATIONS: "ECLPR ECLZD ECLPN ECMTO ECMLN ECMJP ECNBG DAEAL ECMSC GEUXG OELUG HBJXP OELUH OELQP OEINI GEZGN GEZFR FHBLV ECOEP ECONG ECLVD DAIJC N18BN TCRFT ECOPB 9HQDZ EIDCJ EIIGF EIEKR 9HQCG 9HQCF EIDYA 9HQAT EIEKD EIDCN SPRZL EIIKY EIEBG EIIJG EIGXJ EIIHZ 9HVUV 9HIBJ EIEVL EIIHX CSTPQ CSTPR TCLCB PHYHE PHHXG PHHXA FHXSA FHTVF FHUYZ FHXSZ ECMOO ECNDC ECKLB ECODJ ECLOB ECMFL ECMJB ECKDX ECOJF ECOQC ECMDZ ECNYE ECMVH ECNOR ECMBK 9HWMK 9HWAS 9HWAX 9HWMT 9HWNK"
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const regs = process.env.REGISTRATIONS.trim().split(/\\s+/);
+          const results = [];
+          const sleep = ms => new Promise(r => setTimeout(r, ms));
+          (async () => {
+            for (const reg of regs) {
+              let item = { registration: reg, status: "error" };
+              try {
+                const url = "https://www.jetapi.dev/api?reg=" + encodeURIComponent(reg) + "&only_jp=true&photos=1&flights=0";
+                const response = await fetch(url, { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(20000) });
+                item.http_status = response.status;
+                const body = await response.text();
+                try { item.data = JSON.parse(body); }
+                catch { item.body_preview = body.slice(0, 500); }
+                if (response.ok && item.data) {
+                  const d = item.data;
+                  const photos = Array.isArray(d.photos) ? d.photos : Array.isArray(d.data?.photos) ? d.data.photos : [];
+                  const count = Number(d.count ?? d.total ?? d.totalPhotos ?? photos.length);
+                  item.photo_count = Number.isFinite(count) ? count : photos.length;
+                  item.status = item.photo_count > 0 || photos.length > 0 ? "found" : "no_results_or_unknown";
+                } else {
+                  item.status = response.status === 403 ? "blocked_403" : "http_error";
+                }
+              } catch (e) {
+                item.error = String(e);
+              }
+              results.push(item);
+              console.log(reg + ": " + item.status + (item.photo_count !== undefined ? " (" + item.photo_count + ")" : "") + (item.http_status ? " HTTP " + item.http_status : ""));
+              await sleep(1200);
+            }
+            fs.writeFileSync("jetphotos-sevilla-results.json", JSON.stringify({ checked_at: new Date().toISOString(), total: results.length, results }, null, 2));
+            const found = results.filter(x => x.status === "found").length;
+            const blocked = results.filter(x => x.status === "blocked_403").length;
+            const errors = results.filter(x => x.status === "error" || x.status === "http_error").length;
+            fs.writeFileSync("jetphotos-sevilla-summary.txt", [
+              "Matrículas consultadas: " + results.length,
+              "Con fotos encontradas: " + found,
+              "Bloqueadas (403): " + blocked,
+              "Errores: " + errors,
+              "Sin resultados o respuesta no reconocida: " + results.filter(x => x.status === "no_results_or_unknown").length,
+              "N18BN: " + (results.find(x => x.registration === "N18BN")?.status || "no consultada")
+            ].join("\\n"));
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+      - name: Upload lookup results
+        uses: actions/upload-artifact@v4
+        with:
+          name: jetphotos-sevilla-results
+          path: |
+            jetphotos-sevilla-results.json
+            jetphotos-sevilla-summary.txt
+          retention-days: 7
