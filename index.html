@@ -1078,7 +1078,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    if(/^B762|^B763|^B767/.test(raw))return "B767";
    if(/^B772|^B773|^B77L|^B777/.test(raw))return "B777";
    if(/^B788|^B789|^B78X|^B787/.test(raw))return "B787";
-   return raw.replace(/[-\s].*$/,"");
+   return ""; // Solo familias reconocidas: evitar falsos positivos por códigos no normalizados.
   };
   const knownModelFamilies=new Set(rows.map(a=>modelFamilyKey(a.model)).filter(Boolean));
   const aircraft=[...grouped.values()].map(g=>{
