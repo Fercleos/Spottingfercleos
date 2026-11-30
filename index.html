@@ -277,6 +277,14 @@ body[data-theme="light"] .metar-raw{color:#40576a}
 body[data-theme="light"] .metar-runway strong{color:#087dbd}
 @media(max-width:760px){.metar-main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.metar-runway,.metar-wind{height:100%}.metar-runway strong{font-size:9px;white-space:nowrap}.metar-runway .runway-mini{height:43px}}
 
+/* Último ajuste de escala de la tarjeta de pista: más presencia, mismo diseño */
+.metar-runway{padding:7px 9px}
+.metar-runway small{font-size:9px;letter-spacing:.11em}
+.metar-runway .runway-mini{height:54px;margin:1px auto}
+.metar-runway strong{font-size:11px;line-height:1.25;margin-top:4px}
+.metar-runway span{font-size:10px;line-height:1.3;margin-top:2px}
+@media(max-width:760px){.metar-runway{padding:7px 8px}.metar-runway .runway-mini{height:50px}.metar-runway strong{font-size:10px}.metar-runway span{font-size:9px}}
+
 /* Acceso privado a Spottingfercleos */
 body.auth-locked .shell{visibility:hidden}
 #authGate{display:none;position:fixed;inset:0;z-index:1000;place-items:center;padding:22px;background:radial-gradient(ellipse at 75% -15%,#173b58 0,transparent 45%),#08111c}
