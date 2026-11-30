@@ -1085,7 +1085,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
   const aircraft=[...grouped.values()].map(g=>{
    const known=map.get(normalizeRegistration(g.registration))||null;
    const family=modelFamilyKey(known?.model||g.model);
-   return {...g,known,interesting:!known&&!!family&&(!knownModelFamilies.has(family)||significantFamilies.has(family))};
+   const usPrivateRegistration=/^N[A-Z0-9]{2,}$/i.test(String(g.registration||"").replace(/[- ]/g,""));return {...g,known,interesting:!known&&(usPrivateRegistration||(!!family&&(!knownModelFamilies.has(family)||significantFamilies.has(family))))};
   });
   const have=aircraft.filter(x=>x.known),missing=aircraft.filter(x=>!x.known);
   const interesting=missing.filter(x=>x.interesting),ordinaryMissing=missing.filter(x=>!x.interesting);
