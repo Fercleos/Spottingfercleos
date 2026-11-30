@@ -1031,47 +1031,36 @@ document.getElementById("showFlights").addEventListener("click",function(){const
 
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
  const output=document.getElementById("flightCompareResults"),button=this;
- button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección y los registros originales de Excel…</p>';
+ if(!arrivals.length){output.innerHTML='<p class="connection-note">La lista de mañana está vacía. Envíame las fotografías y matrículas de los aviones y las iremos añadiendo.</p>';return;}
+ button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección y agrupando matrículas repetidas…</p>';
  try{
-  const [rows,rawRows]=await Promise.all([
-   readAllTable("aircraft","registration,model,category,operator"),
-   readAllTable("import_aircraft_raw","registration,category")
-  ]);
-  if(!rawRows.length)throw new Error("No hay acceso de lectura a import_aircraft_raw. Activa una política SELECT para usuarios autenticados en Supabase antes de comparar.");
+  const rows=await readAllTable("aircraft","registration,model,category,operator");
   const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const map=new Map(),rawMap=new Set();
+  const map=new Map();
   rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
-  rawRows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key)rawMap.add(key);});
   const grouped=new Map();
   arrivals.forEach(x=>{
+   x.filterType=arrivalFilterTypes[x.flight]||"S";
    const key=normalizeRegistration(x.registration);
    if(!key)return;
    if(!grouped.has(key))grouped.set(key,{registration:x.registration,model:x.model,flights:[]});
    const group=grouped.get(key);
-   if(!group.model&&x.model)group.model=x.model;
-   if(!group.flights.some(f=>f.flight===x.flight&&f.origin===x.origin))group.flights.push(x);
+   if(!group.flights.some(f=>f.flight===x.flight))group.flights.push(x);
   });
-  const aircraft=[...grouped.values()].map(g=>{
-   const key=normalizeRegistration(g.registration),known=map.get(key)||null;
-   const status=known?"have":(rawMap.has(key)?"pending":"new");
-   return {...g,known,status};
-  });
-  const have=aircraft.filter(x=>x.status==="have"),pending=aircraft.filter(x=>x.status==="pending"),fresh=aircraft.filter(x=>x.status==="new");
+  const aircraft=[...grouped.values()].map(g=>({...g,known:map.get(normalizeRegistration(g.registration))||null}));
+  const have=aircraft.filter(x=>x.known),missing=aircraft.filter(x=>!x.known);
   const renderGroup=(list,status)=>list.map(g=>{
-   const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)+" · "+esc(f.filterType||"S")).join(" / ");
-   const model=g.known?.model||g.model||"Modelo pendiente";
-   const operator=g.known?.operator?" · "+esc(g.known.operator):"";
-   const statusLabel=status==="have"?"EN COLECCIÓN":status==="pending"?"PENDIENTE":"NUEVA MATRÍCULA";
-   return '<div class="flight-result">'+airlineLogoMarkup(g.flights)+'<span><span class="flight-reg">'+esc(g.registration)+'</span><div class="flight-model">'+esc(model)+operator+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+statusLabel+'</span></div>';
+   const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)+" · "+esc(f.filterType)).join(" / ");
+   const model=g.known?.model||g.model||g.known?.category||"Modelo pendiente";
+   return '<div class="flight-result">'+airlineLogoMarkup(g.flights)+'<span><span class="flight-reg">'+esc(g.registration)+'</span><div class="flight-model">'+esc(model)+(g.known?.operator?' · '+esc(g.known.operator):'')+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+(status==="have"?"LO TIENES":"TE FALTA")+'</span></div>';
   }).join("");
-  const uniqueCount=aircraft.length,repeated=arrivals.length-uniqueCount;
-  output.innerHTML='<div class="import-summary"><div class="import-metric"><b>'+arrivals.length+'</b><span>Vuelos en las fotos</span></div><div class="import-metric"><b>'+uniqueCount+'</b><span>Matrículas distintas</span></div><div class="import-metric"><b>'+repeated+'</b><span>Filas agrupadas</span></div></div>'+
-   '<h4 style="color:#67d6a0;margin:16px 0 8px">✓ EN TU COLECCIÓN · '+have.length+'</h4><div class="flight-results">'+(have.length?renderGroup(have,"have"):'<p class="connection-note">Ninguna coincidencia.</p>')+'</div>'+
-   '<h4 style="color:#e7bd72;margin:20px 0 8px">◷ PENDIENTES · '+pending.length+'</h4><div class="flight-results">'+(pending.length?renderGroup(pending,"pending"):'<p class="connection-note">No hay matrículas pendientes de completar.</p>')+'</div>'+
-   '<h4 style="color:#65c7ff;margin:20px 0 8px">＋ MATRÍCULAS NUEVAS · '+fresh.length+'</h4><div class="flight-results">'+(fresh.length?renderGroup(fresh,"new"):'<p class="connection-note">No hay matrículas nuevas.</p>')+'</div>'+
-   '<p class="connection-note">Cruce contra '+rows.length+' fichas de aeronaves y '+rawRows.length+' filas del Excel original. La matrícula se normaliza ignorando espacios y guiones. Los vuelos duplicados se agrupan; no se ha añadido ni modificado ningún avistamiento.</p>';
- }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar la colección: '+esc(e.message||e)+'</p><p class="connection-note">Comprueba que la tabla import_aircraft_raw permite lectura SELECT para tu usuario en Supabase.</p>';}
- finally{button.disabled=false;button.textContent="Comparar con mi colección";}
+  const uniqueCount=aircraft.length, repeated=arrivals.length-uniqueCount;
+  output.innerHTML='<div class="results-head"><b>'+uniqueCount+' aeronaves distintas</b><span>'+arrivals.length+' vuelos · '+repeated+' repeticiones agrupadas</span></div>'+
+   '<h4 style="color:#67d6a0;margin:16px 0 8px">✓ YA ESTÁN EN TU COLECCIÓN · '+have.length+'</h4><div class="flight-results">'+(have.length?renderGroup(have,"have"):'<p class="connection-note">Ninguna coincidencia.</p>')+'</div>'+
+   '<h4 style="color:#e7bd72;margin:20px 0 8px">＋ TE FALTAN · '+missing.length+'</h4><div class="flight-results">'+(missing.length?renderGroup(missing,"missing"):'<p class="connection-note">¡Las tienes todas!</p>')+'</div>'+
+   '<p class="connection-note">Comparación realizada contra '+rows.length+' fichas de tu base de datos. Cada matrícula aparece una sola vez; si opera varios vuelos, se muestran juntos sus números y procedencias. No se ha añadido ni modificado ningún avistamiento.</p>';
+ }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar tu colección: '+esc(e.message||e)+'</p>';}
+ finally{button.disabled=false;button.textContent="Comparar llegadas con mi colección";}
 });
 document.getElementById("importExcel").addEventListener("click",function(){document.getElementById("importExcelFile").click();});
 document.getElementById("importExcelFile").addEventListener("change",function(event){handleExcelSelection(event.target.files&&event.target.files[0]);});
