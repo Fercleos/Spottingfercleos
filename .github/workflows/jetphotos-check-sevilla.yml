@@ -19,14 +19,14 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const regs = process.env.REGISTRATIONS.trim().split(/\s+/);
+          const regs = ["N18BN"];
           const results = [];
           const sleep = ms => new Promise(r => setTimeout(r, ms));
           (async () => {
             for (const reg of regs) {
               let item = { registration: reg, status: "error" };
               try {
-                const url = "https://www.jetapi.dev/api?reg=" + encodeURIComponent(reg) + "&only_jp=true&photos=1&flights=0";
+                const url = "https://jetapi.dev/api?reg=" + encodeURIComponent(reg) + "&only_jp=true&photos=1&flights=0";
                 const response = await fetch(url, { headers: { "accept": "application/json" }, signal: AbortSignal.timeout(20000) });
                 item.http_status = response.status;
                 const body = await response.text();
