@@ -232,6 +232,7 @@ body[data-theme="light"] .flights-panel,body[data-theme="light"] .import-panel{b
 .runway-wind-head{fill:#58d5ff;stroke:none}
 .metar-wind strong{display:block;font-size:19px;line-height:1.3}
 .metar-wind small{font-size:10px;color:var(--muted)}
+.sun-times{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff22}.sun-times span{display:block;font-size:7px;font-weight:900;letter-spacing:.08em;color:var(--muted)}.sun-times b{display:block;font-size:13px;line-height:1.25;color:#ffd477;margin-top:2px}.sun-credit{display:inline-block;margin-top:4px;font-size:7px;color:var(--muted);text-decoration:none;opacity:.8}.sun-credit:hover{text-decoration:underline;opacity:1}
 .metar-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .metar-metrics b{display:block;font-size:13px;margin-top:3px;white-space:nowrap}
 .metar-raw{font-size:10px;font-family:ui-monospace,monospace;color:var(--muted);overflow-wrap:anywhere;margin-top:8px}
@@ -320,7 +321,7 @@ body.auth-locked #authGate{display:grid}
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
 <section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>VUELOS DÍA 30 · SEVILLA LEZL</h3><p>83 registros recibidos en tus fotografías. Las matrículas repetidas se agrupan para mostrar cada aeronave una sola vez, conservando todos sus vuelos y procedencias.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">VUELOS DÍA 30</button></div><div id="flightCompareResults"><p class="connection-note">Consulta los vuelos del día 30 y sus matrículas.</p></div></section>
  <section class="photo-hero" aria-label="Banner de Spottingfercleos con el Antonov UR-UZP"></section>
- <section class="metar-panel" id="metarPanel" aria-label="Meteorología del aeropuerto de Sevilla" aria-live="polite"><div class="metar-head"><div><span class="metar-kicker">SEVILLA · LEZL / SVQ</span><strong>METEOROLOGÍA AERONÁUTICA</strong></div><span class="metar-live" id="metarUpdated">Consultando METAR…</span></div><div class="metar-main"><div class="metar-runway" id="metarRunway"><small>PISTA · LEZL</small><svg class="runway-mini" viewBox="0 0 220 58" role="img" aria-label="Pista de Sevilla, cabeceras 09 y 27"><rect class="runway-surface" x="7" y="13" width="206" height="36" rx="4"/><path class="runway-center" d="M18 31H202"/><g class="runway-mark"><path d="M19 17v8 M25 17v8 M31 17v8 M37 17v8 M43 17v8 M49 17v8 M171 17v8 M177 17v8 M183 17v8 M189 17v8 M195 17v8 M201 17v8"/></g><text class="runway-number" x="55" y="37">09</text><text class="runway-number" x="149" y="37">27</text><g id="metarWindArrow" transform="rotate(0 110 8)"><path class="runway-wind-arrow" d="M110 10V2 M105 7L110 2L115 7"/><path class="runway-wind-head" d="M110 0L106 6H114Z"/></g></svg><strong>—</strong><span>Esperando observación</span></div><div class="metar-wind"><span>VIENTO</span><strong id="metarWind">—</strong><small id="metarWindDetail">Dirección y velocidad</small></div><div class="metar-metrics"><div><small>TEMP.</small><b id="metarTemp">—</b></div><div><small>QNH</small><b id="metarQnh">—</b></div><div><small>VISIBILIDAD</small><b id="metarVis">—</b></div></div></div><div class="metar-raw" id="metarRaw">Cargando último informe METAR de LEZL…</div><div class="metar-foot">Pista estimada por componente de viento · La pista real la determina ATC</div></section>
+ <section class="metar-panel" id="metarPanel" aria-label="Meteorología del aeropuerto de Sevilla" aria-live="polite"><div class="metar-head"><div><span class="metar-kicker">SEVILLA · LEZL / SVQ</span><strong>METEOROLOGÍA AERONÁUTICA</strong></div><span class="metar-live" id="metarUpdated">Consultando METAR…</span></div><div class="metar-main"><div class="metar-runway" id="metarRunway"><small>PISTA · LEZL</small><svg class="runway-mini" viewBox="0 0 220 58" role="img" aria-label="Pista de Sevilla, cabeceras 09 y 27"><rect class="runway-surface" x="7" y="13" width="206" height="36" rx="4"/><path class="runway-center" d="M18 31H202"/><g class="runway-mark"><path d="M19 17v8 M25 17v8 M31 17v8 M37 17v8 M43 17v8 M49 17v8 M171 17v8 M177 17v8 M183 17v8 M189 17v8 M195 17v8 M201 17v8"/></g><text class="runway-number" x="55" y="37">09</text><text class="runway-number" x="149" y="37">27</text><g id="metarWindArrow" transform="rotate(0 110 8)"><path class="runway-wind-arrow" d="M110 10V2 M105 7L110 2L115 7"/><path class="runway-wind-head" d="M110 0L106 6H114Z"/></g></svg><strong>—</strong><span>Esperando observación</span></div><div class="metar-wind"><span>VIENTO</span><strong id="metarWind">—</strong><small id="metarWindDetail">Dirección y velocidad</small><div class="sun-times"><div><span>AMANECER</span><b id="sunriseTime">—</b></div><div><span>ATARDECER</span><b id="sunsetTime">—</b></div></div><a class="sun-credit" href="https://sunrise-sunset.org" target="_blank" rel="noopener">Datos solares · Sunrise-Sunset.org</a></div><div class="metar-metrics"><div><small>TEMP.</small><b id="metarTemp">—</b></div><div><small>QNH</small><b id="metarQnh">—</b></div><div><small>VISIBILIDAD</small><b id="metarVis">—</b></div></div></div><div class="metar-raw" id="metarRaw">Cargando último informe METAR de LEZL…</div><div class="metar-foot">Pista estimada por componente de viento · La pista real la determina ATC</div></section>
  <section class="stats stats-polished">
   <div class="stat"><span>Aeronaves fotografiadas</span><strong id="aircraftCount">—</strong><small>Fichas de tu colección</small></div>
   <div class="stat"><span>Capturas este año</span><strong id="sightingCount">—</strong><small id="sightingCountNote">Avistamientos registrados</small></div>
@@ -1243,6 +1244,15 @@ updateBackToTop();
   const cross=Math.abs(v*Math.sin((d-axis)*Math.PI/180));
   return {name:chosen,detail:"Viento de cara "+Math.round(best)+" kt · Cruzado "+Math.round(cross)+" kt"};
  }
+ async function refreshSunTimes(){
+  try{
+   const response=await fetch("https://api.sunrise-sunset.org/v2?lat=37.4180&lng=-5.8931",{method:"GET",headers:{Accept:"application/json"},cache:"no-cache"});
+   if(!response.ok)throw new Error("No se pudieron consultar las horas solares");
+   const data=await response.json();
+   const format=value=>value?new Intl.DateTimeFormat("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"}).format(new Date(value)):"—";
+   show("sunriseTime",format(data.sunrise));show("sunsetTime",format(data.sunset));
+  }catch(error){show("sunriseTime","—");show("sunsetTime","—");console.warn("Horas solares LEZL:",error);}
+ }
  async function refresh(){
   try{
    const response=await fetch(api,{method:"GET",headers:{Accept:"application/json"},cache:"no-store"});
@@ -1278,7 +1288,9 @@ updateBackToTop();
   }
  }
  refresh();
+ refreshSunTimes();
  setInterval(refresh,5*60*1000);
+ setInterval(refreshSunTimes,60*60*1000);
  const retry=$("metarPanel");
  if(retry)retry.addEventListener("click",event=>{if(event.target.closest(".metar-panel"))refresh();});
 })();
