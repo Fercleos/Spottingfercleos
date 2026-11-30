@@ -305,6 +305,8 @@ body[data-theme="light"] .metar-runway strong{color:#087dbd}
 body[data-theme="light"] .bottom-actions .export-app,body[data-theme="light"] .bottom-actions .theme-toggle{background:linear-gradient(145deg,#f8fbfd 0%,#dce4ea 52%,#f4f7f9 100%);border-color:#aab7c2;color:#294357;box-shadow:inset 0 1px 2px #fff,0 3px 9px #26374626}
 @media(max-width:760px){.bottom-actions .top-actions{display:flex;gap:7px;flex-wrap:nowrap;justify-content:space-between}.bottom-actions .export-app{height:64px;flex:1 1 0;padding:6px 5px;font-size:10px;white-space:normal;line-height:1.2}.bottom-actions .adsb-link{height:64px;width:64px;flex:0 0 64px}.bottom-actions .theme-toggle{height:64px;width:64px;flex:0 0 64px;font-size:10px;padding:4px}.bottom-actions{overflow:hidden}}
 
+.flights-page main>*:not(#flightsPanel){display:none!important}.flights-page #flightsPanel{display:block!important;min-height:calc(100vh - 150px);margin:8px 0 24px;padding:22px;box-sizing:border-box}.flights-page main{min-height:calc(100vh - 80px)}
+@media(max-width:760px){.flights-page main{padding-top:16px}.flights-page #flightsPanel{min-height:calc(100vh - 120px);margin:0 0 18px;padding:17px 14px}}
 /* Acceso privado a Spottingfercleos */
 body.auth-locked .shell{visibility:hidden}
 #authGate{display:none;position:fixed;inset:0;z-index:1000;place-items:center;padding:22px;background:radial-gradient(ellipse at 75% -15%,#173b58 0,transparent 45%),#08111c}
@@ -646,6 +648,7 @@ function organizerDivision(category){
  return "Otros registros";
 }
 async function loadModelOrganizer(){
+ document.body.classList.remove("flights-page");
  document.body.classList.remove("home-dashboard");
  document.getElementById("pageTitle").textContent="Mi colección por modelos";
  document.body.classList.add("category-open");
@@ -724,6 +727,7 @@ function updateBrowseHeading(){
  document.getElementById("browseDescription").textContent=selected?"Aeronaves registradas en esta división.":"Por matrícula, modelo, operador o número de serie.";
 }
 function selectCategory(name){
+ document.body.classList.remove("flights-page");
  document.body.classList.remove("home-dashboard");
  selected=name;
  searchTerm="";
@@ -753,6 +757,7 @@ function backToDivisions(){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function goHome(){
+ document.body.classList.remove("flights-page");
  const flightsPanel=document.getElementById("flightsPanel");
  const importPanel=document.getElementById("importPanel");
  if(flightsPanel)flightsPanel.classList.remove("open");
@@ -912,7 +917,7 @@ document.querySelectorAll("[data-page]").forEach(function(button){
    if(button.dataset.page==="Inicio"){goHome();}
    else if(button.dataset.page==="Aeronaves"){loadModelOrganizer().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
    else if(button.dataset.page==="Aeropuertos"){loadAirportSummary().then(()=>{document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});}).catch(error=>showError(error));}
-   else if(button.dataset.page==="Vuelos SVQ"){const panel=document.getElementById("flightsPanel");panel.classList.add("open");panel.scrollIntoView({behavior:"smooth",block:"start"});}
+   else if(button.dataset.page==="Vuelos SVQ"){document.body.classList.remove("home-dashboard");document.body.classList.add("flights-page");const panel=document.getElementById("flightsPanel");panel.classList.add("open");window.scrollTo({top:0,behavior:"smooth"});}
  });
  
 });
@@ -946,6 +951,7 @@ async function fetchAllSightings(){
  return all;
 }
 async function loadAirportSummary(){
+ document.body.classList.remove("flights-page");
  document.body.classList.remove("home-dashboard");
  setPreview('<b>Preparando tus aeropuertos…</b><p class="connection-note">Contando los aviones distintos que has fotografiado.</p>');
  try{
@@ -1111,7 +1117,7 @@ async function importExcelIntoDatabase(){
   const close=document.getElementById("closeImportError");if(close)close.addEventListener("click",function(){document.getElementById("importPanel").classList.remove("open");});
  }finally{if(confirmButton&&confirmButton.isConnected)confirmButton.disabled=false;}
 }
-document.getElementById("showFlights").addEventListener("click",function(){const p=document.getElementById("flightsPanel");p.classList.toggle("open");if(p.classList.contains("open"))p.scrollIntoView({behavior:"smooth",block:"start"});});
+document.getElementById("showFlights").addEventListener("click",function(){document.body.classList.remove("home-dashboard");document.body.classList.add("flights-page");const p=document.getElementById("flightsPanel");p.classList.add("open");window.scrollTo({top:0,behavior:"smooth"});document.querySelectorAll("[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page==="Vuelos SVQ"));});
  document.getElementById("backToTop").addEventListener("click",goHome);
 
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
