@@ -113,6 +113,12 @@ body{
 .hero{background:linear-gradient(112deg,#202f3c 0%,#1b2a37 54%,#243a4b 100%);border-color:#3b617b}
 .stat{background:linear-gradient(145deg,#202e3a,#19242f)}
 .user{background:#202d39}
+.adsb-link{width:64px;height:64px;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #71889a;border-radius:50%;background:linear-gradient(145deg,#263e52,#172736 58%,#30495d);color:#dceaf4;text-decoration:none;box-shadow:inset 0 1px 2px #ffffff35,0 3px 9px #0005;flex:0 0 auto;transition:transform .18s,border-color .18s}
+.adsb-link svg{width:31px;height:31px;display:block}
+.adsb-link span{font-size:8px;line-height:1;font-weight:900;letter-spacing:.12em;color:#8edcff}
+.adsb-link:hover{transform:translateY(-1px);border-color:#65cfff}
+body[data-theme="light"] .adsb-link{background:linear-gradient(145deg,#f8fbfd,#d5e1e9 58%,#eef4f8);color:#29475d;border-color:#aabac6;box-shadow:inset 0 1px 2px #fff,0 3px 9px #26374626}
+
 .nav button:hover,.nav button.active{background:#263b4d}
 .cat:hover,.cat.selected{background:linear-gradient(90deg,rgba(43,132,187,.18),transparent)}
 .cat.selected .cat-info b,.cat .cat-arrow,.eyebrow,.hero-tag,.ico,.mobilebar button.active{color:var(--cyan)}
@@ -371,7 +377,7 @@ body.auth-locked #authGate{display:grid}
  </section>
 
  <section class="categories" id="categories"></section>
- <div class="bottom-actions"><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><div class="user">● &nbsp; PERFIL PERSONAL</div></div></div>
+ <div class="bottom-actions"><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><a class="adsb-link" href="https://globe.adsbexchange.com/" target="_blank" rel="noopener noreferrer" aria-label="Abrir ADS-B Exchange directamente en el mapa" title="ADS-B Exchange · Mapa"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".75"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 24 39 9M24 5v5M43 24h-5M24 43v-5M5 24h5" fill="none" stroke="#65d4ff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 24 37 11" stroke="#65d4ff" stroke-width="2.8" stroke-linecap="round"/></svg><span>ADSB</span></a></div></div>
  <div class="section-head" id="browseHead"><div><h3 id="browseTitle">Buscar en mi colección</h3><p id="browseDescription">Por matrícula, modelo, operador o número de serie.</p></div><button class="all-link" id="backToDivisions" hidden>← Volver a divisiones</button></div>
  <div class="searchrow"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn">Buscar aeronave</button></div>
  <section class="preview" id="preview" aria-live="polite"><b>Conectando con Supabase…</b><p>Estamos cargando tus aeronaves y avistamientos.</p></section>
