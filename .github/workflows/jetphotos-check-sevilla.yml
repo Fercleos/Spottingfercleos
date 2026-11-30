@@ -2,8 +2,7 @@ name: JetPhotos check - Sevilla arrivals
 
 on:
   push:
-    paths:
-      - ".github/workflows/jetphotos-check-sevilla.yml"
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const regs = process.env.REGISTRATIONS.trim().split(/\\s+/);
+          const regs = process.env.REGISTRATIONS.trim().split(/\s+/);
           const results = [];
           const sleep = ms => new Promise(r => setTimeout(r, ms));
           (async () => {
@@ -60,7 +59,7 @@ jobs:
               "Errores: " + errors,
               "Sin resultados o respuesta no reconocida: " + results.filter(x => x.status === "no_results_or_unknown").length,
               "N18BN: " + (results.find(x => x.registration === "N18BN")?.status || "no consultada")
-            ].join("\\n"));
+            ].join("\n"));
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
       - name: Upload lookup results
