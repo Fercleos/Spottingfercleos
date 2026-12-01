@@ -1034,7 +1034,16 @@ async function loadSightings(aircraftId,button){
 }
 async function runSearch(){
  searchTerm=document.getElementById("search").value.trim();
- loadAircraft(true);
+ if(!searchTerm){setPreview('<div class="empty-state">Escribe una matrícula, modelo, operador o número de serie para buscar en tu colección.</div>');document.body.classList.remove("home-dashboard");document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});return;}
+ document.body.classList.remove("home-dashboard");
+ document.body.classList.add("category-open");
+ selected=null;
+ document.getElementById("categories").hidden=true;
+ document.getElementById("backToDivisions").hidden=false;
+ document.getElementById("pageTitle").textContent="Buscar aeronave";
+ updateBrowseHeading();
+ await loadAircraft(true);
+ document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("backToDivisions").addEventListener("click",backToDivisions);
 document.getElementById("searchBtn").addEventListener("click",runSearch);
