@@ -516,7 +516,28 @@ body.auth-locked #authGate{display:grid}
 @media(min-width:761px){
  .model-rank{display:grid;grid-template-columns:minmax(0,1fr);max-width:100%}
 }
-\n/* Fecha de la última fotografía mostrada en los resultados del buscador */\n.aircraft-photo-date{display:block;flex-basis:100%;margin-top:5px;color:#67c9f5;font-size:11px;font-weight:700;letter-spacing:.04em;text-align:left}\n</style>
+\n/* Fecha de la última fotografía mostrada en los resultados del buscador */\n.aircraft-photo-date{display:block;flex-basis:100%;margin-top:5px;color:#67c9f5;font-size:11px;font-weight:700;letter-spacing:.04em;text-align:left}\n
+/* Comparador de flotas: acabado plata */
+.fleet-compare-panel{margin:0 0 22px;padding:14px;border:1px solid #9eabb7;border-radius:16px;background:linear-gradient(145deg,#354553 0%,#202d39 52%,#465563 100%);box-shadow:inset 0 1px 2px #ffffff30,0 4px 12px #0004;color:#edf3f7}
+.fleet-compare-panel[hidden]{display:none!important}.fleet-compare-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.fleet-kicker{font-size:8px;font-weight:900;letter-spacing:.14em;color:#72cfff}.fleet-compare-head h3{margin:3px 0 4px;font-size:17px}
+.fleet-compare-head p,.fleet-compare-output p{margin:0;color:#c5d2dc;font-size:11px;line-height:1.45}
+.fleet-close{width:30px;height:30px;border:1px solid #9eabb7;border-radius:50%;background:#ffffff12;color:inherit}
+.fleet-field{display:block;margin-top:12px}.fleet-field span{display:block;margin-bottom:5px;font-size:9px;font-weight:900;letter-spacing:.1em;color:#c5d2dc}
+.fleet-field input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9eabb7;border-radius:10px;background:#17232e;color:#f4f7fa;font:inherit}
+.fleet-file{display:flex;flex-direction:column;gap:4px;margin-top:9px;padding:11px 12px;border:1px dashed #9eabb7;border-radius:10px;background:#ffffff0b;cursor:pointer}
+.fleet-file span{font-size:11px;font-weight:800}.fleet-file small{font-size:9px;color:#c5d2dc}
+.fleet-compare-button{width:100%;margin-top:9px;padding:11px;border:1px solid #59b9e8;border-radius:10px;background:linear-gradient(135deg,#168bd0,#12649b);color:white;font-weight:900;font-size:11px}
+.fleet-compare-button:disabled{opacity:.45;cursor:not-allowed}.fleet-compare-output{margin-top:10px}
+.fleet-score{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.fleet-score>div{padding:9px 5px;text-align:center;border:1px solid #ffffff25;border-radius:10px;background:#ffffff0b}
+.fleet-score strong{display:block;font-size:20px}.fleet-score span{display:block;font-size:8px;color:#c5d2dc}
+.fleet-meter{height:7px;border-radius:9px;background:#ffffff20;overflow:hidden;margin:8px 0}.fleet-meter i{display:block;height:100%;background:#4fc58a;border-radius:9px}
+.fleet-list{margin-top:10px;padding-top:9px;border-top:1px solid #ffffff25}.fleet-list h4{margin:0 0 6px;font-size:11px}.fleet-list ul{margin:0;padding-left:17px;max-height:210px;overflow:auto;font-size:10px;line-height:1.7;color:#e3ebf1}
+.fleet-found{color:#7fe0a8}.fleet-missing{color:#ffbd75}
+body[data-theme="light"] .fleet-compare-panel{background:linear-gradient(145deg,#202c36,#101a23 52%,#35424e);border-color:#8799a8;color:#f3f6f8}
+body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-theme="light"] .fleet-compare-panel .fleet-compare-output p,body[data-theme="light"] .fleet-compare-panel .fleet-field span,body[data-theme="light"] .fleet-compare-panel .fleet-file small{color:#c5d2dc}
+@media(max-width:760px){.fleet-compare-panel{padding:12px;margin-bottom:16px}.fleet-score strong{font-size:18px}}
+</style>
 </head>
 <body class="auth-locked home-dashboard">
 <section id="authGate" aria-label="Acceso privado">
@@ -552,7 +573,15 @@ body.auth-locked #authGate{display:grid}
  </section>
 
  <section class="categories" id="categories"></section>
- <div class="bottom-actions"><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><a class="adsb-link" href="https://globe.adsbexchange.com/" target="_blank" rel="noopener noreferrer" aria-label="Abrir ADS-B Exchange directamente en el mapa" title="ADS-B Exchange · Mapa"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".75"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 24 39 9M24 5v5M43 24h-5M24 43v-5M5 24h5" fill="none" stroke="#65d4ff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 24 37 11" stroke="#65d4ff" stroke-width="2.8" stroke-linecap="round"/></svg><span>ADSB</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button></div></div>
+ <div class="bottom-actions"><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><button class="export-app" id="compareFleet" type="button">◎ Comparar flota</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><a class="adsb-link" href="https://globe.adsbexchange.com/" target="_blank" rel="noopener noreferrer" aria-label="Abrir ADS-B Exchange directamente en el mapa" title="ADS-B Exchange · Mapa"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".75"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 24 39 9M24 5v5M43 24h-5M24 43v-5M5 24h5" fill="none" stroke="#65d4ff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 24 37 11" stroke="#65d4ff" stroke-width="2.8" stroke-linecap="round"/></svg><span>ADSB</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button></div></div>
+ <section id="fleetComparePanel" class="fleet-compare-panel" hidden aria-live="polite">
+  <div class="fleet-compare-head"><div><span class="fleet-kicker">SPOTTINGFERCLEOS · FLEET TOOL</span><h3>COMPARAR FLOTA</h3><p>Importa un listado de Airfleets y descubre qué matrículas te faltan.</p></div><button type="button" id="closeFleetCompare" class="fleet-close" aria-label="Cerrar comparador">✕</button></div>
+  <label class="fleet-field"><span>COMPAÑÍA</span><input id="fleetCompany" type="text" placeholder="Ej. Ryanair, Iberia, Vueling…"></label>
+  <label class="fleet-file" for="fleetFile"><span>⇧ Seleccionar listado de Airfleets</span><small id="fleetFileName">Admite Excel (.xlsx) y CSV</small></label>
+  <input id="fleetFile" type="file" accept=".xlsx,.xls,.csv" hidden>
+  <button type="button" class="fleet-compare-button" id="runFleetCompare" disabled>COMPARAR CON MI COLECCIÓN</button>
+  <div id="fleetCompareOutput" class="fleet-compare-output"><p>Selecciona el listado de flota para empezar. El archivo se guardará en este dispositivo para futuras comparaciones.</p></div>
+ </section>
  <div class="section-head" id="browseHead"><div><h3 id="browseTitle">Buscar en mi colección</h3><p id="browseDescription">Por matrícula, modelo, operador o número de serie.</p></div><button class="all-link" id="backToDivisions" hidden>← Volver a divisiones</button></div>
  <form class="searchrow" id="homeSearchForm"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn" type="button">Buscar aeronave</button></form>
  <section class="preview" id="preview" aria-live="polite"><b>Conectando con Supabase…</b><p>Estamos cargando tus aeronaves y avistamientos.</p></section>
@@ -1498,4 +1527,54 @@ updateBackToTop();
  if(retry)retry.addEventListener("click",event=>{if(event.target.closest(".metar-panel"))refresh();});
 })();
 </script>
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const fileInput=$("fleetFile"),companyInput=$("fleetCompany"),runButton=$("runFleetCompare");
+ if(!fileInput||!companyInput||!runButton)return;
+ let fleetRows=[];
+ const storageKey="spottingfercleos-fleet-list-v1";
+ const norm=value=>String(value??"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ const clean=value=>String(value??"").trim();
+ function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function parseWorkbook(file){
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onerror=()=>reject(new Error("No se pudo leer el archivo."));
+   reader.onload=e=>{try{
+    let wb;if(/\.csv$/i.test(file.name)){const txt=new TextDecoder("utf-8").decode(e.target.result);wb=XLSX.read(txt,{type:"string"});}else wb=XLSX.read(e.target.result,{type:"array"});
+    let out=[];
+    for(const name of wb.SheetNames){
+     const matrix=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",raw:false,blankrows:false});if(matrix.length<2)continue;
+     const headerAt=matrix.findIndex(row=>row.some(cell=>/registration|matr[ií]cula|aircraft|immatriculation|tail/i.test(String(cell))));
+     const h=headerAt>=0?headerAt:0,heads=matrix[h].map((x,i)=>clean(x)||"COL_"+i);
+     const reg=heads.findIndex(x=>/registration|matr[ií]cula|aircraft|immatriculation|tail|^reg$/i.test(x));
+     if(reg<0)continue;
+     const model=heads.findIndex(x=>/model|type|aircraft type|a\/c type/i.test(x));
+     for(let i=h+1;i<matrix.length;i++){const row=matrix[i],registration=clean(row[reg]).toUpperCase();if(!registration||!/^[A-Z0-9 -]{3,12}$/i.test(registration)||/^(TOTAL|REGISTRATION|MATR[IÍ]CULA|AIRCRAFT)$/i.test(registration))continue;out.push({registration,model:model>=0?clean(row[model]):""});}
+     if(out.length)break;
+    }
+    if(!out.length)reject(new Error("No encuentro matrículas. El archivo debe tener una columna Registration, Aircraft o Matrícula."));else resolve(out);
+   }catch(error){reject(error);}};
+   reader.readAsArrayBuffer(file);
+  });
+ }
+ $("compareFleet").addEventListener("click",()=>{const p=$("fleetComparePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"nearest"});});
+ $("closeFleetCompare").addEventListener("click",()=>$("fleetComparePanel").hidden=true);
+ fileInput.addEventListener("change",async()=>{const file=fileInput.files&&fileInput.files[0];if(!file)return;$("fleetFileName").textContent="Leyendo "+file.name+"…";runButton.disabled=true;try{fleetRows=await parseWorkbook(file);$("fleetFileName").textContent=file.name+" · "+fleetRows.length+" filas";runButton.disabled=false;}catch(error){fleetRows=[];$("fleetFileName").textContent=error.message;}});
+ try{const saved=JSON.parse(localStorage.getItem(storageKey)||"null");if(saved&&Array.isArray(saved.rows)){fleetRows=saved.rows;companyInput.value=saved.company||"";$("fleetFileName").textContent="Listado guardado · "+fleetRows.length+" filas";runButton.disabled=false;}}catch(e){}
+ runButton.addEventListener("click",async()=>{
+  if(!fleetRows.length)return;runButton.disabled=true;runButton.textContent="COMPARANDO…";
+  try{
+   const records=await readAllTable("aircraft","registration");const owned=new Set(records.map(x=>norm(x.registration)).filter(Boolean));
+   const unique=new Map();fleetRows.forEach(x=>{const key=norm(x.registration);if(key&&!unique.has(key))unique.set(key,x);});
+   const all=[...unique.values()],have=all.filter(x=>owned.has(norm(x.registration))),missing=all.filter(x=>!owned.has(norm(x.registration))),pct=all.length?Math.round(have.length/all.length*100):0;
+   localStorage.setItem(storageKey,JSON.stringify({company:companyInput.value.trim(),rows:fleetRows}));
+   $("fleetCompareOutput").innerHTML='<b>'+escapeHtml(companyInput.value.trim()||"Flota importada")+'</b><p>'+all.length+' matrículas únicas en el listado.</p><div class="fleet-score"><div><strong>'+all.length+'</strong><span>FLOTA LISTADA</span></div><div><strong class="fleet-found">'+have.length+'</strong><span>YA LAS TIENES</span></div><div><strong class="fleet-missing">'+missing.length+'</strong><span>TE FALTAN</span></div></div><div class="fleet-meter"><i style="width:'+pct+'%"></i></div><p><b>'+pct+'%</b> de cobertura en tu colección.</p><div class="fleet-list"><h4 class="fleet-missing">TE FALTAN ('+missing.length+')</h4><ul>'+missing.map(x=>'<li><b>'+escapeHtml(x.registration)+'</b>'+(x.model?' · '+escapeHtml(x.model):"")+'</li>').join("")+'</ul></div><div class="fleet-list"><h4 class="fleet-found">YA LAS TIENES ('+have.length+')</h4><ul>'+have.map(x=>'<li><b>'+escapeHtml(x.registration)+'</b>'+(x.model?' · '+escapeHtml(x.model):"")+'</li>').join("")+'</ul></div>';
+  }catch(error){$("fleetCompareOutput").innerHTML='<p>No he podido consultar tu colección: '+escapeHtml(error.message||error)+'</p>';}
+  finally{runButton.disabled=false;runButton.textContent="COMPARAR CON MI COLECCIÓN";}
+ });
+})();
+</script>
+
 </body></html>
