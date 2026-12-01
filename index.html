@@ -540,6 +540,7 @@ body.auth-locked #authGate{display:grid}
 body[data-theme="light"] .fleet-compare-panel{background:linear-gradient(145deg,#202c36,#101a23 52%,#35424e);border-color:#8799a8;color:#f3f6f8}
 body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-theme="light"] .fleet-compare-panel .fleet-compare-output p,body[data-theme="light"] .fleet-compare-panel .fleet-field span,body[data-theme="light"] .fleet-compare-panel .fleet-file small{color:#c5d2dc}
 @media(max-width:760px){.fleet-compare-panel{padding:12px;margin-bottom:16px}.fleet-score strong{font-size:18px}}
+.fleet-source-link{display:block;margin-top:10px;padding:10px;border:1px solid #78a8c8;border-radius:10px;text-align:center;color:#8bd5ff;font-size:10px;font-weight:900;text-decoration:none;background:#ffffff0b}.fleet-field textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #9eabb7;border-radius:10px;background:#17232e;color:#f4f7fa;font:12px/1.5 monospace;resize:vertical}
 </style>
 </head>
 <body class="auth-locked home-dashboard">
@@ -580,8 +581,10 @@ body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-th
  <section id="fleetComparePanel" class="fleet-compare-panel" hidden aria-live="polite">
   <div class="fleet-compare-head"><div><span class="fleet-kicker">SPOTTINGFERCLEOS · FLEET TOOL</span><h3>COMPARAR FLOTA</h3><p>Consulta la flota publicada y descubre qué matrículas te faltan.</p></div><button type="button" id="closeFleetCompare" class="fleet-close" aria-label="Cerrar comparador">✕</button></div>
   <label class="fleet-field"><span>COMPAÑÍA</span><input id="fleetCompany" type="text" placeholder="Ej. Volotea, Ryanair, Iberia…" autocomplete="off"></label>
+  <a class="fleet-source-link" id="fleetSourceLink" href="https://www.google.com/search?q=Volotea+fleet+aircraft+registrations" target="_blank" rel="noopener noreferrer">↗ BUSCAR FLOTA PÚBLICA</a>
+  <label class="fleet-field"><span>PEGA AQUÍ LAS MATRÍCULAS</span><textarea id="fleetRegistrations" rows="5" placeholder="EC-MBK&#10;EC-MVH&#10;EC-NNZ"></textarea></label>
   <button type="button" class="fleet-compare-button" id="runFleetCompare">COMPARAR CON MI COLECCIÓN</button>
-  <div id="fleetCompareOutput" class="fleet-compare-output"><p>Escribe una compañía y pulsa comparar. La primera flota integrada es Volotea; iremos incorporando más compañías.</p></div>
+  <div id="fleetCompareOutput" class="fleet-compare-output"><p>Busca la flota pública de la compañía, copia sus matrículas y pégalas aquí. Volotea ya tiene un listado de prueba incorporado.</p></div>
  </section>
  <div class="section-head" id="browseHead"><div><h3 id="browseTitle">Buscar en mi colección</h3><p id="browseDescription">Por matrícula, modelo, operador o número de serie.</p></div><button class="all-link" id="backToDivisions" hidden>← Volver a divisiones</button></div>
  <form class="searchrow" id="homeSearchForm"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn" type="button">Buscar aeronave</button></form>
@@ -1536,50 +1539,24 @@ updateBackToTop();
  if(!companyInput||!runButton||!output)return;
  const norm=value=>String(value??"").toUpperCase().replace(/[^A-Z0-9]/g,"");
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const fleets={
-  volotea:{
-   name:"Volotea",
-   icao:"VOE",
-   url:"https://planefinder.net/data/airline/VOE/fleet",
-   source:"Plane Finder",
-   updated:"Consulta pública de flota",
-   aircraft:[
-    ["EC-KMI","A320"],["EC-MBK","A320"],["EC-MVH","A320"],["EC-ISI","A320"],["EC-NNZ","A320"],["EC-NNY","A320"],["EC-NOL","A320"],["EC-NOM","A320"],["EC-NON","A320"],["EC-NOP","A320"],["EC-NOQ","A320"],["EC-NOR","A320"],["EC-NOS","A320"],["EC-NOY","A320"],["EC-NPC","A320"],["EC-NPB","A320"],["EC-NQM","A320"],["EC-NQN","A320"],["EC-NTL","A320"],["EC-NTM","A320"],["EC-NTU","A320"],["EC-OEI","A320"],["EC-OEH","A320"],["EC-OJT","A320"],["EC-OOC","A320"],
-    ["EC-MTC","A319"],["EC-MTD","A319"],["EC-MUC","A319"],["EC-MUU","A319"],["EC-MUY","A319"],["EC-NDG","A319"],["EC-NGL","A319"],["EC-NHP","A319"]
-   ]
-  }
- };
- function resolveFleet(value){
-  const key=norm(value);
-  if(["VOLOTEA","VOE","V7","VOLOTEAAIRLINES"].includes(key))return fleets.volotea;
-  return null;
- }
+ const volotea=[["EC-KMI","A320"],["EC-MBK","A320"],["EC-MVH","A320"],["EC-ISI","A320"],["EC-NNZ","A320"],["EC-NNY","A320"],["EC-NOL","A320"],["EC-NOM","A320"],["EC-NON","A320"],["EC-NOP","A320"],["EC-NOQ","A320"],["EC-NOR","A320"],["EC-NOS","A320"],["EC-NOY","A320"],["EC-NPC","A320"],["EC-NPB","A320"],["EC-NQM","A320"],["EC-NQN","A320"],["EC-NTL","A320"],["EC-NTM","A320"],["EC-NTU","A320"],["EC-OEI","A320"],["EC-OEH","A320"],["EC-OJT","A320"],["EC-OOC","A320"],["EC-MTC","A319"],["EC-MTD","A319"],["EC-MUC","A319"],["EC-MUU","A319"],["EC-MUY","A319"],["EC-NDG","A319"],["EC-NGL","A319"],["EC-NHP","A319"]];
+ const companies=["Air Europa","Aegean Airlines","Aeroflot","Air Nostrum","Lufthansa","Edelweiss","British Airways","Aer Lingus","easyJet","Air France HOP","Iberia","Pegasus Airlines","Swiftair","Royal Air Maroc","Ryanair","TAP Express","ASL Airlines Belgium","TUI fly","Turkish Airlines","Transavia","Transavia France","Vueling","Volotea","Wizz Air"];
+ const normCompany=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ function parseRegs(text){const matches=String(text||"").toUpperCase().match(/\b[A-Z]{1,3}-[A-Z0-9]{3,5}\b/g)||[];return [...new Set(matches)].map(registration=>({registration,model:""}));}
  $("compareFleet").addEventListener("click",()=>{const p=$("fleetComparePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"nearest"});});
  $("closeFleetCompare").addEventListener("click",()=>{$("fleetComparePanel").hidden=true;});
  companyInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();runButton.click();}});
  runButton.addEventListener("click",async()=>{
-  const fleet=resolveFleet(companyInput.value);
-  if(!fleet){
-   output.innerHTML='<p class="import-warning">Todavía no tengo integrada la flota de esa compañía. De momento está disponible <b>Volotea</b>. Iremos añadiendo compañías usando sus listados públicos.</p>';
-   return;
-  }
-  runButton.disabled=true;runButton.textContent="CONSULTANDO TU COLECCIÓN…";
+  const company=companyInput.value.trim();if(!company){output.innerHTML="<p>Escribe una compañía.</p>";return;}
+  let all=normCompany(company)==="volotea"||normCompany(company)==="voe"?volotea.map(([registration,model])=>({registration,model})):parseRegs($("fleetRegistrations").value);
+  if(!all.length){output.innerHTML="<p class='import-warning'>Para esta compañía, abre el listado público, copia las matrículas y pégalas en el recuadro. La comparación solo usa las matrículas aportadas; no inventa datos.</p>";return;}
+  runButton.disabled=true;runButton.textContent="COMPARANDO…";
   try{
-   if(typeof readAllTable!=="function")throw new Error("No está disponible la conexión con tu colección.");
-   const records=await readAllTable("aircraft","registration,model,category,operator");
-   const owned=new Set(records.map(x=>norm(x.registration)).filter(Boolean));
-   const all=fleet.aircraft.map(([registration,model])=>({registration,model}));
-   const have=all.filter(x=>owned.has(norm(x.registration)));
-   const missing=all.filter(x=>!owned.has(norm(x.registration)));
-   const pct=all.length?Math.round(have.length/all.length*100):0;
-   const list=(items)=>items.map(x=>'<li><b>'+escapeHtml(x.registration)+'</b><span>'+escapeHtml(x.model)+'</span></li>').join("");
-   output.innerHTML='<div class="results-head"><b>'+escapeHtml(fleet.name)+' · '+all.length+' aeronaves</b><a href="'+fleet.url+'" target="_blank" rel="noopener noreferrer">Ver fuente ↗</a></div>'+
-    '<div class="fleet-score"><div><strong>'+all.length+'</strong><span>FLOTA LISTADA</span></div><div><strong class="fleet-found">'+have.length+'</strong><span>YA LAS TIENES</span></div><div><strong class="fleet-missing">'+missing.length+'</strong><span>TE FALTAN</span></div></div>'+
-    '<div class="fleet-meter"><i style="width:'+pct+'%"></i></div><p><b>'+pct+'%</b> de cobertura de tu colección.</p>'+
-    '<div class="fleet-list"><h4 class="fleet-missing">TE FALTAN ('+missing.length+')</h4><ul>'+ (missing.length?list(missing):'<li>¡No te falta ninguna!</li>')+'</ul></div>'+
-    '<div class="fleet-list"><h4 class="fleet-found">YA LAS TIENES ('+have.length+')</h4><ul>'+ (have.length?list(have):'<li>Aún no tienes ninguna de esta flota.</li>')+'</ul></div>'+
-    '<p class="connection-note">Fuente: <a href="'+fleet.url+'" target="_blank" rel="noopener noreferrer">'+fleet.source+'</a>. La lista refleja los datos publicados por la fuente en el momento de la consulta; puede haber diferencias temporales respecto a la flota operativa real. Las matrículas se comparan sin guiones ni espacios. No se modifica ningún registro de tu colección.</p>';
-  }catch(error){output.innerHTML='<p class="import-warning">No he podido consultar tu colección: '+escapeHtml(error.message||error)+'</p>';}
+   const records=await readAllTable("aircraft","registration,model,category,operator"),owned=new Set(records.map(x=>norm(x.registration)).filter(Boolean));
+   const have=all.filter(x=>owned.has(norm(x.registration))),missing=all.filter(x=>!owned.has(norm(x.registration))),pct=Math.round(have.length/all.length*100);
+   const list=items=>items.map(x=>"<li><b>"+x.registration+"</b>"+(x.model?" · "+x.model:"")+"</li>").join("");
+   output.innerHTML="<b>"+company+" · "+all.length+" matrículas</b><div class='fleet-score'><div><strong>"+all.length+"</strong><span>LISTADAS</span></div><div><strong class='fleet-found'>"+have.length+"</strong><span>YA LAS TIENES</span></div><div><strong class='fleet-missing'>"+missing.length+"</strong><span>TE FALTAN</span></div></div><div class='fleet-meter'><i style='width:"+pct+"%'></i></div><p><b>"+pct+"%</b> de cobertura de este listado.</p><div class='fleet-list'><h4 class='fleet-missing'>TE FALTAN ("+missing.length+")</h4><ul>"+(missing.length?list(missing):"<li>¡No te falta ninguna!</li>")+"</ul></div><div class='fleet-list'><h4 class='fleet-found'>YA LAS TIENES ("+have.length+")</h4><ul>"+(have.length?list(have):"<li>Aún no tienes ninguna.</li>")+"</ul></div><p>Comparación gratuita con las matrículas copiadas del listado público. No garantiza que el listado cubra toda la flota activa.</p>";
+  }catch(error){output.innerHTML="<p>No he podido consultar tu colección: "+String(error.message||error)+"</p>";}
   finally{runButton.disabled=false;runButton.textContent="COMPARAR CON MI COLECCIÓN";}
  });
 })();
