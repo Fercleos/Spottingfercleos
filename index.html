@@ -1033,16 +1033,20 @@ async function loadSightings(aircraftId,button){
  button.textContent="Ocultar avistamientos";
 }
 async function runSearch(){
- searchTerm=document.getElementById("search").value.trim();
- if(!searchTerm){setPreview('<div class="empty-state">Escribe una matrícula, modelo, operador o número de serie para buscar en tu colección.</div>');document.body.classList.remove("home-dashboard");document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});return;}
- document.body.classList.remove("home-dashboard");
+ const input=document.getElementById("search");
+ const button=document.getElementById("searchBtn");
+ searchTerm=String(input.value||"").trim();
+ document.body.classList.remove("home-dashboard","flights-page");
  document.body.classList.add("category-open");
  selected=null;
  document.getElementById("categories").hidden=true;
  document.getElementById("backToDivisions").hidden=false;
  document.getElementById("pageTitle").textContent="Buscar aeronave";
  updateBrowseHeading();
- await loadAircraft(true);
+ if(!searchTerm){setPreview('<div class="empty-state">Escribe una matrícula, modelo, operador o número de serie para buscar en tu colección.</div>');document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});return;}
+ button.disabled=true;button.textContent="Buscando…";
+ try{await loadAircraft(true);}catch(error){showError(error);}
+ finally{button.disabled=false;button.textContent="Buscar aeronave";}
  document.getElementById("browseHead").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("backToDivisions").addEventListener("click",backToDivisions);
