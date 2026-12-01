@@ -577,7 +577,7 @@ body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-th
  <section id="fleetComparePanel" class="fleet-compare-panel" hidden aria-live="polite">
   <div class="fleet-compare-head"><div><span class="fleet-kicker">SPOTTINGFERCLEOS · FLEET TOOL</span><h3>COMPARAR FLOTA</h3><p>Importa un listado de Airfleets y descubre qué matrículas te faltan.</p></div><button type="button" id="closeFleetCompare" class="fleet-close" aria-label="Cerrar comparador">✕</button></div>
   <label class="fleet-field"><span>COMPAÑÍA</span><input id="fleetCompany" type="text" placeholder="Ej. Ryanair, Iberia, Vueling…"></label>
-  <label class="fleet-file" for="fleetFile"><span>⇧ Seleccionar listado de Airfleets</span><small id="fleetFileName">Admite Excel (.xlsx) y CSV</small></label>
+  <button type="button" class="fleet-file" id="chooseFleetFile"><span>⇧ Seleccionar listado de Airfleets</span><small id="fleetFileName">Admite Excel (.xlsx) y CSV</small></button>
   <input id="fleetFile" type="file" accept=".xlsx,.xls,.csv" hidden>
   <button type="button" class="fleet-compare-button" id="runFleetCompare" disabled>COMPARAR CON MI COLECCIÓN</button>
   <div id="fleetCompareOutput" class="fleet-compare-output"><p>Selecciona el listado de flota para empezar. El archivo se guardará en este dispositivo para futuras comparaciones.</p></div>
@@ -1559,6 +1559,7 @@ updateBackToTop();
    reader.readAsArrayBuffer(file);
   });
  }
+ $("chooseFleetFile").addEventListener("click",()=>fileInput.click());
  $("compareFleet").addEventListener("click",()=>{const p=$("fleetComparePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"nearest"});});
  $("closeFleetCompare").addEventListener("click",()=>$("fleetComparePanel").hidden=true);
  fileInput.addEventListener("change",async()=>{const file=fileInput.files&&fileInput.files[0];if(!file)return;$("fleetFileName").textContent="Leyendo "+file.name+"…";runButton.disabled=true;try{fleetRows=await parseWorkbook(file);$("fleetFileName").textContent=file.name+" · "+fleetRows.length+" filas";runButton.disabled=false;}catch(error){fleetRows=[];$("fleetFileName").textContent=error.message;}});
