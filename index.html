@@ -526,6 +526,9 @@ body.auth-locked #authGate{display:grid}
 .fleet-field{display:block;margin-top:12px}.fleet-field span{display:block;margin-bottom:5px;font-size:9px;font-weight:900;letter-spacing:.1em;color:#c5d2dc}
 .fleet-field input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #9eabb7;border-radius:10px;background:#17232e;color:#f4f7fa;font:inherit}
 .fleet-file{display:flex;flex-direction:column;gap:4px;margin-top:9px;padding:11px 12px;border:1px dashed #9eabb7;border-radius:10px;background:#ffffff0b;cursor:pointer}
+.fleet-file-picker{position:relative;min-height:48px;justify-content:center;isolation:isolate}
+.fleet-file-picker input[type=file]{display:block!important;position:absolute;inset:0;width:100%;height:100%;opacity:0.01;cursor:pointer;z-index:2;font-size:100px}
+.fleet-file-picker:focus-within{outline:2px solid #65caff;outline-offset:2px}
 .fleet-file span{font-size:11px;font-weight:800}.fleet-file small{font-size:9px;color:#c5d2dc}
 .fleet-compare-button{width:100%;margin-top:9px;padding:11px;border:1px solid #59b9e8;border-radius:10px;background:linear-gradient(135deg,#168bd0,#12649b);color:white;font-weight:900;font-size:11px}
 .fleet-compare-button:disabled{opacity:.45;cursor:not-allowed}.fleet-compare-output{margin-top:10px}
@@ -577,8 +580,7 @@ body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-th
  <section id="fleetComparePanel" class="fleet-compare-panel" hidden aria-live="polite">
   <div class="fleet-compare-head"><div><span class="fleet-kicker">SPOTTINGFERCLEOS · FLEET TOOL</span><h3>COMPARAR FLOTA</h3><p>Importa un listado de Airfleets y descubre qué matrículas te faltan.</p></div><button type="button" id="closeFleetCompare" class="fleet-close" aria-label="Cerrar comparador">✕</button></div>
   <label class="fleet-field"><span>COMPAÑÍA</span><input id="fleetCompany" type="text" placeholder="Ej. Ryanair, Iberia, Vueling…"></label>
-  <button type="button" class="fleet-file" id="chooseFleetFile"><span>⇧ Seleccionar listado de Airfleets</span><small id="fleetFileName">Admite Excel (.xlsx) y CSV</small></button>
-  <input id="fleetFile" type="file" accept=".xlsx,.xls,.csv" hidden>
+  <label class="fleet-file fleet-file-picker" for="fleetFile"><span>⇧ Seleccionar listado de Airfleets</span><small id="fleetFileName">Toca aquí para elegir Excel (.xlsx) o CSV</small><input id="fleetFile" type="file" accept=".xlsx,.xls,.csv" aria-label="Seleccionar archivo de flota"></label>
   <button type="button" class="fleet-compare-button" id="runFleetCompare" disabled>COMPARAR CON MI COLECCIÓN</button>
   <div id="fleetCompareOutput" class="fleet-compare-output"><p>Selecciona el listado de flota para empezar. El archivo se guardará en este dispositivo para futuras comparaciones.</p></div>
  </section>
@@ -1559,7 +1561,6 @@ updateBackToTop();
    reader.readAsArrayBuffer(file);
   });
  }
- $("chooseFleetFile").addEventListener("click",()=>fileInput.click());
  $("compareFleet").addEventListener("click",()=>{const p=$("fleetComparePanel");p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:"smooth",block:"nearest"});});
  $("closeFleetCompare").addEventListener("click",()=>$("fleetComparePanel").hidden=true);
  fileInput.addEventListener("change",async()=>{const file=fileInput.files&&fileInput.files[0];if(!file)return;$("fleetFileName").textContent="Leyendo "+file.name+"…";runButton.disabled=true;try{fleetRows=await parseWorkbook(file);$("fleetFileName").textContent=file.name+" · "+fleetRows.length+" filas";runButton.disabled=false;}catch(error){fleetRows=[];$("fleetFileName").textContent=error.message;}});
