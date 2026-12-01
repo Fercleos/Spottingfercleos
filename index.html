@@ -659,6 +659,7 @@ const airlineBrands=[
  {prefix:["RAM"],name:"Royal Air Maroc",slug:"royalairmaroc",logoUrl:"assets/royal-air-maroc.svg",abbr:"ROYAL AIR MAROC",className:"royalairmaroc"},
  {prefix:["RYR"],name:"Ryanair",slug:"ryanair",logoUrl:"https://commons.wikimedia.org/wiki/Special:FilePath/Ryanair_wordmark.svg",abbr:"RYANAIR",className:"ryanair"},
  {prefix:["TAP"],name:"TAP Express",slug:"tap",logoUrl:"https://commons.wikimedia.org/wiki/Special:FilePath/TAP_Express_Logo.svg",abbr:"TAP EXPRESS",className:""},
+ {prefix:["TAY"],name:"ASL Airlines Belgium",slug:"asllines",logoUrl:"https://commons.wikimedia.org/wiki/Special:FilePath/ASL_Airlines_Belgium_Logo.svg",abbr:"ASL AIRLINES",className:"asl"},
  {prefix:["TFL"],name:"TUI fly",slug:"tuifly",logoUrl:"https://commons.wikimedia.org/wiki/Special:FilePath/TUIfly_Logo_2016.svg",abbr:"TUI fly",className:"tuifly"},
  {prefix:["THY"],name:"Turkish Airlines",slug:"turkishairlines",abbr:"TURKISH",className:""},
  {prefix:["TRA"],name:"Transavia",slug:"transavia",logoUrl:"https://commons.wikimedia.org/wiki/Special:FilePath/Transavia_2025_logo.svg",abbr:"TRANSAVIA",className:"transavia"},
@@ -763,7 +764,9 @@ function modelFamilyPhoto(maker,family,original){
  const file=familyPhoto[family];
  return file?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(file)+"?width=640":modelPhotoUrl(original);
 }
-function organizerDivision(category){
+function organizerDivision(category,registration){
+ const reg=String(registration||"").toUpperCase().replace(/[- ]/g,"");
+ if(reg==="OEIXE")return "Transporte";
  const c=String(category||"").toLowerCase();
  if(c.includes("civil"))return "Aviación civil";
  if(c.includes("jet"))return "Jets privados";
@@ -788,11 +791,11 @@ async function loadModelOrganizer(){
  document.getElementById("search").closest(".searchrow").hidden=true;
  setPreview('<div class="model-organizer"><p class="connection-note">Organizando tu colección por divisiones y familias…</p></div>');
  try{
-  const rows=await readAllTable("aircraft","id,model,category");
+  const rows=await readAllTable("aircraft","id,model,category,registration,operator");
   const divisions=["Aviación civil","Jets privados","Transporte","Helicópteros","Militares de España","Militares de Estados Unidos","Militares","Otros registros"];
   const divMap=new Map();
   rows.forEach(a=>{
-   const division=organizerDivision(a.category);
+   const division=organizerDivision(a.category,a.registration);
    const {maker,family}=normalizeModelFamily(a.model);
    if(!divMap.has(division))divMap.set(division,new Map());
    const makers=divMap.get(division);
@@ -998,13 +1001,13 @@ async function loadAircraft(reset){
  if(reset){currentOffset=0;totalRows=0;}
  setPreview('<b>'+(selected?esc(selected):"Todas las aeronaves")+'</b><p class="connection-note">Consultando y organizando tu colección…</p>');
  let query=db.from("aircraft").select("*",{count:"exact"});
- const category=selectedCategory();if(category)query=query.eq("category",category);
+ const category=selectedCategory();if(category==="Transporte"){query=query.or("category.eq.Transporte,registration.eq.OEIXE,registration.eq.OE-IXE");}else if(category==="Civil"){query=query.eq("category",category).neq("registration","OEIXE").neq("registration","OE-IXE");}else if(category){query=query.eq("category",category);}
  if(searchTerm){const term=searchTerm.replace(/[,%()]/g," ").replace(/\s+/g," ").trim();if(term){const pattern="%"+term+"%";query=query.or("registration.ilike."+pattern+",model.ilike."+pattern+",operator.ilike."+pattern+",serial.ilike."+pattern);}}
  const all=[];let from=0;const batch=1000;
  while(true){const result=await query.order("operator",{ascending:true}).order("model",{ascending:true,nullsFirst:false}).order("registration",{ascending:true}).range(from,from+batch-1);if(result.error){showError(result.error);return;}const rows=result.data||[];all.push(...rows);totalRows=result.count||0;if(rows.length<batch)break;from+=batch;}
  const orderLabel=category==="Civil"?"aerolínea y modelo":(["Militar","Militar España","Militar EEUU"].includes(category)?"país, fuerza aérea y modelo":"operador y modelo");
  const heading='<div class="results-head"><span><b>'+totalRows.toLocaleString("es-ES")+'</b> aeronaves encontradas</span><span>Ordenadas por '+orderLabel+'</span></div>';
- const cards=renderModelGroups(all);setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>'));
+ const normalizedAll=all.map(a=>{const reg=String(a.registration||"").toUpperCase().replace(/[- ]/g,"");return reg==="OEIXE"?{...a,category:"Transporte",operator:"ASL Airlines Belgium",model:"Boeing 737-8AS(BCF)"}:a;});const cards=renderModelGroups(normalizedAll);setPreview(heading+(cards?'<div class="results-list">'+cards+'</div>':'<div class="empty-state">No se han encontrado aeronaves con esos criterios.</div>'));
 }
 
 async function loadSightings(aircraftId,button){
