@@ -554,7 +554,7 @@ body.auth-locked #authGate{display:grid}
  <section class="categories" id="categories"></section>
  <div class="bottom-actions"><div class="top-actions"><button class="export-app" id="showFlights" type="button">✈ Vuelos SVQ</button><button class="export-app" id="importExcel" type="button">⇧ Importar Excel</button><input id="importExcelFile" type="file" accept=".xlsx,.xls" hidden><button class="install-app" id="installApp" type="button">＋ Instalar app</button><a class="adsb-link" href="https://globe.adsbexchange.com/" target="_blank" rel="noopener noreferrer" aria-label="Abrir ADS-B Exchange directamente en el mapa" title="ADS-B Exchange · Mapa"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/><circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".75"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 24 39 9M24 5v5M43 24h-5M24 43v-5M5 24h5" fill="none" stroke="#65d4ff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 24 37 11" stroke="#65d4ff" stroke-width="2.8" stroke-linecap="round"/></svg><span>ADSB</span></a><button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar a modo día" title="Cambiar tema">☀️ Día</button></div></div>
  <div class="section-head" id="browseHead"><div><h3 id="browseTitle">Buscar en mi colección</h3><p id="browseDescription">Por matrícula, modelo, operador o número de serie.</p></div><button class="all-link" id="backToDivisions" hidden>← Volver a divisiones</button></div>
- <form class="searchrow" id="homeSearchForm"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn" type="submit">Buscar aeronave</button></form>
+ <form class="searchrow" id="homeSearchForm"><label class="searchbox"><span>⌕</span><input id="search" placeholder="Ej. EC-MXY, A320, Iberia…" autocomplete="off"></label><button class="primary" id="searchBtn" type="button">Buscar aeronave</button></form>
  <section class="preview" id="preview" aria-live="polite"><b>Conectando con Supabase…</b><p>Estamos cargando tus aeronaves y avistamientos.</p></section>
  <div class="footer"><span>SPOTTINGFERCLEOS · AIRCRAFT DATABASE</span><span>VERSIÓN 0.1 · DISEÑO PRELIMINAR</span></div>
 </main>
@@ -1384,6 +1384,23 @@ window.addEventListener("scroll",updateBackToTop,{passive:true});
 window.addEventListener("resize",updateBackToTop);
 if(backToTopButton)backToTopButton.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 updateBackToTop();
+</script>
+
+<script>
+// Control independiente del buscador de Inicio: evita depender del submit del formulario.
+(function(){
+ const button=document.getElementById("searchBtn");
+ if(!button || button.dataset.homeSearchBound==="1") return;
+ button.dataset.homeSearchBound="1";
+ button.addEventListener("click",function(event){
+  event.preventDefault();
+  if(typeof window.runSearch==="function") window.runSearch();
+  else {
+   const preview=document.getElementById("preview");
+   if(preview) preview.innerHTML='<div class="empty-state">No se ha podido iniciar la búsqueda. Recarga la aplicación.</div>';
+  }
+ });
+})();
 </script>
 
 <script>
