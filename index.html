@@ -704,7 +704,7 @@ const airlineBrands=[
 ];
 function airlineForFlight(flight){
  const code=String(flight||"").toUpperCase().replace(/[0-9].*$/,"");
- return (code.startsWith("IB")?airlineBrands.find(b=>b.name==="Iberia"):airlineBrands.find(b=>b.prefix.includes(code)))||null;
+ return airlineBrands.find(b=>b.prefix.includes(code))||(code.startsWith("IB")?airlineBrands.find(b=>b.name==="Iberia"):null)||null;
 }
 function airlineLogoMarkup(flights){
  const brand=flights.map(f=>airlineForFlight(f.flight)).find(Boolean);
