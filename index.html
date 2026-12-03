@@ -709,7 +709,8 @@ function airlineForFlight(flight){
 function airlineLogoMarkup(flights){
  const brand=flights.map(f=>airlineForFlight(f.flight)).find(Boolean);
  if(!brand)return '<span class="airline-mark"><span class="airline-fallback">'+(flights.length>1?flights.length+' vuelos':'AVIACIÓN')+'</span></span>';
- const url=brand.logoUrl||('https://cdn.simpleicons.org/'+brand.slug);
+ if(!brand.logoUrl)return '<span class="airline-mark '+brand.className+'" title="'+esc(brand.name)+'"><span class="airline-fallback">'+esc(brand.abbr)+'</span></span>';
+ const url=brand.logoUrl;
  return '<span class="airline-mark '+brand.className+'" title="'+esc(brand.name)+'"><img src="'+url+'" alt="'+esc(brand.name)+'" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'airline-fallback\',textContent:'+JSON.stringify(brand.abbr)+'}))"></span>';
 }
 function esc(value){
