@@ -699,7 +699,10 @@ const airlineBrands=[
  {prefix:["WMT","WUK","WZZ"],name:"Wizz Air",slug:"wizzair",abbr:"WIZZ AIR",className:""},
 ];
 function airlineForFlight(flight){
- const code=String(flight||"").toUpperCase().replace(/[0-9].*$/,"");
+ const raw=String(flight||"").toUpperCase().trim();
+ // RocketRoute puede mostrar separadores o caracteres poco legibles antes del número;
+ // tomamos las tres primeras letras del indicativo para identificar la compañía.
+ const code=(raw.match(/^[A-Z]{3}/)||[])[0]||"";
  return airlineBrands.find(b=>b.prefix.includes(code))||(code.startsWith("IB")?airlineBrands.find(b=>b.name==="Iberia"):null)||null;
 }
 function airlineLogoMarkup(flights){
