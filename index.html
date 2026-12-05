@@ -917,20 +917,20 @@ function modelPhotoUrl(model){
  return match?(match[1].startsWith("assets/")?"./"+match[1]:"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(match[1])+"?width=480"):"";
 }
 function normalizeModelFamily(raw){
- const s=String(raw||"").toUpperCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[–—]/g,"-").replace(/\\s+/g," ").trim();
+ const s=String(raw||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[–—]/g,"-").replace(/\s+/g," ").trim();
  const has=(re)=>re.test(s);
  // Fabricante primero, familia después: las variantes y submodelos quedan agrupados.
- if(has(/\\b(?:BOMBARDIER|BD[- ]?100|BD[- ]?700|GLOBAL EXPRESS|GLOBAL [456]\\d{3}|CHALLENGER|LEARJET|CRJ[- ]?\\d{3})\\b/)){
-  if(has(/\\bCRJ[- ]?200/))return {maker:"Bombardier",family:"CRJ-200"};
-  if(has(/\\bCRJ[- ]?1000/))return {maker:"Bombardier",family:"CRJ-1000"};
-  if(has(/\\bCRJ[- ]?700/))return {maker:"Bombardier",family:"CRJ-700"};
-  if(has(/\\bCRJ[- ]?900/))return {maker:"Bombardier",family:"CRJ-900"};
-  if(has(/\\bBD[- ]?100|CHALLENGER/))return {maker:"Bombardier",family:"Challenger 300/350"};
-  if(has(/\\bBD[- ]?700|GLOBAL/))return {maker:"Bombardier",family:"Global"};
-  if(has(/\\bLEARJET/))return {maker:"Bombardier",family:"Learjet"};
+ if(has(/\b(?:BOMBARDIER|BD[- ]?100|BD[- ]?700|GLOBAL EXPRESS|GLOBAL [456]\d{3}|CHALLENGER|LEARJET|CRJ[- ]?\d{3})\b/)){
+  if(has(/\bCRJ[- ]?200/))return {maker:"Bombardier",family:"CRJ-200"};
+  if(has(/\bCRJ[- ]?1000/))return {maker:"Bombardier",family:"CRJ-1000"};
+  if(has(/\bCRJ[- ]?700/))return {maker:"Bombardier",family:"CRJ-700"};
+  if(has(/\bCRJ[- ]?900/))return {maker:"Bombardier",family:"CRJ-900"};
+  if(has(/\bBD[- ]?100|CHALLENGER/))return {maker:"Bombardier",family:"Challenger 300/350"};
+  if(has(/\bBD[- ]?700|GLOBAL/))return {maker:"Bombardier",family:"Global"};
+  if(has(/\bLEARJET/))return {maker:"Bombardier",family:"Learjet"};
   return {maker:"Bombardier",family:"Otros Bombardier"};
  }
- if(has(/\\bBEECHCRAFT|\\bKING AIR|\\bBARON 5|\\bBONANZA|\\bPREMIER 1|\\bHAWKER 7\\d{2}/)){
+ if(has(/\bBEECHCRAFT|\bKING AIR|\bBARON 5|\bBONANZA|\bPREMIER 1|\bHAWKER 7\d{2}/)){
   if(has(/KING AIR|B200|B300|B350/))return {maker:"Beechcraft",family:"King Air"};
   if(has(/BARON/))return {maker:"Beechcraft",family:"Baron"};
   if(has(/BONANZA/))return {maker:"Beechcraft",family:"Bonanza"};
@@ -938,17 +938,17 @@ function normalizeModelFamily(raw){
   if(has(/HAWKER/))return {maker:"Beechcraft",family:"Hawker"};
   return {maker:"Beechcraft",family:"Otros Beechcraft"};
  }
- if(has(/\\bAIRBUS\\b|\\bA[ -]?3\\d{2}[A-Z]?\\b|\\bA[ -]?220\\b|\\bA[ -]?400M\\b/)){
+ if(has(/\bAIRBUS\b|\bA[ -]?3\d{2}[A-Z]?\b|\bA[ -]?220\b|\bA[ -]?400M\b/)){
   const rules=[["A380",/A[ -]?380/],["A350",/A[ -]?350/],["A340",/A[ -]?340/],["A330 MRTT",/A330[ -]?MRTT/],["A330",/A[ -]?330/],["A321",/A[ -]?321/],["A320",/A[ -]?320/],["A319",/A[ -]?319/],["A318",/A[ -]?318/],["A220",/A[ -]?220/],["A400M",/A[ -]?400M/]];
   for(const [family,re] of rules)if(re.test(s))return {maker:"Airbus",family};
   if(has(/C[ -]?295|CN[ -]?235|C[ -]?212/))return {maker:"Airbus / CASA",family:has(/295/)?"C295":has(/235/)?"CN-235":"C-212"};
  }
- if(has(/\\bBOEING\\b|\\bB[ -]?7\\d{2}\\b|\\bC[ -]?17\\b|\\bAH[ -]?64\\b|\\bCH[ -]?47\\b/)){
+ if(has(/\bBOEING\b|\bB[ -]?7\d{2}\b|\bC[ -]?17\b|\bAH[ -]?64\b|\bCH[ -]?47\b/)){
   for(const [family,re] of [["787",/787/],["777",/777/],["767",/767/],["757",/757/],["747",/747/],["737",/737/],["727",/727/],["717",/717/],["C-17",/C[ -]?17/],["AH-64 Apache",/AH[ -]?64/],["CH-47 Chinook",/CH[ -]?47/]])if(re.test(s))return {maker:"Boeing",family};
  }
- if(has(/\\bATR\\b/))return {maker:"ATR",family:has(/42/)?"ATR 42":"ATR 72"};
- if(has(/\\bEMBRAER\\b|\\bERJ?[- ]?(170|175|190|195)\\b|\\bE[- ]?JET/))return {maker:"Embraer",family:has(/175/)?"E175":has(/170/)?"E170":has(/195/)?"E195":has(/190/)?"E190":"Otros Embraer"};
- if(has(/\\bCESSNA\\b|\\bCITATION\\b|\\bCARAVAN\\b|\\bSKYMASTER\\b/)){
+ if(has(/\bATR\b/))return {maker:"ATR",family:has(/42/)?"ATR 42":"ATR 72"};
+ if(has(/\bEMBRAER\b|\bERJ?[- ]?(170|175|190|195)\b|\bE[- ]?JET/))return {maker:"Embraer",family:has(/175/)?"E175":has(/170/)?"E170":has(/195/)?"E195":has(/190/)?"E190":"Otros Embraer"};
+ if(has(/\bCESSNA\b|\bCITATION\b|\bCARAVAN\b|\bSKYMASTER\b/)){
   if(has(/LATITUDE/))return {maker:"Cessna",family:"Citation Latitude"};
   if(has(/LONGITUDE/))return {maker:"Cessna",family:"Citation Longitude"};
   if(has(/SOVEREIGN/))return {maker:"Cessna",family:"Citation Sovereign"};
@@ -957,7 +957,7 @@ function normalizeModelFamily(raw){
   if(has(/T337|SKYMASTER/))return {maker:"Cessna",family:"337 Skymaster"};
   return {maker:"Cessna",family:"Citation / otros"};
  }
- if(has(/\\bGULFSTREAM\\b|\\bG[ -]?[IVV]\\b|\\bG[2-8]\\d{2}/)){
+ if(has(/\bGULFSTREAM\b|\bG[ -]?[IVV]\b|\bG[2-8]\d{2}/)){
   if(has(/G650/))return {maker:"Gulfstream",family:"G650"};
   if(has(/G550/))return {maker:"Gulfstream",family:"G550"};
   if(has(/G500/))return {maker:"Gulfstream",family:"G500"};
@@ -965,7 +965,7 @@ function normalizeModelFamily(raw){
   if(has(/G200/))return {maker:"Gulfstream",family:"G200"};
   return {maker:"Gulfstream",family:"Otros Gulfstream"};
  }
- if(has(/\\bDASSAULT\\b|\\bFALCON\\b|\\bRAFALE\\b|\\bMIRAGE\\b/)){
+ if(has(/\bDASSAULT\b|\bFALCON\b|\bRAFALE\b|\bMIRAGE\b/)){
   if(has(/RAFALE/))return {maker:"Dassault",family:"Rafale"};
   if(has(/MIRAGE/))return {maker:"Dassault",family:"Mirage"};
   if(has(/FALCON 7X|FALCON 8X/))return {maker:"Dassault",family:"Falcon 7X / 8X"};
@@ -974,23 +974,23 @@ function normalizeModelFamily(raw){
   if(has(/FALCON 50/))return {maker:"Dassault",family:"Falcon 50"};
   return {maker:"Dassault",family:"Otros Falcon"};
  }
- if(has(/\\bDORNIER\\b|\\bDO[ -]?328\\b/))return {maker:"Dornier",family:"328"};
- if(has(/\\bPILATUS\\b|\\bPC[ -]?12\\b|\\bPC[ -]?24\\b/))return {maker:"Pilatus",family:has(/PC[ -]?24/)?"PC-24":"PC-12"};
- if(has(/\\bPIPER\\b|\\bPA[ -]?\d{2}/))return {maker:"Piper",family:"Piper"};
- if(has(/\\bDE HAVILLAND\\b|\\bDHC[ -]?8\\b|\\bDASH[ -]?8\\b|\\bQ400\\b/))return {maker:"De Havilland Canada",family:"Dash 8"};
- if(has(/\\bSAAB\\b|\\bSAAB 340\\b|\\bSAAB 2000\\b/))return {maker:"Saab",family:has(/2000/)?"Saab 2000":"Saab 340"};
- if(has(/\\bFOKKER\\b|\\bF[ -]?70\\b|\\bF[ -]?100\\b/))return {maker:"Fokker",family:has(/100/)?"Fokker 100":"Fokker 70"};
- if(has(/\\bLOCKHEED\\b|\\bC[ -]?130\\b|\\bP[ -]?3\\b|\\bORION\\b|\\bF[ -]?16\\b|\\bF[ -]?35\\b/)){
+ if(has(/\bDORNIER\b|\bDO[ -]?328\b/))return {maker:"Dornier",family:"328"};
+ if(has(/\bPILATUS\b|\bPC[ -]?12\b|\bPC[ -]?24\b/))return {maker:"Pilatus",family:has(/PC[ -]?24/)?"PC-24":"PC-12"};
+ if(has(/\bPIPER\b|\bPA[ -]?\d{2}/))return {maker:"Piper",family:"Piper"};
+ if(has(/\bDE HAVILLAND\b|\bDHC[ -]?8\b|\bDASH[ -]?8\b|\bQ400\b/))return {maker:"De Havilland Canada",family:"Dash 8"};
+ if(has(/\bSAAB\b|\bSAAB 340\b|\bSAAB 2000\b/))return {maker:"Saab",family:has(/2000/)?"Saab 2000":"Saab 340"};
+ if(has(/\bFOKKER\b|\bF[ -]?70\b|\bF[ -]?100\b/))return {maker:"Fokker",family:has(/100/)?"Fokker 100":"Fokker 70"};
+ if(has(/\bLOCKHEED\b|\bC[ -]?130\b|\bP[ -]?3\b|\bORION\b|\bF[ -]?16\b|\bF[ -]?35\b/)){
   if(has(/F[ -]?16/))return {maker:"Lockheed Martin",family:"F-16"};
   if(has(/F[ -]?35/))return {maker:"Lockheed Martin",family:"F-35"};
   if(has(/P[ -]?3|ORION/))return {maker:"Lockheed Martin",family:"P-3 Orion"};
   return {maker:"Lockheed Martin",family:"C-130"};
  }
- if(has(/\\bEUROFIGHTER\\b|\\bTYPHOON\\b/))return {maker:"Eurofighter",family:"Typhoon"};
- if(has(/\\bPANAVIA\\b|\\bTORNADO\\b/))return {maker:"Panavia",family:"Tornado"};
- if(has(/\\bNORTHROP\\b|\\bF[ -]?5\\b|\\bB[ -]?2\\b/))return {maker:"Northrop",family:has(/B[ -]?2/)?"B-2":"F-5"};
- if(has(/\\bSIKORSKY\\b|\\bBLACK HAWK\\b|\\bUH[ -]?60\\b/))return {maker:"Sikorsky",family:"UH-60"};
- if(has(/\\bCASA\\b|\\bCN[ -]?235\\b|\\bC[ -]?212\\b/))return {maker:"Airbus / CASA",family:has(/235/)?"CN-235":"C-212"};
+ if(has(/\bEUROFIGHTER\b|\bTYPHOON\b/))return {maker:"Eurofighter",family:"Typhoon"};
+ if(has(/\bPANAVIA\b|\bTORNADO\b/))return {maker:"Panavia",family:"Tornado"};
+ if(has(/\bNORTHROP\b|\bF[ -]?5\b|\bB[ -]?2\b/))return {maker:"Northrop",family:has(/B[ -]?2/)?"B-2":"F-5"};
+ if(has(/\bSIKORSKY\b|\bBLACK HAWK\b|\bUH[ -]?60\b/))return {maker:"Sikorsky",family:"UH-60"};
+ if(has(/\bCASA\b|\bCN[ -]?235\b|\bC[ -]?212\b/))return {maker:"Airbus / CASA",family:has(/235/)?"CN-235":"C-212"};
  return {maker:"Otros fabricantes",family:s||"Modelo no indicado"};
 }
 const modelMakerOrder=["Airbus","Boeing","Embraer","ATR","Bombardier","Beechcraft","Cessna","Gulfstream","Dassault","Pilatus","Piper","De Havilland Canada","Saab","Fokker","Dornier","Airbus / CASA","Lockheed Martin","Eurofighter","Panavia","Northrop","Sikorsky","Otros fabricantes"];
