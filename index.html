@@ -25,6 +25,12 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 /* Encuadre sin bandas grises: las fotos llenan el marco */
 .cat[data-cat="HELICÓPTEROS"] .cat-photo{object-fit:cover;object-position:center 56%;padding:0;background:transparent}
 .cat[data-cat="CARGO"] .cat-photo{object-fit:cover;object-position:center 58%;padding:0;background:transparent}.cat-photo-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(236,243,248,.19) 0%,rgba(111,145,168,.10) 32%,rgba(21,48,69,.20) 100%);box-shadow:inset 0 0 0 1px rgba(218,231,240,.22)}.cat .cat-info{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px 10px 12px}.cat .cat-info b{display:block;font-size:14px;letter-spacing:.025em}.cat .cat-info .cat-emblems{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.cat .cat-info .cat-emblem{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid rgba(191,211,228,.48);border-radius:999px;background:linear-gradient(145deg,rgba(230,239,247,.16),rgba(22,46,66,.72));box-shadow:inset 0 1px rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.18);color:#fff;font-size:12px;font-weight:800;letter-spacing:.035em;white-space:nowrap}.cat .cat-info .cat-emblem i{font-style:normal;font-size:15px;line-height:1;color:#e5edf4;text-shadow:0 1px 3px rgba(0,0,0,.35)}.cat .cat-info small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.cat .cat-arrow{font-size:25px;color:#b8dff5;line-height:1;padding:0 5px}.cat.selected .cat-info b{color:#9edbff}
+.cat-count-badge{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:4px 7px;border:1px solid rgba(151,190,215,.25);border-radius:8px;background:linear-gradient(145deg,rgba(49,77,97,.58),rgba(22,39,53,.72));box-shadow:inset 0 1px rgba(255,255,255,.07);white-space:nowrap;line-height:1}
+.cat-count-badge .cat-count-number{font-family:Inter,Manrope,system-ui,sans-serif;font-size:13px;font-weight:650;letter-spacing:.015em;font-variant-numeric:tabular-nums;color:#a9d8f2}
+.cat-count-badge .cat-count-label{font-size:8px;font-weight:700;letter-spacing:.08em;color:#9eb3c3}
+.cat.selected .cat-count-badge{border-color:rgba(101,199,245,.38);background:linear-gradient(145deg,rgba(43,94,126,.62),rgba(22,48,66,.82))}
+@media(max-width:420px){.cat-count-badge{padding:4px 5px;gap:4px}.cat-count-badge .cat-count-number{font-size:12px}.cat-count-badge .cat-count-label{font-size:7px}.cat .cat-info{gap:7px;padding-left:8px}}
+
 .searchrow{display:flex;gap:10px;margin-top:18px}.searchbox{display:flex;align-items:center;gap:10px;flex:1;background:#0d1a28;border:1px solid var(--line);border-radius:12px;padding:0 14px}.searchbox span{color:#8da6bb}.searchbox input{width:100%;background:transparent;border:0;outline:0;color:var(--text);padding:13px 0}.searchbox input::placeholder{color:#6e8498}.primary{border:1px solid #438fc0;background:linear-gradient(135deg,#237bad,#18567f);color:#fff;border-radius:12px;padding:0 17px;font-weight:700;font-size:12px}.primary:hover{filter:brightness(1.12)}
 .preview{margin-top:18px;border:1px dashed #38516a;border-radius:14px;padding:19px;color:var(--muted);font-size:13px;background:#0c1926}.preview b{color:#d9e8f5}.preview .pill{display:inline-block;border:1px solid #38536b;border-radius:30px;padding:3px 9px;color:#a9d9f4;font-size:10px;margin-left:7px}
 .footer{margin-top:34px;border-top:1px solid var(--line);padding-top:16px;color:#657e94;font-size:11px;display:flex;justify-content:space-between;gap:12px}
@@ -863,8 +869,8 @@ function categoryName(value){
  return cats.find(function(item){return item.category===value;})?.name||value||"Sin categoría";
 }
 function renderCats(){
- categories.innerHTML=cats.map(function(item){
-  const label=item.displayName||item.name;const title=item.displayName==='USAF & US NAVY'?'<b class="cat-emblems"><span class="cat-emblem"><i>✦</i> USAF</span><span class="cat-emblem"><i>⚓</i> US NAVY</span></b>':'<b>'+esc(label)+'</b>';return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span>'+title+'</span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
+ categories.innerHTML=cats.map(function(item,index){
+  const label=item.displayName||item.name;const title=item.displayName==='USAF & US NAVY'?'<b class="cat-emblems"><span class="cat-emblem"><i>✦</i> USAF</span><span class="cat-emblem"><i>⚓</i> US NAVY</span></b>':'<b>'+esc(label)+'</b>';return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span>'+title+'</span><span class="cat-count-badge" aria-label="Registros fotografiados"><span class="cat-count-number" data-cat-count="'+index+'">—</span><span class="cat-count-label">REG.</span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
  }).join("");
  sideCats.innerHTML=cats.map(function(item){
   return '<button class="'+(selected===item.name?'active':'')+'" data-cat="'+esc(item.name)+'"><span class="ico">'+item.icon+'</span>'+esc(item.name)+'</button>';
@@ -873,7 +879,24 @@ function renderCats(){
   button.addEventListener("click",function(){selectCategory(button.dataset.cat);});
  });
 }
+async function loadCategoryCounts(){
+ if(!db)return;
+ await Promise.all(cats.map(async function(item,index){
+  let query=db.from("aircraft").select("id",{count:"exact",head:true});
+  if(item.category==="Transporte"){
+   query=query.or("category.eq.Transporte,registration.eq.OEIXE,registration.eq.OE-IXE");
+  }else if(item.category==="Civil"){
+   query=query.eq("category","Civil").neq("registration","OEIXE").neq("registration","OE-IXE");
+  }else{
+   query=query.eq("category",item.category);
+  }
+  const result=await query;
+  const target=document.querySelector('[data-cat-count="'+index+'"]');
+  if(target)target.textContent=result.error?"—":(result.count||0).toLocaleString("es-ES");
+ }));
+}
 renderCats();
+loadCategoryCounts().catch(function(error){console.warn("No se han podido cargar los contadores de las divisiones.",error);});
 function setPreview(markup){preview.innerHTML=markup;}
 function showError(error){
  setPreview('<b>No se ha podido leer Supabase.</b><p class="connection-note">'+esc(error?.message||error||"Error de conexión")+'</p><p class="connection-note">Comprueba que las tablas permiten lectura SELECT para el rol anon mediante sus políticas RLS. No se ha modificado ningún dato.</p>');
