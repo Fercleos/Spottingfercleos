@@ -45,6 +45,21 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 @media(max-width:1050px){.cat .cat-photo{height:112px}}
 
 
+/* Actividad anual integrada en cada división del inicio */
+.cat .cat-info .cat-title-block{display:block;min-width:0}
+.cat .cat-year-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;color:#a9bfd2;font-size:9px;line-height:1.2;letter-spacing:.07em}
+.cat .cat-year-line strong{color:#8ed8ff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0}
+.cat .cat-year-track{display:block;width:100%;height:4px;margin-top:4px;overflow:hidden;border-radius:99px;background:rgba(139,164,184,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.24)}
+.cat .cat-year-track>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#238bc7,#68d2ff);box-shadow:0 0 7px rgba(71,184,239,.35);transition:width .45s ease}
+.cat.selected .cat-year-line strong{color:#55c7ff}
+body[data-theme="light"] .cat .cat-year-line{color:#61798b}
+body[data-theme="light"] .cat .cat-year-line strong{color:#087eae}
+body[data-theme="light"] .cat .cat-year-track{background:rgba(83,116,140,.18)}
+@media(max-width:760px){
+ .cat .cat-year-line{font-size:8px;margin-top:4px}
+ .cat .cat-year-line strong{font-size:10px}
+ .cat .cat-year-track{height:3px;margin-top:3px}
+}
 /* Tarjetas uniformes, compactas y con acabado plateado */
 .categories .cat{min-height:0!important;padding:4px 4px!important}
 .categories .cat-photo-wrap{
@@ -1026,7 +1041,9 @@ function categoryName(value){
 }
 function renderCats(){
  categories.innerHTML=cats.map(function(item,index){
-  const label=item.displayName||item.name;const title=item.displayName==='USAF & US NAVY'?'<b class="cat-emblems"><span class="cat-emblem"><i>✦</i> USAF</span><span class="cat-emblem"><i>⚓</i> US NAVY</span></b>':'<b>'+esc(label)+'</b>';return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span>'+title+'</span><span class="cat-count-badge" aria-label="Registros fotografiados"><span class="cat-count-number" data-cat-count="'+index+'">—</span><span class="cat-count-label">REG.</span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
+  const label=item.displayName||item.name;
+  const title=item.displayName==='USAF & US NAVY'?'<b class="cat-emblems"><span class="cat-emblem"><i>✦</i> USAF</span><span class="cat-emblem"><i>⚓</i> US NAVY</span></b>':'<b>'+esc(label)+'</b>';
+  return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span class="cat-title-block">'+title+'<span class="cat-year-line"><span class="cat-year-label">CAPTURAS '+new Date().getFullYear()+'</span><strong data-year-count="'+index+'">—</strong></span><span class="cat-year-track"><span data-year-bar="'+index+'"></span></span></span><span class="cat-count-badge" aria-label="Aeronaves registradas"><span class="cat-count-number" data-cat-count="'+index+'">—</span><span class="cat-count-label">REG.</span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
  }).join("");
  sideCats.innerHTML=cats.map(function(item){
   return '<button class="'+(selected===item.name?'active':'')+'" data-cat="'+esc(item.name)+'"><span class="ico">'+item.icon+'</span>'+esc(item.name)+'</button>';
@@ -1037,18 +1054,31 @@ function renderCats(){
 }
 async function loadCategoryCounts(){
  if(!db)return;
+ const year=new Date().getFullYear(),start=year+"-01-01",end=(year+1)+"-01-01";
  await Promise.all(cats.map(async function(item,index){
-  let query=db.from("aircraft").select("id",{count:"exact",head:true});
+  let aircraftQuery=db.from("aircraft").select("id",{count:"exact",head:true});
   if(item.category==="Transporte"){
-   query=query.or("category.eq.Transporte,registration.eq.OEIXE,registration.eq.OE-IXE");
+   aircraftQuery=aircraftQuery.or("category.eq.Transporte,registration.eq.OEIXE,registration.eq.OE-IXE");
   }else if(item.category==="Civil"){
-   query=query.eq("category","Civil").neq("registration","OEIXE").neq("registration","OE-IXE");
+   aircraftQuery=aircraftQuery.eq("category","Civil").neq("registration","OEIXE").neq("registration","OE-IXE");
   }else{
-   query=query.eq("category",item.category);
+   aircraftQuery=aircraftQuery.eq("category",item.category);
   }
-  const result=await query;
-  const target=document.querySelector('[data-cat-count="'+index+'"]');
-  if(target)target.textContent=result.error?"—":(result.count||0).toLocaleString("es-ES");
+  const aircraftResult=await aircraftQuery;
+  let totalQuery=db.from("sightings").select("id,aircraft!inner(category)",{count:"exact",head:true}).eq("aircraft.category",item.category);
+  let yearQuery=db.from("sightings").select("id,aircraft!inner(category)",{count:"exact",head:true}).eq("aircraft.category",item.category).gte("observed_on",start).lt("observed_on",end);
+  const results=await Promise.all([totalQuery,yearQuery]);
+  const total=results[0].count||0,annual=results[1].count||0;
+  const countTarget=document.querySelector('[data-cat-count="'+index+'"]');
+  const yearTarget=document.querySelector('[data-year-count="'+index+'"]');
+  const barTarget=document.querySelector('[data-year-bar="'+index+'"]');
+  if(countTarget)countTarget.textContent=aircraftResult.error?"—":(aircraftResult.count||0).toLocaleString("es-ES");
+  if(yearTarget)yearTarget.textContent=(results[1].error||results[0].error)?"—":annual.toLocaleString("es-ES");
+  if(barTarget){
+   const ratio=total?Math.min(100,annual/total*100):0;
+   barTarget.style.width=ratio.toFixed(1)+"%";
+   barTarget.title=annual+" capturas este año de "+total+" capturas históricas";
+  }
  }));
 }
 renderCats();
