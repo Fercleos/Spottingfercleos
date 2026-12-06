@@ -45,25 +45,27 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 @media(max-width:1050px){.cat .cat-photo{height:112px}}
 
 
-/* Barra única de capturas: histórico en azul grisáceo y año actual en cian */
+/* Capturas integradas en la pastilla del total: sin texto ni barra suelta */
 .cat .cat-info .cat-title-block{display:block;min-width:0}
-.cat .cat-year-line{display:flex;align-items:center;justify-content:flex-start;gap:3px;margin-top:5px;color:#a9bfd2;font-size:9px;line-height:1.2;letter-spacing:0;white-space:nowrap}
-.cat .cat-year-line strong{color:#c3d6e4;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:0}
-.cat .cat-year-line strong[data-year-count]{color:#55c7ff}
-.cat .cat-year-separator{opacity:.55;padding:0 1px}
-.cat .cat-year-track{position:relative;display:block;width:100%;height:5px;margin-top:4px;overflow:hidden;border-radius:99px;background:rgba(139,164,184,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.24)}
-.cat .cat-total-fill{position:absolute;inset:0 auto 0 0;width:100%;border-radius:inherit;background:linear-gradient(90deg,#526b7d,#7891a2);opacity:.78}
-.cat .cat-year-track>span[data-year-bar]{position:absolute;inset:0 auto 0 0;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#168fc9,#55d0ff);box-shadow:0 0 6px rgba(71,184,239,.35);transition:width .4s ease}
-.cat.selected .cat-year-line strong[data-year-count]{color:#55c7ff}
-body[data-theme="light"] .cat .cat-year-line{color:#61798b}
-body[data-theme="light"] .cat .cat-year-line strong{color:#344f63}
-body[data-theme="light"] .cat .cat-year-line strong[data-year-count]{color:#087eae}
-body[data-theme="light"] .cat .cat-total-fill{background:#9aafbd;opacity:.8}
-body[data-theme="light"] .cat .cat-year-track{background:rgba(83,116,140,.14)}
+.cat .cat-capture-badge{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:3px;min-width:76px;padding:7px 10px 6px;border:1px solid rgba(133,177,204,.42);border-radius:13px;background:linear-gradient(145deg,rgba(43,68,85,.92),rgba(22,39,53,.96));box-shadow:inset 0 1px 2px rgba(255,255,255,.09),0 2px 6px rgba(0,0,0,.2);color:#c3d6e4}
+.cat .cat-count-main{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
+.cat .cat-count-number{font-size:17px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#c3d6e4}
+.cat .cat-count-label{font-size:8px;letter-spacing:.08em;color:#a9bfd2}
+.cat .cat-count-year{display:flex;justify-content:center;align-items:center;min-height:11px;line-height:1}
+.cat .cat-count-year strong{font-size:10px;font-weight:800;color:#55c7ff;font-variant-numeric:tabular-nums}
+.cat .cat-count-track{position:relative;display:block;width:100%;height:3px;overflow:hidden;border-radius:99px;background:rgba(139,164,184,.17)}
+.cat .cat-count-track>span{display:block;width:0;height:100%;border-radius:inherit;background:#45c4fa;box-shadow:0 0 5px rgba(71,184,239,.4);transition:width .4s ease}
+body[data-theme="light"] .cat .cat-capture-badge{background:linear-gradient(145deg,#edf5fa,#dce9f1);border-color:#a9bdcb;box-shadow:inset 0 1px 2px #fff,0 2px 5px #0001}
+body[data-theme="light"] .cat .cat-count-number{color:#29465b}
+body[data-theme="light"] .cat .cat-count-label{color:#627c8f}
+body[data-theme="light"] .cat .cat-count-year strong{color:#087eae}
+body[data-theme="light"] .cat .cat-count-track{background:rgba(83,116,140,.18)}
 @media(max-width:760px){
- .cat .cat-year-line{font-size:8px;margin-top:4px;gap:2px}
- .cat .cat-year-line strong{font-size:9px}
- .cat .cat-year-track{height:4px;margin-top:3px}
+ .cat .cat-capture-badge{min-width:70px;padding:6px 8px 5px;gap:3px;border-radius:12px}
+ .cat .cat-count-number{font-size:15px}
+ .cat .cat-count-label{font-size:7px}
+ .cat .cat-count-year strong{font-size:9px}
+ .cat .cat-count-track{height:3px}
 }
 /* Tarjetas uniformes, compactas y con acabado plateado */
 .categories .cat{min-height:0!important;padding:4px 4px!important}
@@ -1048,7 +1050,7 @@ function renderCats(){
  categories.innerHTML=cats.map(function(item,index){
   const label=item.displayName||item.name;
   const title=item.displayName==='USAF & US NAVY'?'<b class="cat-emblems"><span class="cat-emblem"><i>✦</i> USAF</span><span class="cat-emblem"><i>⚓</i> US NAVY</span></b>':'<b>'+esc(label)+'</b>';
-  return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span class="cat-title-block">'+title+'<span class="cat-year-line"><strong data-total-sightings="'+index+'">—</strong><span> capturas totales</span><span class="cat-year-separator">·</span><strong data-year-count="'+index+'">—</strong><span> en '+new Date().getFullYear()+'</span></span><span class="cat-year-track"><span class="cat-total-fill"></span><span data-year-bar="'+index+'"></span></span></span><span class="cat-count-badge" aria-label="Aeronaves registradas"><span class="cat-count-number" data-cat-count="'+index+'">—</span><span class="cat-count-label">REG.</span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
+  return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span class="cat-title-block">'+title+'</span><span class="cat-count-badge cat-capture-badge" aria-label="Capturas totales y capturas de este año"><span class="cat-count-main"><span class="cat-count-number" data-total-sightings="'+index+'">—</span><span class="cat-count-label">CAPT.</span></span><span class="cat-count-year"><strong data-year-count="'+index+'">—</strong></span><span class="cat-count-track"><span data-year-bar="'+index+'"></span></span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
  }).join("");
  sideCats.innerHTML=cats.map(function(item){
   return '<button class="'+(selected===item.name?'active':'')+'" data-cat="'+esc(item.name)+'"><span class="ico">'+item.icon+'</span>'+esc(item.name)+'</button>';
@@ -1074,17 +1076,15 @@ async function loadCategoryCounts(){
   let yearQuery=db.from("sightings").select("id,aircraft!inner(category)",{count:"exact",head:true}).eq("aircraft.category",item.category).gte("observed_on",start).lt("observed_on",end);
   const results=await Promise.all([totalQuery,yearQuery]);
   const total=results[0].count||0,annual=results[1].count||0;
-  const countTarget=document.querySelector('[data-cat-count="'+index+'"]');
   const totalTarget=document.querySelector('[data-total-sightings="'+index+'"]');
   const yearTarget=document.querySelector('[data-year-count="'+index+'"]');
   const barTarget=document.querySelector('[data-year-bar="'+index+'"]');
-  if(countTarget)countTarget.textContent=aircraftResult.error?"—":(aircraftResult.count||0).toLocaleString("es-ES");
   if(totalTarget)totalTarget.textContent=(results[0].error||results[1].error)?"—":total.toLocaleString("es-ES");
   if(yearTarget)yearTarget.textContent=(results[1].error||results[0].error)?"—":annual.toLocaleString("es-ES");
   if(barTarget){
    const ratio=total?Math.min(100,annual/total*100):0;
    barTarget.style.width=ratio.toFixed(1)+"%";
-   barTarget.title=annual+" capturas en "+year+" de "+total+" capturas históricas";
+   barTarget.title=annual+" capturas de "+total+" totales";
   }
  }));
 }
