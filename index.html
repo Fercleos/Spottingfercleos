@@ -45,29 +45,28 @@ main{padding:30px clamp(18px,4vw,54px) 60px;max-width:1500px;width:100%;margin:a
 @media(max-width:1050px){.cat .cat-photo{height:112px}}
 
 
-/* Capturas integradas en la pastilla del total: sin texto ni barra suelta */
-.cat .cat-info .cat-title-block{display:block;min-width:0}
-.cat .cat-capture-badge{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:3px;min-width:76px;padding:7px 10px 6px;border:1px solid rgba(133,177,204,.42);border-radius:13px;background:linear-gradient(145deg,rgba(43,68,85,.92),rgba(22,39,53,.96));box-shadow:inset 0 1px 2px rgba(255,255,255,.09),0 2px 6px rgba(0,0,0,.2);color:#c3d6e4}
-.cat .cat-count-main{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap}
-.cat .cat-count-number{font-size:17px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#c3d6e4}
-.cat .cat-count-label{font-size:8px;letter-spacing:.08em;color:#a9bfd2}
-.cat .cat-count-year{display:flex;justify-content:center;align-items:center;min-height:11px;line-height:1}
-.cat .cat-count-year strong{font-size:10px;font-weight:800;color:#55c7ff;font-variant-numeric:tabular-nums}
-.cat .cat-count-track{position:relative;display:block;width:100%;height:3px;overflow:hidden;border-radius:99px;background:rgba(139,164,184,.17)}
+/* Pastilla compacta: total y capturas del año en una sola línea */
+.cat .cat-info{min-width:0}
+.cat .cat-info .cat-title-block{display:block;min-width:0;flex:1 1 auto}
+.cat .cat-title-block>b{display:block;max-width:100%;font-size:13px;line-height:1.2}
+.cat .cat-capture-badge{display:flex;flex:0 0 88px;width:88px;min-width:88px;box-sizing:border-box;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;padding:6px 7px 5px;border:1px solid rgba(133,177,204,.42);border-radius:11px;background:linear-gradient(145deg,rgba(43,68,85,.92),rgba(22,39,53,.96));box-shadow:inset 0 1px 2px rgba(255,255,255,.09),0 2px 6px rgba(0,0,0,.2);color:#c3d6e4}
+.cat .cat-count-main{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;line-height:1}
+.cat .cat-count-number{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:#c3d6e4}
+.cat .cat-count-separator{font-size:10px;color:#8298a8}
+.cat .cat-count-year{font-size:12px;font-weight:800;color:#55c7ff;font-variant-numeric:tabular-nums}
+.cat .cat-count-track{position:relative;display:block;width:100%;height:3px;overflow:hidden;border-radius:99px;background:rgba(139,164,184,.2)}
 .cat .cat-count-track>span{display:block;width:0;height:100%;border-radius:inherit;background:#45c4fa;box-shadow:0 0 5px rgba(71,184,239,.4);transition:width .4s ease}
 body[data-theme="light"] .cat .cat-capture-badge{background:linear-gradient(145deg,#edf5fa,#dce9f1);border-color:#a9bdcb;box-shadow:inset 0 1px 2px #fff,0 2px 5px #0001}
 body[data-theme="light"] .cat .cat-count-number{color:#29465b}
-body[data-theme="light"] .cat .cat-count-label{color:#627c8f}
-body[data-theme="light"] .cat .cat-count-year strong{color:#087eae}
+body[data-theme="light"] .cat .cat-count-separator{color:#8298a8}
+body[data-theme="light"] .cat .cat-count-year{color:#087eae}
 body[data-theme="light"] .cat .cat-count-track{background:rgba(83,116,140,.18)}
 @media(max-width:760px){
- .cat .cat-capture-badge{min-width:70px;padding:6px 8px 5px;gap:3px;border-radius:12px}
- .cat .cat-count-number{font-size:15px}
- .cat .cat-count-label{font-size:7px}
- .cat .cat-count-year strong{font-size:9px}
- .cat .cat-count-track{height:3px}
-}
-/* Tarjetas uniformes, compactas y con acabado plateado */
+ .cat .cat-capture-badge{flex-basis:82px;width:82px;min-width:82px;padding:6px 6px 5px;gap:4px;border-radius:10px}
+ .cat .cat-count-number{font-size:13px}
+ .cat .cat-count-year{font-size:11px}
+ .cat .cat-title-block>b{font-size:12px}
+}/* Tarjetas uniformes, compactas y con acabado plateado */
 .categories .cat{min-height:0!important;padding:4px 4px!important}
 .categories .cat-photo-wrap{
  flex:0 0 22%!important;width:22%!important;min-width:22%!important;max-width:22%!important;
@@ -1048,9 +1047,9 @@ function categoryName(value){
 }
 function renderCats(){
  categories.innerHTML=cats.map(function(item,index){
-  const label=item.displayName||item.name;
+  const label=item.name==="AERONAVES MILITARES DE ESPAÑA"?"MILITARES ESPAÑA":(item.displayName||item.name);
   const title=item.displayName==='USAF & US NAVY'?'<b class="cat-emblems"><span class="cat-emblem"><i>✦</i> USAF</span><span class="cat-emblem"><i>⚓</i> US NAVY</span></b>':'<b>'+esc(label)+'</b>';
-  return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span class="cat-title-block">'+title+'</span><span class="cat-count-badge cat-capture-badge" aria-label="Capturas totales y capturas de este año"><span class="cat-count-main"><span class="cat-count-number" data-total-sightings="'+index+'">—</span><span class="cat-count-label">CAPT.</span></span><span class="cat-count-year"><strong data-year-count="'+index+'">—</strong></span><span class="cat-count-track"><span data-year-bar="'+index+'"></span></span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
+  return '<button class="cat '+(selected===item.name?'selected':'')+'" data-cat="'+esc(item.name)+'"><span class="cat-photo-wrap"><img class="cat-photo" src="'+item.photo+'" alt="'+esc(label)+'" loading="lazy"></span><span class="cat-info"><span class="cat-title-block">'+title+'</span><span class="cat-count-badge cat-capture-badge" aria-label="Capturas totales y capturas de este año"><span class="cat-count-main"><span class="cat-count-number" data-total-sightings="'+index+'">—</span><span class="cat-count-separator">·</span><strong class="cat-count-year" data-year-count="'+index+'">—</strong></span><span class="cat-count-track"><span data-year-bar="'+index+'"></span></span></span><span class="cat-arrow" aria-hidden="true">›</span></span></button>';
  }).join("");
  sideCats.innerHTML=cats.map(function(item){
   return '<button class="'+(selected===item.name?'active':'')+'" data-cat="'+esc(item.name)+'"><span class="ico">'+item.icon+'</span>'+esc(item.name)+'</button>';
