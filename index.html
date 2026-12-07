@@ -605,7 +605,7 @@ body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-th
  <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1></header>
  
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
-<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>VUELOS DÍA 6 · SEVILLA LEZL</h3><p>Listado ampliado de llegadas del 6 de diciembre a partir de las capturas de RocketRoute. Se muestran matrícula, modelo, procedencia y hora ETA/ATA; las matrículas repetidas se agrupan.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">VUELOS DÍA 6</button></div><div id="flightCompareResults"><p class="connection-note">Consulta las llegadas del día 6 de diciembre, sus matrículas y horarios.</p></div></section>
+<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>VUELOS DÍA 8 · SEVILLA LEZL</h3><p>25 llegadas tomadas de las capturas de RocketRoute del martes 8 de diciembre. Las matrículas se contrastan con tu colección y se agrupan si se repiten.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">COMPARAR CON MI COLECCIÓN</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Comparar con mi colección» para identificar matrículas que ya tienes y las que te faltan.</p></div></section></section>
  <section class="photo-hero" aria-label="Banner de Spottingfercleos con el Antonov UR-UZP"></section>
  <section class="metar-panel" id="metarPanel" aria-label="Meteorología del aeropuerto de Sevilla" aria-live="polite"><div class="metar-head"><div><span class="metar-kicker">SEVILLA · LEZL / SVQ</span><strong>METEOROLOGÍA AERONÁUTICA</strong></div><span class="metar-live" id="metarUpdated">Consultando METAR…</span></div><div class="metar-main"><div class="metar-runway" id="metarRunway"><small>PISTA · LEZL</small><svg class="runway-mini" viewBox="0 0 220 58" role="img" aria-label="Pista de Sevilla, cabeceras 09 y 27"><rect class="runway-surface" x="7" y="13" width="206" height="36" rx="4"/><path class="runway-center" d="M18 31H202"/><g class="runway-mark"><path d="M19 17v8 M25 17v8 M31 17v8 M37 17v8 M43 17v8 M49 17v8 M171 17v8 M177 17v8 M183 17v8 M189 17v8 M195 17v8 M201 17v8"/></g><text class="runway-number" x="55" y="37">09</text><text class="runway-number" x="149" y="37">27</text><g id="metarWindArrow" transform="rotate(0 110 8)"><path class="runway-wind-arrow" d="M110 10V2 M105 7L110 2L115 7"/><path class="runway-wind-head" d="M110 0L106 6H114Z"/></g></svg><strong>—</strong><span>Esperando observación</span></div><div class="metar-wind"><span>VIENTO</span><strong id="metarWind">—</strong><small id="metarWindDetail">Dirección y velocidad</small><div class="sun-times"><div><span>AMANECER</span><b id="sunriseTime">—</b></div><div><span>ATARDECER</span><b id="sunsetTime">—</b></div></div><a class="sun-credit" href="https://sunrise-sunset.org" target="_blank" rel="noopener">Datos solares · Sunrise-Sunset.org</a></div><div class="metar-metrics"><div><small>TEMP.</small><b id="metarTemp">—</b></div><div><small>QNH</small><b id="metarQnh">—</b></div><div><small>VISIBILIDAD</small><b id="metarVis">—</b></div></div></div><div class="metar-raw" id="metarRaw">Cargando último informe METAR de LEZL…</div></section>
  <section class="stats stats-polished">
@@ -958,7 +958,34 @@ const uniqueDay6=new Map();
 mergedDay6.forEach(f=>uniqueDay6.set([f.flight,f.origin,f.model].join("|"),f));
 arrivalsDay6.splice(0,arrivalsDay6.length,...uniqueDay6.values());
 
-let arrivals=arrivalsDay6;
+const arrivalsDay8=[
+ {flight:"AEA5051",registration:"ECMXM",model:"B738",origin:"Madrid LEMD",filterType:"S",scheduledTime:"09:29",arrivalTime:"09:25"},
+ {flight:"ANE30BT",registration:"ECNBG",model:"AT76",origin:"Almería LEAM",filterType:"S",scheduledTime:"08:06",arrivalTime:"08:09"},
+ {flight:"ANE74MW",registration:"ECLPN",model:"CRJX",origin:"Valencia LEVC",filterType:"S",scheduledTime:"10:35",arrivalTime:"10:44"},
+ {flight:"EZY63CD",registration:"GZOI",model:"A320",origin:"Londres EGKK",filterType:"S",scheduledTime:"12:49",arrivalTime:"12:55"},
+ {flight:"GES121L",registration:"ECKOL",model:"C56X",origin:"Madrid LECU",filterType:"N",scheduledTime:"15:54",arrivalTime:"15:55"},
+ {flight:"HAT0800",registration:"9HMPW",model:"B734",origin:"Zaragoza LEZG",filterType:"N",scheduledTime:"11:36",arrivalTime:"11:22"},
+ {flight:"JEI323",registration:"DCJEI",model:"LJ35",origin:"Múnich EDMO",filterType:"N",scheduledTime:"11:28",arrivalTime:"11:31"},
+ {flight:"TAP2TV",registration:"CSTPY",model:"E190",origin:"Lisboa LPPT",filterType:"S",scheduledTime:"09:05",arrivalTime:"09:11"},
+ {flight:"TAY1VQ",registration:"OEIXO",model:"B738",origin:"Madrid LEMD",filterType:"S",scheduledTime:"08:50",arrivalTime:"08:50"},
+ {flight:"TRA85SC",registration:"PHHSC",model:"B738",origin:"Eindhoven EHEH",filterType:"S",scheduledTime:"09:46",arrivalTime:"09:55"},
+ {flight:"TVF23LD",registration:"FHXSX",model:"A20N",origin:"París LFPO",filterType:"S",scheduledTime:"08:26",arrivalTime:"08:33"},
+ {flight:"VLG1KY",registration:"ECOGD",model:"A320",origin:"Bilbao LEBB",filterType:"S",scheduledTime:"08:12",arrivalTime:"08:20"},
+ {flight:"VLG1NH",registration:"ECOJF",model:"A320",origin:"Santiago de Compostela LEST",filterType:"S",scheduledTime:"08:03",arrivalTime:"08:13"},
+ {flight:"VLG29FQ",registration:"ECLZN",model:"A320",origin:"París LFPO",filterType:"S",scheduledTime:"08:56",arrivalTime:"09:04"},
+ {flight:"VLG2LD",registration:"ECMDZ",model:"A320",origin:"Fuerteventura GCFV",filterType:"S",scheduledTime:"12:41",arrivalTime:"12:47"},
+ {flight:"VLG3BL",registration:"ECJZI",model:"A320",origin:"Palma de Mallorca LEPA",filterType:"S",scheduledTime:"07:55",arrivalTime:"08:01"},
+ {flight:"VLG4TT",registration:"ECMFL",model:"A320",origin:"Ibiza LEIB",filterType:"S",scheduledTime:"09:36",arrivalTime:"09:41"},
+ {flight:"VLG54WQ",registration:"ECODL",model:"A320",origin:"Barcelona LEBL",filterType:"S",scheduledTime:"10:25",arrivalTime:"15:30",status:"Retrasado 4 h 59 min"},
+ {flight:"VLG6NP",registration:"ECODJ",model:"A320",origin:"Tenerife GCXO",filterType:"S",scheduledTime:"11:41",arrivalTime:"11:52"},
+ {flight:"VLG7BZ",registration:"ECOGC",model:"A320",origin:"Gran Canaria GCLP",filterType:"S",scheduledTime:"11:48",arrivalTime:"11:55"},
+ {flight:"VLG8GQ",registration:"ECMLD",model:"A321",origin:"Barcelona LEBL",filterType:"S",scheduledTime:"07:55",arrivalTime:"08:00"},
+ {flight:"VOE3725",registration:"ECNOR",model:"A320",origin:"Madrid LEMD",filterType:"S",scheduledTime:"09:13",arrivalTime:"09:13"},
+ {flight:"VOE3838",registration:"ECISI",model:"A320",origin:"A Coruña LECO",filterType:"S",scheduledTime:"12:59",arrivalTime:"12:59"},
+ {flight:"VOE7ZG",registration:"ECISI",model:"A320",origin:"Asturias LEAS",filterType:"S",scheduledTime:"08:56",arrivalTime:"09:04"},
+ {flight:"WMT7543",registration:"HALVP",model:"A21N",origin:"Madrid LEMD",filterType:"S",scheduledTime:"11:57",arrivalTime:"11:55"}
+];
+let arrivals=arrivalsDay8;
 
 
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
@@ -1780,7 +1807,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    '<h4 style="color:#e7bd72;margin:20px 0 8px">＋ TE FALTAN · '+ordinaryMissing.length+'</h4><div class="flight-results">'+(ordinaryMissing.length?renderGroup(ordinaryMissing,"missing"):'<p class="connection-note">No hay más matrículas pendientes.</p>')+'</div>'+
    '<p class="connection-note">Comparación por matrícula y modelo contra '+rows.length+' fichas de tu base de datos. En esta lista, se marcan como interesantes los aviones con matrícula N y los Gulfstream (incluidos los códigos GLF). También se incluyen los grandes jets privados Global Express (GLEX), Learjet 45 (LJ45) y CitationJet (C525). El resto de aeronaves que no tienes se muestran como TE FALTA. Cada matrícula aparece una sola vez; no se ha añadido ni modificado ningún avistamiento.</p>';
   }catch(e){output.innerHTML='<p class="import-warning">No se pudo consultar tu colección: '+esc(e.message||e)+'</p>';}
- finally{button.disabled=false;button.textContent="VUELOS DÍA 4";}
+ finally{button.disabled=false;button.textContent="COMPARAR CON MI COLECCIÓN";}
 });
 document.getElementById("importExcel").addEventListener("click",function(){document.getElementById("importExcelFile").click();});
 document.getElementById("importExcelFile").addEventListener("change",function(event){handleExcelSelection(event.target.files&&event.target.files[0]);});
