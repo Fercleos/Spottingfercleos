@@ -605,7 +605,7 @@ body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-th
  <header class="top"><h1 id="pageTitle" class="visually-hidden">Tu archivo de aviación.</h1></header>
  
  <section id="importPanel" class="import-panel" aria-live="polite"></section>
-<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>LLEGADAS DÍA 8 · SEVILLA LEZL</h3><p>25 llegadas tomadas de las capturas de RocketRoute del martes 8 de diciembre. Las matrículas se contrastan con tu colección y se agrupan si se repiten.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">COMPARAR CON MI COLECCIÓN</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Comparar con mi colección» para identificar matrículas que ya tienes y las que te faltan.</p></div></section></section>
+<section id="flightsPanel" class="flights-panel" aria-live="polite"><h3>LLEGADAS DÍA 29 · SEVILLA LEZL</h3><p>83 llegadas visibles en las capturas de RocketRoute del martes 29 de diciembre. Las matrículas se contrastan con tu colección y se agrupan si se repiten.</p><div class="flight-actions"><a class="flight-link" href="https://www.flightradar24.com/data/airports/svq/arrivals" target="_blank" rel="noopener">Abrir llegadas SVQ en Flightradar24 ↗</a><button type="button" id="loadTodaySample">COMPARAR CON MI COLECCIÓN</button></div><div id="flightCompareResults"><p class="connection-note">Pulsa «Comparar con mi colección» para identificar matrículas que ya tienes y las que te faltan.</p></div></section></section>
  <section class="photo-hero" aria-label="Banner de Spottingfercleos con el Antonov UR-UZP"></section>
  <section class="metar-panel" id="metarPanel" aria-label="Meteorología del aeropuerto de Sevilla" aria-live="polite"><div class="metar-head"><div><span class="metar-kicker">SEVILLA · LEZL / SVQ</span><strong>METEOROLOGÍA AERONÁUTICA</strong></div><span class="metar-live" id="metarUpdated">Consultando METAR…</span></div><div class="metar-main"><div class="metar-runway" id="metarRunway"><small>PISTA · LEZL</small><svg class="runway-mini" viewBox="0 0 220 58" role="img" aria-label="Pista de Sevilla, cabeceras 09 y 27"><rect class="runway-surface" x="7" y="13" width="206" height="36" rx="4"/><path class="runway-center" d="M18 31H202"/><g class="runway-mark"><path d="M19 17v8 M25 17v8 M31 17v8 M37 17v8 M43 17v8 M49 17v8 M171 17v8 M177 17v8 M183 17v8 M189 17v8 M195 17v8 M201 17v8"/></g><text class="runway-number" x="55" y="37">09</text><text class="runway-number" x="149" y="37">27</text><g id="metarWindArrow" transform="rotate(0 110 8)"><path class="runway-wind-arrow" d="M110 10V2 M105 7L110 2L115 7"/><path class="runway-wind-head" d="M110 0L106 6H114Z"/></g></svg><strong>—</strong><span>Esperando observación</span></div><div class="metar-wind"><span>VIENTO</span><strong id="metarWind">—</strong><small id="metarWindDetail">Dirección y velocidad</small><div class="sun-times"><div><span>AMANECER</span><b id="sunriseTime">—</b></div><div><span>ATARDECER</span><b id="sunsetTime">—</b></div></div><a class="sun-credit" href="https://sunrise-sunset.org" target="_blank" rel="noopener">Datos solares · Sunrise-Sunset.org</a></div><div class="metar-metrics"><div><small>TEMP.</small><b id="metarTemp">—</b></div><div><small>QNH</small><b id="metarQnh">—</b></div><div><small>VISIBILIDAD</small><b id="metarVis">—</b></div></div></div><div class="metar-raw" id="metarRaw">Cargando último informe METAR de LEZL…</div></section>
  <section class="stats stats-polished">
@@ -958,34 +958,92 @@ const uniqueDay6=new Map();
 mergedDay6.forEach(f=>uniqueDay6.set([f.flight,f.origin,f.model].join("|"),f));
 arrivalsDay6.splice(0,arrivalsDay6.length,...uniqueDay6.values());
 
-const arrivalsDay8=[
- {flight:"AEA5051",registration:"ECMXM",model:"B738",origin:"Madrid LEMD",filterType:"S",scheduledTime:"09:29",arrivalTime:"09:25"},
- {flight:"ANE30BT",registration:"ECNBG",model:"AT76",origin:"Almería LEAM",filterType:"S",scheduledTime:"08:06",arrivalTime:"08:09"},
- {flight:"ANE74MW",registration:"ECLPN",model:"CRJX",origin:"Valencia LEVC",filterType:"S",scheduledTime:"10:35",arrivalTime:"10:44"},
- {flight:"EZY63CD",registration:"GZOI",model:"A320",origin:"Londres EGKK",filterType:"S",scheduledTime:"12:49",arrivalTime:"12:55"},
- {flight:"GES121L",registration:"ECKOL",model:"C56X",origin:"Madrid LECU",filterType:"N",scheduledTime:"15:54",arrivalTime:"15:55"},
- {flight:"HAT0800",registration:"9HMPW",model:"B734",origin:"Zaragoza LEZG",filterType:"N",scheduledTime:"11:36",arrivalTime:"11:22"},
- {flight:"JEI323",registration:"DCJEI",model:"LJ35",origin:"Múnich EDMO",filterType:"N",scheduledTime:"11:28",arrivalTime:"11:31"},
- {flight:"TAP2TV",registration:"CSTPY",model:"E190",origin:"Lisboa LPPT",filterType:"S",scheduledTime:"09:05",arrivalTime:"09:11"},
- {flight:"TAY1VQ",registration:"OEIXO",model:"B738",origin:"Madrid LEMD",filterType:"S",scheduledTime:"08:50",arrivalTime:"08:50"},
- {flight:"TRA85SC",registration:"PHHSC",model:"B738",origin:"Eindhoven EHEH",filterType:"S",scheduledTime:"09:46",arrivalTime:"09:55"},
- {flight:"TVF23LD",registration:"FHXSX",model:"A20N",origin:"París LFPO",filterType:"S",scheduledTime:"08:26",arrivalTime:"08:33"},
- {flight:"VLG1KY",registration:"ECOGD",model:"A320",origin:"Bilbao LEBB",filterType:"S",scheduledTime:"08:12",arrivalTime:"08:20"},
- {flight:"VLG1NH",registration:"ECOJF",model:"A320",origin:"Santiago de Compostela LEST",filterType:"S",scheduledTime:"08:03",arrivalTime:"08:13"},
- {flight:"VLG29FQ",registration:"ECLZN",model:"A320",origin:"París LFPO",filterType:"S",scheduledTime:"08:56",arrivalTime:"09:04"},
- {flight:"VLG2LD",registration:"ECMDZ",model:"A320",origin:"Fuerteventura GCFV",filterType:"S",scheduledTime:"12:41",arrivalTime:"12:47"},
- {flight:"VLG3BL",registration:"ECJZI",model:"A320",origin:"Palma de Mallorca LEPA",filterType:"S",scheduledTime:"07:55",arrivalTime:"08:01"},
- {flight:"VLG4TT",registration:"ECMFL",model:"A320",origin:"Ibiza LEIB",filterType:"S",scheduledTime:"09:36",arrivalTime:"09:41"},
- {flight:"VLG54WQ",registration:"ECODL",model:"A320",origin:"Barcelona LEBL",filterType:"S",scheduledTime:"10:25",arrivalTime:"15:30",status:"Retrasado 4 h 59 min"},
- {flight:"VLG6NP",registration:"ECODJ",model:"A320",origin:"Tenerife GCXO",filterType:"S",scheduledTime:"11:41",arrivalTime:"11:52"},
- {flight:"VLG7BZ",registration:"ECOGC",model:"A320",origin:"Gran Canaria GCLP",filterType:"S",scheduledTime:"11:48",arrivalTime:"11:55"},
- {flight:"VLG8GQ",registration:"ECMLD",model:"A321",origin:"Barcelona LEBL",filterType:"S",scheduledTime:"07:55",arrivalTime:"08:00"},
- {flight:"VOE3725",registration:"ECNOR",model:"A320",origin:"Madrid LEMD",filterType:"S",scheduledTime:"09:13",arrivalTime:"09:13"},
- {flight:"VOE3838",registration:"ECISI",model:"A320",origin:"A Coruña LECO",filterType:"S",scheduledTime:"12:59",arrivalTime:"12:59"},
- {flight:"VOE7ZG",registration:"ECISI",model:"A320",origin:"Asturias LEAS",filterType:"S",scheduledTime:"08:56",arrivalTime:"09:04"},
- {flight:"WMT7543",registration:"HALVP",model:"A21N",origin:"Madrid LEMD",filterType:"S",scheduledTime:"11:57",arrivalTime:"11:55"}
+const arrivalsDay29=[
+ {flight:"AEA5051",registration:"ECMUZ",model:"B738",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"AEA5463",registration:"ECOBK",model:"B738",origin:"Madrid LEMD",filterType:"S",status:"Airborne"},
+ {flight:"BCS5WE",registration:"DAEAR",model:"A306",origin:"Vitoria LEVT",filterType:"S",status:"Filed"},
+ {flight:"DLH74C",registration:"DAIEM",model:"A21N",origin:"Frankfurt EDDF",filterType:"S",status:"Filed"},
+ {flight:"ECOMT",registration:"ECOMT",model:"GL5T",origin:"Valencia LEVC",filterType:"G",status:"Filed",delay:"4"},
+ {flight:"EFW22D",registration:"GEUUV",model:"A320",origin:"London EGKK",filterType:"S",status:"Filed"},
+ {flight:"EJU92VD",registration:"OEICR",model:"A320",origin:"Milan LIMC",filterType:"S",status:"Filed"},
+ {flight:"EWG51L",registration:"DABZI",model:"A320",origin:"Dusseldorf EDDL",filterType:"S",status:"Active"},
+ {flight:"EZY12LE",registration:"GEZGK",model:"A319",origin:"London EGKK",filterType:"S",status:"Filed"},
+ {flight:"EZY48YB",registration:"GUZHH",model:"A20N",origin:"Bristol EGGD",filterType:"S",status:"Filed"},
+ {flight:"EZY63CD",registration:"GEZFW",model:"A319",origin:"London EGKK",filterType:"S",status:"Filed"},
+ {flight:"HOP99XC",registration:"FHBLJ",model:"E190",origin:"Paris LFPG",filterType:"S",status:"Filed"},
+ {flight:"IBE06KK",registration:"ECNCM",model:"A20N",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"IBS1759",registration:"ECOCI",model:"A21N",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"INI221",registration:"ECKPB",model:"C56X",origin:"Madrid LEMD",filterType:"N",status:"Filed"},
+ {flight:"LRQ591A",registration:"LXEAA",model:"LJ45",origin:"Luxembourg ELLX",filterType:"X",status:"Filed"},
+ {flight:"LRQ591A",registration:"LXEAA",model:"LJ45",origin:"Gran Canaria GCLP",filterType:"X",status:"Filed"},
+ {flight:"N518AH",registration:"N518AH",model:"GA7C",origin:"Maafaru VRDA",filterType:"G",status:"Cancelled"},
+ {flight:"N518AH",registration:"N518AH",model:"GA7C",origin:"Maafaru VRDA",filterType:"G",status:"Airborne"},
+ {flight:"NJE771B",registration:"CSCHC",model:"CL35",origin:"Malaga LEMG",filterType:"N",status:"Filed"},
+ {flight:"PAV641H",registration:"DIBEA",model:"C25A",origin:"Malaga LEMG",filterType:"X",status:"Landed"},
+ {flight:"PGT21BW",registration:"TCRDS",model:"A21N",origin:"Istanbul LTFJ",filterType:"S",status:"Filed",delay:"6"},
+ {flight:"RYR18SJ",registration:"EIEMK",model:"B738",origin:"London EGGW",filterType:"S",status:"Filed"},
+ {flight:"RYR1SW",registration:"EIEVX",model:"B738",origin:"London EGSS",filterType:"S",status:"Filed",delay:"9"},
+ {flight:"RYR2427",registration:"EIDYX",model:"B738",origin:"Trieste LIPQ",filterType:"S",status:"Airborne"},
+ {flight:"RYR369L",registration:"9HLOZ",model:"A320",origin:"Palma de Mallorca LEPA",filterType:"S",status:"Filed"},
+ {flight:"RYR4009",registration:"EIEVX",model:"B738",origin:"Marrakech GMMX",filterType:"S",status:"Filed"},
+ {flight:"RYR40PA",registration:"9HVUU",model:"B38M",origin:"Napoli LIRN",filterType:"S",status:"Filed"},
+ {flight:"RYR5395",registration:"9HVUU",model:"B38M",origin:"Fuerteventura GCFV",filterType:"S",status:"Landed"},
+ {flight:"RYR542B",registration:"9HQDJ",model:"B738",origin:"FRA LFBO",filterType:"S",status:"Filed"},
+ {flight:"RYR591Y",registration:"EIENN",model:"B738",origin:"Valencia LEVC",filterType:"S",status:"Filed"},
+ {flight:"RYR5MP",registration:"EIIJB",model:"B38M",origin:"Barcelona LEBL",filterType:"S",status:"Landed"},
+ {flight:"RYR5MP",registration:"EIEBO",model:"B738",origin:"Barcelona LEBL",filterType:"S",status:"Filed"},
+ {flight:"RYR66VQ",registration:"9HVUU",model:"B38M",origin:"Manchester EGCC",filterType:"S",status:"Filed"},
+ {flight:"RYR71DW",registration:"EIIHC",model:"B38M",origin:"Brussels EBCI",filterType:"S",status:"Airborne"},
+ {flight:"RYR7ZF",registration:"EIEFF",model:"B738",origin:"Palma de Mallorca LEPA",filterType:"S",status:"Filed",delay:"10"},
+ {flight:"RYR81MK",registration:"9HVVF",model:"B38M",origin:"Bergamo LIME",filterType:"S",status:"Airborne",delay:"3"},
+ {flight:"RYR86HN",registration:"9HVUU",model:"B38M",origin:"Ibiza LEIB",filterType:"S",status:"Filed"},
+ {flight:"RYR88NN",registration:"9HQAT",model:"B738",origin:"Milan LIMC",filterType:"S",status:"Filed"},
+ {flight:"RYR88SQ",registration:"9HVVG",model:"B38M",origin:"Rome LIRF",filterType:"S",status:"Airborne"},
+ {flight:"RYRBGY",registration:"EIENN",model:"B738",origin:"London EGSS",filterType:"S",status:"Filed"},
+ {flight:"RYR8PR",registration:"EIIJB",model:"B38M",origin:"Porto LPPR",filterType:"S",status:"Filed"},
+ {flight:"RYR91GR",registration:"SPRSK",model:"B738",origin:"Prague LKPR",filterType:"S",status:"Filed"},
+ {flight:"SWT1810",registration:"ECOPB",model:"A321",origin:"Vitoria LEVT",filterType:"S",status:"Airborne"},
+ {flight:"T7VSLK",registration:"T7VSLK",model:"FA7X",origin:"Palma de Mallorca LEPA",filterType:"G",status:"Filed"},
+ {flight:"TAP2TV",registration:"CSTAW",model:"E195",origin:"Lisbon LPPT",filterType:"S",status:"Filed"},
+ {flight:"TAY1VQ",registration:"OEIXN",model:"B738",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"THY6TU",registration:"TCLCF",model:"B38M",origin:"Istanbul LTFM",filterType:"S",status:"Filed",delay:"31"},
+ {flight:"TRA5083",registration:"PHHZN",model:"B738",origin:"Eindhoven EHEH",filterType:"S",status:"Filed"},
+ {flight:"TRA72X",registration:"PHYHO",model:"A21N",origin:"Amsterdam EHAM",filterType:"S",status:"Filed"},
+ {flight:"TVF16WW",registration:"FHXSC",model:"A20N",origin:"Paris LFPO",filterType:"S",status:"Filed"},
+ {flight:"TVF23LD",registration:"FGZHK",model:"B738",origin:"Paris LFPO",filterType:"S",status:"Airborne"},
+ {flight:"TVF40EH",registration:"FHXIF",model:"A20N",origin:"Paris LFPO",filterType:"S",status:"Filed"},
+ {flight:"TVF99CM",registration:"FGZHC",model:"B738",origin:"Paris LFPO",filterType:"S",status:"Filed"},
+ {flight:"VJT453",registration:"9HVCB",model:"CL35",origin:"Sion LSGS",filterType:"N",status:"Filed"},
+ {flight:"VLG1KY",registration:"ECLOB",model:"A320",origin:"Bilbao LEBB",filterType:"S",status:"Active"},
+ {flight:"VLG20UP",registration:"ECOKH",model:"A320",origin:"Paris LFPO",filterType:"S",status:"Filed"},
+ {flight:"VLG29FQ",registration:"ECMYB",model:"A320",origin:"Paris LFPO",filterType:"S",status:"Airborne"},
+ {flight:"VLG2LD",registration:"ECMXG",model:"A320",origin:"Fuerteventura GCFV",filterType:"S",status:"Filed"},
+ {flight:"VLG2MX",registration:"ECOJG",model:"A320",origin:"Barcelona LEBL",filterType:"S",status:"Filed",delay:"2:45"},
+ {flight:"VLG3209",registration:"ECMVE",model:"A320",origin:"Tenerife GCXO",filterType:"S",status:"Filed"},
+ {flight:"VLG3BL",registration:"ECMFK",model:"A320",origin:"Palma de Mallorca LEPA",filterType:"S",status:"Airborne"},
+ {flight:"VLG4DT",registration:"ECODL",model:"A320",origin:"Santiago de Compostela LEST",filterType:"S",status:"Filed"},
+ {flight:"VLG4TT",registration:"ECMVO",model:"A320",origin:"Ibiza LEIB",filterType:"S",status:"Filed"},
+ {flight:"VLG54WQ",registration:"ECMVE",model:"A320",origin:"Barcelona LEBL",filterType:"S",status:"Filed"},
+ {flight:"VLG6TZ",registration:"ECMAH",model:"A320",origin:"Barcelona LEBL",filterType:"S",status:"Filed",delay:"3:56"},
+ {flight:"VLG6NP",registration:"ECOJG",model:"A320",origin:"Tenerife GCXO",filterType:"S",status:"Filed"},
+ {flight:"VLG76DQ",registration:"ECMHS",model:"A321",origin:"Barcelona LEBL",filterType:"S",status:"Filed",delay:"6:45"},
+ {flight:"VLG7BZ",registration:"ECODL",model:"A320",origin:"Gran Canaria GCLP",filterType:"S",status:"Filed"},
+ {flight:"VLG8GQ",registration:"ECJYX",model:"A320",origin:"Barcelona LEBL",filterType:"S",status:"Filed",delay:"2"},
+ {flight:"VLG9CF",registration:"ECMVO",model:"A320",origin:"Lanzarote GCRR",filterType:"S",status:"Filed",delay:"6"},
+ {flight:"VOE3725",registration:"ECOEI",model:"A320",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"VOE3838",registration:"ECOJT",model:"A320",origin:"La Coruña LECO",filterType:"S",status:"Filed"},
+ {flight:"VOE52YG",registration:"ECOEI",model:"A320",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"VOE7CM",registration:"ECOJT",model:"A320",origin:"Bilbao LEBB",filterType:"S",status:"Filed"},
+ {flight:"VOE7ZG",registration:"ECNOQ",model:"A320",origin:"Asturias LEAS",filterType:"S",status:"Filed"},
+ {flight:"WMT10T",registration:"9HWDU",model:"A21N",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"WMT2QF",registration:"9HWDE",model:"A21N",origin:"Rome LIRF",filterType:"S",status:"Filed"},
+ {flight:"WMT3EL",registration:"9HWMQ",model:"A21N",origin:"Madrid LEMD",filterType:"S",status:"Filed"},
+ {flight:"WMT4714",registration:"HALVW",model:"A21N",origin:"Bucharest LROP",filterType:"S",status:"Filed"},
+ {flight:"WMT7541",registration:"9HWDU",model:"A21N",origin:"Madrid LEMD",filterType:"S",status:"Landed"},
+ {flight:"WMT8FS",registration:"9HWDL",model:"A21N",origin:"Venice LIPZ",filterType:"S",status:"Filed"},
+ {flight:"WUK26PR",registration:"GWUKR",model:"A21N",origin:"London EGGW",filterType:"S",status:"Filed"},
 ];
-let arrivals=arrivalsDay8;
+let arrivals=arrivalsDay29;
 
 
 const plane747='<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M48 5h4l4 26 31 19v7L56 48l-2 23 13 9v5l-17-5-17 5v-5l13-9-2-23L13 57v-7l31-19z"/><path fill="currentColor" d="M44 31h12v5H44zM44 70h12v5H44z" opacity=".55"/></svg>';
@@ -1744,7 +1802,7 @@ document.getElementById("showFlights").addEventListener("click",function(){docum
 
 document.getElementById("loadTodaySample").addEventListener("click",async function(){
  const output=document.getElementById("flightCompareResults"),button=this;
- if(!arrivals.length){output.innerHTML='<p class="connection-note">La lista de mañana está vacía. Envíame las fotografías y matrículas de los aviones y las iremos añadiendo.</p>';return;}
+ if(!arrivals.length){output.innerHTML='<p class="connection-note">La lista de llegadas está vacía. Envíame las fotografías y matrículas de los aviones y las iremos añadiendo.</p>';return;}
  button.disabled=true;button.textContent="Comparando…";output.innerHTML='<p class="connection-note">Consultando tu colección y agrupando matrículas repetidas…</p>';
  try{
   const rows=await readAllTable("aircraft","registration,model,category,operator");
