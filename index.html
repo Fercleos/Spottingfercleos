@@ -1825,7 +1825,7 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    "EI-HHS","G-TTSC","CS-TJR","OE-LSR","CS-TVG","CS-TXF","CS-TOO","CS-TKP","YL-ABG","B-8105",
    "EC-NZR","FAB2901","N781SN","89-1191","N783SN","EC-MMU","EC-LVS","EC-NIY","EC-ODN","TC-JHZ",
    "EC-OJK","AE914","255","9H-QEJ","EC-KDG","EC-MQL","HB-JJN"
-  ]);
+  ].map(normalizeRegistration));
   const map=new Map();
   rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
   const grouped=new Map();
