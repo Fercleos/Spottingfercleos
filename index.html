@@ -1874,7 +1874,8 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)+" · "+(f.arrivalTime?"ETA/ATA "+esc(f.arrivalTime):"hora pendiente")+(f.scheduledTime?" (STA "+esc(f.scheduledTime)+")":"")+(f.status?" · "+esc(f.status):"")).join(" / ");
    const model=g.known?.model||g.model||g.known?.category||"Modelo pendiente";
    const label=status==="have"?"LO TIENES":status==="interesting"?"TE FALTA · INTERESANTE":"TE FALTA";
-   const hasJetPhotos=jetPhotosRegistrations.has(normalizeRegistration(g.registration));
+   const registrationKey=normalizeRegistration(g.registration);
+   const hasJetPhotos=jetPhotosRegistrations.has(registrationKey)||registrationKey==="ECLVS";
    const jetBadge=hasJetPhotos?'<a class="jetphotos-badge" href="https://www.jetphotos.com/photographer/231561/photos" target="_blank" rel="noopener noreferrer" title="Esta matrícula tiene foto publicada en mi JetPhotos" aria-label="Foto publicada en JetPhotos">J</a>':"";
    return '<div class="flight-result">'+airlineLogoMarkup(g.flights)+'<span><span class="flight-reg-wrap"><span class="flight-reg">'+esc(g.registration)+'</span>'+jetBadge+'</span><div class="flight-model">'+esc(model)+(g.known?.operator?' · '+esc(g.known.operator):'')+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+label+'</span></div>';
   }).join("");
