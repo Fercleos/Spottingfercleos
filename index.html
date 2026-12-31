@@ -579,6 +579,9 @@ body[data-theme="light"] .fleet-compare-panel{background:linear-gradient(145deg,
 body[data-theme="light"] .fleet-compare-panel .fleet-compare-head p,body[data-theme="light"] .fleet-compare-panel .fleet-compare-output p,body[data-theme="light"] .fleet-compare-panel .fleet-field span,body[data-theme="light"] .fleet-compare-panel .fleet-file small{color:#c5d2dc}
 @media(max-width:760px){.fleet-compare-panel{padding:12px;margin-bottom:16px}.fleet-score strong{font-size:18px}}
 .fleet-source-link{display:block;margin-top:10px;padding:10px;border:1px solid #78a8c8;border-radius:10px;text-align:center;color:#8bd5ff;font-size:10px;font-weight:900;text-decoration:none;background:#ffffff0b}.fleet-field textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #9eabb7;border-radius:10px;background:#17232e;color:#f4f7fa;font:12px/1.5 monospace;resize:vertical}
+
+/* Insignia JetPhotos: marca independiente de LO TENGO / ME FALTA */
+.flight-reg-wrap{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}.jetphotos-badge{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 23px;border:1px solid #6bd5ff;border-radius:50%;background:radial-gradient(circle at 32% 25%,#4c91b8 0%,#174b70 42%,#0b2438 100%);color:#eafaff;text-decoration:none;font-size:13px;font-weight:900;font-style:italic;line-height:1;text-shadow:0 0 7px #65d8ff,0 1px 2px #00101b;box-shadow:inset 0 1px 2px #ffffff70,0 0 0 1px #0b1c2a,0 0 9px #35bfff55}.jetphotos-badge:hover{transform:scale(1.12);box-shadow:inset 0 1px 2px #ffffff90,0 0 0 1px #0b1c2a,0 0 13px #35bfff99}
 </style>
 </head>
 <body class="auth-locked home-dashboard">
@@ -1807,6 +1810,15 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
  try{
   const rows=await readAllTable("aircraft","registration,model,category,operator");
   const normalizeRegistration=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  // Matrículas verificadas en la galería pública de Fercleos en JetPhotos.
+  // Marca independiente del estado de la colección.
+  const jetPhotosRegistrations=new Set([
+   "330004","HB-JDH","D-AIDN","YL-BTE","SE-NAD","EC-MES","OE-IVV","TC-LCD","D-AKJC","HB-VVO",
+   "D-ANDI","9H-GKK","OK-TVW","EC-NZN","N18119","CN-NML","SP-LYL","A6-BLV","SE-DJI","9H-NEC",
+   "EI-HHS","G-TTSC","CS-TJR","OE-LSR","CS-TVG","CS-TXF","CS-TOO","CS-TKP","YL-ABG","B-8105",
+   "EC-NZR","FAB2901","N781SN","89-1191","N783SN","EC-MMU","EC-LVS","EC-NIY","EC-ODN","TC-JHZ",
+   "EC-OJK","AE914","255","9H-QEJ","EC-KDG","EC-MQL","HB-JJN"
+  ]);
   const map=new Map();
   rows.forEach(a=>{const key=normalizeRegistration(a.registration);if(key&&!map.has(key))map.set(key,a);});
   const grouped=new Map();
@@ -1855,7 +1867,9 @@ document.getElementById("loadTodaySample").addEventListener("click",async functi
    const detail=g.flights.map(f=>esc(f.flight)+" · "+esc(f.origin)+" · "+(f.arrivalTime?"ETA/ATA "+esc(f.arrivalTime):"hora pendiente")+(f.scheduledTime?" (STA "+esc(f.scheduledTime)+")":"")+(f.status?" · "+esc(f.status):"")).join(" / ");
    const model=g.known?.model||g.model||g.known?.category||"Modelo pendiente";
    const label=status==="have"?"LO TIENES":status==="interesting"?"TE FALTA · INTERESANTE":"TE FALTA";
-   return '<div class="flight-result">'+airlineLogoMarkup(g.flights)+'<span><span class="flight-reg">'+esc(g.registration)+'</span><div class="flight-model">'+esc(model)+(g.known?.operator?' · '+esc(g.known.operator):'')+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+label+'</span></div>';
+   const hasJetPhotos=jetPhotosRegistrations.has(normalizeRegistration(g.registration));
+   const jetBadge=hasJetPhotos?'<a class="jetphotos-badge" href="https://www.jetphotos.com/photographer/231561/photos" target="_blank" rel="noopener noreferrer" title="Esta matrícula tiene foto publicada en mi JetPhotos" aria-label="Foto publicada en JetPhotos">J</a>':"";
+   return '<div class="flight-result">'+airlineLogoMarkup(g.flights)+'<span><span class="flight-reg-wrap"><span class="flight-reg">'+esc(g.registration)+'</span>'+jetBadge+'</span><div class="flight-model">'+esc(model)+(g.known?.operator?' · '+esc(g.known.operator):'')+'</div><div class="flight-meta">'+detail+'</div></span><span class="flight-status '+status+'">'+label+'</span></div>';
   }).join("");
   aircraft.sort((a,b)=>{const ta=a.flights.map(f=>f.arrivalTime||"99:99").sort()[0]||"99:99";const tb=b.flights.map(f=>f.arrivalTime||"99:99").sort()[0]||"99:99";return ta.localeCompare(tb);});
   const uniqueCount=aircraft.length, repeated=arrivals.length-uniqueCount;
