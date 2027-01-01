@@ -30,6 +30,6 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/jetphotos.json
+          git add data/jetphotos.json index.html
           git commit -m "Sync latest JetPhotos gallery"
           git push
