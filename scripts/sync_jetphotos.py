@@ -101,8 +101,37 @@ def main():
         "unique_registrations": len(latest),
         "registrations": list(latest.values()),
     }
+    # Guard against partial pages, CAPTCHA responses, or a changed page layout.
+    if len(photos) < 500 or len(latest) < 450:
+        raise RuntimeError(f"Incomplete gallery ({len(photos)} photos / {len(latest)} registrations); keeping previous app data.")
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+    # Refresh the registration Set and latest individual-photo URL map in the app.
+    index_path = Path("index.html")
+    html = index_path.read_text(encoding="utf-8")
+    start = html.find("  const jetPhotosRegistrations=new Set([")
+    marker = "  ].map(normalizeRegistration));"
+    end = html.find(marker, start)
+    if start < 0 or end < 0:
+        raise RuntimeError("Could not locate JetPhotos registration block in index.html")
+    end += len(marker)
+    regs = sorted(latest.keys())
+    set_block = "  const jetPhotosRegistrations=new Set([\\n" + ",\\n".join(
+        "   " + json.dumps(reg, ensure_ascii=False) for reg in regs
+    ) + "\\n  ].map(normalizeRegistration));"
+    url_map = "  const jetPhotosLatestUrls=new Map([\\n" + ",\\n".join(
+        "   [" + json.dumps(re.sub(r"[^A-Z0-9]", "", reg.upper())) + ", " + json.dumps(item["url"]) + "]"
+        for reg, item in sorted(latest.items())
+    ) + "\\n  ]);"
+    html = html[:start] + set_block + "\\n" + url_map + html[end:]
+    old_url = 'const jetPhotoUrl=registrationKey==="DAIDE"?"https://www.jetphotos.com/photo/11657375":"https://www.jetphotos.com/photographer/231561/photos";'
+    new_url = 'const jetPhotoUrl=jetPhotosLatestUrls.get(registrationKey)||"https://www.jetphotos.com/photographer/231561/photos";'
+    if old_url not in html:
+        raise RuntimeError("Could not locate current JetPhotos badge URL expression")
+    html = html.replace(old_url, new_url)
+    index_path.write_text(html, encoding="utf-8")
     print(f"JetPhotos sync: {len(photos)} photos, {len(latest)} registrations, {page_count} pages.")
 
 
